@@ -147,13 +147,13 @@ function sparTak(m, rng) { // een tak van boven gezien, punt naar +v
   for (let i = 0; i < 9; i++) { const t = i / 9, l = m * 0.46 * (1 - t * 0.8); for (const s of [-1, 1]) tak(m / 2, m * (0.06 + t * 0.78), Math.PI / 2 - s * 0.85, l, m / 80); }
   return uitgeknipt(x, m);
 }
-function halmen(m, rng, tint, n, dik, pluim) {
+function halmen(m, rng, tint, n, dik, pluim, aar = [104, 72, 40]) {
   const x = doek(m); x.lineCap = 'round';
   for (let i = 0; i < n; i++) {
     const t = tint[(rng() * tint.length) | 0], f = 0.65 + 0.55 * (i / n), px = m * (0.22 + rng() * 0.56), top = m * (0.96 - rng() * 0.4), b = (px - m / 2) * 0.55 + (rng() - 0.5) * m * 0.16;
     x.strokeStyle = kl(t[0] * f, t[1] * f, t[2] * f); x.lineWidth = m * dik * (0.7 + rng() * 0.6);
     x.beginPath(); x.moveTo(px, 0); x.quadraticCurveTo(px, top * 0.6, px + b, top); x.stroke();
-    if (pluim && rng() < 0.55) { x.fillStyle = kl(104 * f, 72 * f, 40 * f); x.save(); x.translate(px + b, top * 0.97); x.rotate(-b / top); x.beginPath(); x.ellipse(0, 0, m * 0.02, m * 0.075, 0, 0, 7); x.fill(); x.restore(); }
+    if (pluim && rng() < 0.55) { x.fillStyle = kl(aar[0] * f, aar[1] * f, aar[2] * f); x.save(); x.translate(px + b, top * 0.97); x.rotate(-b / top); x.beginPath(); x.ellipse(0, 0, m * 0.02, m * 0.075, 0, 0, 7); x.fill(); x.restore(); }
   }
   return uitgeknipt(x, m);
 }
@@ -202,9 +202,91 @@ export function stofTexturen(m = 256) {
     halmen(m, rng, [[116, 116, 70], [92, 104, 56], [132, 122, 80]], 46, 0.016, true),
     bloemen(m, rng), varen(m, rng),
     halmen(m, rng, [[94, 108, 56], [80, 98, 50], [116, 120, 68]], 60, 0.017, false),
+    doekstof(m, rng), rietdak(m, rng), planken(m, rng), leem(m, rng), breuksteen(m, rng), balk(m, rng), voren(m, rng),
+    halmen(m, rng, [[206, 166, 84], [186, 144, 66], [222, 186, 106]], 54, 0.018, true, [226, 184, 96]),
+    erts(m, rng), bessenblad(m, rng), vacht(m, rng), kopshout(m, rng), vlechtwerk(m, rng),
   ];
 }
-STOF.GRASPOL = 10;
+Object.assign(STOF, { GRASPOL: 10, DOEK: 11, RIET: 12, PLANK: 13, LEEM: 14, STEEN: 15, BALK: 16, VOREN: 17, GRAAN: 18, ERTS: 19, BES: 20, VACHT: 21, KOPS: 22, VLECHT: 23 });
+
+// ---------- Bouwstoffen ----------
+function doekstof(m, rng) {
+  const x = doek(m); x.fillStyle = kl(214, 214, 214); x.fillRect(0, 0, m, m);
+  for (let i = 0; i < m; i += 4) { x.fillStyle = kl(255, 255, 255, 0.22); x.fillRect(i, 0, 2, m); x.fillStyle = kl(0, 0, 0, 0.09); x.fillRect(0, i, m, 2); }
+  return wolken(pixels(x, m), m, rng, 0.22, 0.04);
+}
+function rietdak(m, rng) { // v loopt van goot (0) naar nok (1)
+  const x = doek(m); x.fillStyle = kl(138, 112, 66); x.fillRect(0, 0, m, m);
+  for (let r = 6; r >= 0; r--) { // lagen riet, elke laag werpt een schaduwrand op de vorige
+    const y = r / 7 * m;
+    for (let i = 0; i < m * 1.6; i++) {
+      const f = 0.68 + rng() * 0.5, px = rng() * m, l = m / 7 * (1.1 + rng() * 0.35); x.strokeStyle = kl(172 * f, 142 * f, 88 * f); x.lineWidth = m / 200 * (1 + rng());
+      for (const dx of px < 8 ? [0, m] : px > m - 8 ? [0, -m] : [0]) { x.beginPath(); x.moveTo(px + dx, y + l); x.lineTo(px + dx + (rng() - 0.5) * 5, y - m * 0.012 * rng()); x.stroke(); }
+    }
+    x.fillStyle = kl(48, 34, 16, 0.42); x.fillRect(0, y - m * 0.013, m, m * 0.016);
+  }
+  return wolken(pixels(x, m), m, rng, 0.4, 0.05);
+}
+function planken(m, rng) {
+  const x = doek(m), n = 5;
+  for (let i = 0; i < n; i++) {
+    const y = i / n * m, h = m / n, f = 0.82 + rng() * 0.32; x.fillStyle = kl(142 * f, 106 * f, 68 * f); x.fillRect(0, y, m, h);
+    for (let k = 0; k < 26; k++) { const g = 0.6 + rng() * 0.6, py = y + rng() * h; x.strokeStyle = kl(126 * g, 92 * g, 58 * g, 0.7); x.lineWidth = 1 + rng(); x.beginPath(); x.moveTo(0, py); x.bezierCurveTo(m * 0.3, py + rng() * 5, m * 0.7, py - rng() * 5, m, py); x.stroke(); }
+    x.fillStyle = kl(34, 22, 12, 0.85); x.fillRect(0, y, m, m * 0.013); x.fillStyle = kl(255, 230, 180, 0.16); x.fillRect(0, y + m * 0.013, m, m * 0.01);
+    const s = rng() * m; x.fillStyle = kl(34, 22, 12, 0.8); x.fillRect(s, y, m * 0.01, h);
+  }
+  return wolken(pixels(x, m), m, rng, 0.25, 0.05);
+}
+function leem(m, rng) {
+  const x = doek(m); x.fillStyle = kl(206, 184, 144); x.fillRect(0, 0, m, m);
+  for (let i = 0; i < 700; i++) { const f = 0.75 + rng() * 0.4, a = rng() * 6.28, l = m * 0.03; rondom(x, m, rng() * m, rng() * m, l, () => { x.rotate(a); x.fillStyle = kl(214 * f, 188 * f, 132 * f, 0.6); x.fillRect(0, 0, l * rng(), 1.6); }); }
+  return wolken(pixels(x, m), m, rng, 0.42, 0.06);
+}
+function breuksteen(m, rng) {
+  const x = doek(m); x.fillStyle = kl(112, 100, 82); x.fillRect(0, 0, m, m); const rijen = 7;
+  for (let r = 0; r < rijen; r++) { let px = rng() * m * 0.1; const h = m / rijen; const eind = px + m;
+    while (px < eind - 4) { let b = m * (0.1 + rng() * 0.12); if (eind - px - b < m * 0.07) b = eind - px; const f = 0.72 + rng() * 0.45, w = rng() < 0.3 ? [166, 148, 116] : [150, 144, 132];
+      for (const dx of [0, -m]) { x.fillStyle = kl(w[0] * f, w[1] * f, w[2] * f); rond(x, px + dx + 2, r * h + 2, b - 4, h - 4, h * 0.26); x.fillStyle = kl(255, 246, 220, 0.2); rond(x, px + dx + 4, r * h + h * 0.5, b - 9, h * 0.38, h * 0.18); }
+      px += b; } }
+  return wolken(pixels(x, m), m, rng, 0.3, 0.08);
+}
+function rond(x, a, b, w, h, r) { x.beginPath(); x.roundRect(a, b, Math.max(1, w), Math.max(1, h), r); x.fill(); }
+function balk(m, rng) {
+  const x = doek(m); x.fillStyle = kl(98, 70, 44); x.fillRect(0, 0, m, m);
+  for (let i = 0; i < 150; i++) { const f = 0.5 + rng() * 0.75, y = rng() * m; x.strokeStyle = kl(104 * f, 74 * f, 46 * f, 0.8); x.lineWidth = 1 + rng() * 2; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(m * 0.3, y + 4, m * 0.7, y - 4, m, y); x.stroke(); }
+  return wolken(pixels(x, m), m, rng, 0.3, 0.06);
+}
+function voren(m, rng) {
+  const x = doek(m), n = 8;
+  for (let i = 0; i < n; i++) { const y = i / n * m, h = m / n, g = x.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#3f2915'); g.addColorStop(0.5, '#87603a'); g.addColorStop(0.72, '#74502d'); g.addColorStop(1, '#3f2915'); x.fillStyle = g; x.fillRect(0, y, m, h + 1); }
+  for (let i = 0; i < 2600; i++) { const f = 0.5 + rng() * 0.8; x.fillStyle = kl(116 * f, 82 * f, 50 * f, 0.55); const r = 1 + rng() * 3; x.fillRect(rng() * m, rng() * m, r, r); }
+  return wolken(pixels(x, m), m, rng, 0.25, 0.05);
+}
+function erts(m, rng) { // donker gesteente met glanzende zilveraders
+  const d = rotsvlak(m, rng), v = ruisVeld(m, 6, rng), w = ruisVeld(m, 15, rng);
+  for (let i = 0; i < m * m; i++) { const q = Math.abs(v[i] * 0.7 + w[i] * 0.3 - 0.5), a = klem((0.05 - q) * 34, 0, 1); for (let k = 0; k < 3; k++) d[i * 4 + k] = klem(d[i * 4 + k] * [0.62, 0.66, 0.74][k] * (1 - a) + [226, 236, 250][k] * a, 0, 255); }
+  return d;
+}
+function bessenblad(m, rng) {
+  const d = bladtros(m, rng, [[70, 102, 48], [56, 88, 42], [84, 112, 52]], 190, 0.14, 0.42), x = doek(m); x.putImageData(new ImageData(new Uint8ClampedArray(d.buffer), m, m), 0, 0);
+  for (let i = 0; i < 26; i++) { const a = rng() * 6.283, r = Math.sqrt(rng()) * m * 0.38, px = m / 2 + Math.cos(a) * r, py = m / 2 + Math.sin(a) * r, q = m * 0.034; x.fillStyle = kl(120, 10, 26); x.beginPath(); x.arc(px, py, q, 0, 7); x.fill(); x.fillStyle = kl(216, 34, 52); x.beginPath(); x.arc(px - q * 0.12, py + q * 0.12, q * 0.82, 0, 7); x.fill(); x.fillStyle = kl(255, 190, 190, 0.9); x.beginPath(); x.arc(px - q * 0.3, py + q * 0.35, q * 0.24, 0, 7); x.fill(); }
+  return uitgeknipt(x, m);
+}
+function vacht(m, rng) {
+  const x = doek(m); x.fillStyle = kl(206, 196, 172); x.fillRect(0, 0, m, m);
+  for (let i = 0; i < 900; i++) { const f = 0.84 + rng() * 0.26, r = m * (0.014 + rng() * 0.018); rondom(x, m, rng() * m, rng() * m, r, () => { x.strokeStyle = kl(226 * f, 218 * f, 198 * f); x.lineWidth = m / 90; x.beginPath(); x.arc(0, 0, r * 0.7, rng() * 6, 4 + rng() * 6); x.stroke(); }); }
+  return wolken(pixels(x, m), m, rng, 0.2, 0.05);
+}
+function kopshout(m, rng) {
+  const x = doek(m); x.fillStyle = kl(196, 156, 104); x.fillRect(0, 0, m, m);
+  for (let r = m * 0.7; r > 2; r -= m * 0.035) { const f = 0.78 + rng() * 0.3; x.strokeStyle = kl(158 * f, 112 * f, 66 * f, 0.8); x.lineWidth = m * 0.012; x.beginPath(); x.arc(m / 2, m / 2, r, 0, 7); x.stroke(); }
+  return wolken(pixels(x, m), m, rng, 0.2, 0.05);
+}
+function vlechtwerk(m, rng) {
+  const x = doek(m), n = 12; x.fillStyle = kl(70, 48, 28); x.fillRect(0, 0, m, m);
+  for (let j = 0; j < n; j++) for (let i = 0; i < 6; i++) { const f = ((i + j) % 2 ? 1.08 : 0.72) + rng() * 0.16; x.fillStyle = kl(158 * f, 118 * f, 70 * f); rond(x, i / 6 * m - 2, j / n * m + 1, m / 6 + 4, m / n - 2, m / 40); }
+  return wolken(pixels(x, m), m, rng, 0.2, 0.05);
+}
 
 export function golfTextuur(m = 256) {
   const rng = maakRng(55), a = ruisVeld(m, 7, rng), b = ruisVeld(m, 17, rng), c = ruisVeld(m, 39, rng);

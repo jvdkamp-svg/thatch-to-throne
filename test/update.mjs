@@ -18,7 +18,7 @@ const ok = (t) => console.log('ok  ' + t);
 await p.goto(s.adres); await op(); await offlineKlaar(); assert.deepEqual(await versie(), ['9.0.0', '9.0.0']); ok('app start en is offline klaar');
 
 // Slepen en knijpen via echte aanraakgebeurtenissen.
-await p.tap('#verken'); const cdp = await c.newCDPSession(p);
+await p.tap('#nieuw'); const cdp = await c.newCDPSession(p);
 const raak = (type, ...pt) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pt.map(([x, y], id) => ({ x, y, id })) });
 const cam = () => p.evaluate(() => ({ x: __spel.cam.x, z: __spel.cam.z, a: __spel.cam.afstand, onder: __spel.cam.opVlak(195, 300) }));
 const c0 = await cam(); await raak('touchStart', [195, 300]); for (let i = 1; i <= 8; i++) await raak('touchMove', [195 - i * 12, 300 - i * 6]);
@@ -26,6 +26,14 @@ await p.waitForTimeout(150); const c1 = await cam(); await raak('touchEnd'); ass
 await p.waitForTimeout(500); const c2 = await cam(); await raak('touchStart', [150, 300], [240, 300]); for (let i = 1; i <= 8; i++) await raak('touchMove', [150 - i * 8, 300], [240 + i * 8, 300]);
 await p.waitForTimeout(100); const c3 = await cam(); await raak('touchEnd');
 assert.ok(c3.a < c2.a * 0.75, `zoom ${c2.a} naar ${c3.a}`); assert.ok(Math.hypot(c3.onder.x - c2.onder.x, c3.onder.z - c2.onder.z) < 1.2, 'punt onder vingers verschoof'); ok('knijpen zoomt rond de vingers');
+// Echt spelen: een schaap laten slachten met twee tikken, en het dorp overleeft herladen.
+const punt = (f) => p.evaluate(f), midden = async (x, z) => { await p.evaluate(([x, z]) => { __spel.cam.x = x; __spel.cam.z = z; __spel.cam.afstand = 23; __spel.cam.werkBij(); }, [x, z]); await p.waitForTimeout(250); };
+const st = await punt(() => { const q = __spel.spel, e = [...q.eenheden.values()][0], b = [...q.bronnen.values()].filter((o) => o.soort === 'bes').sort((a, c) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(c.x - e.x, c.z - e.z))[0]; return { e: [e.x, e.z], b: [b.x, b.z] }; });
+const opScherm = (x, z, h) => p.evaluate(([x, z, h]) => __spel.cam.naarScherm(x, __spel.bed.y(x, z) + h, z), [x, z, h]);
+await midden(...st.e); let q = await opScherm(...st.e, 0.5); await p.touchscreen.tap(q.x, q.y); assert.equal(await punt(() => __spel.bed.wie.size), 1); ok('tik kiest een dorpeling');
+await midden(...st.b); q = await opScherm(...st.b, 0.25); await p.waitForTimeout(400); await p.touchscreen.tap(q.x, q.y); assert.equal(await punt(() => [...__spel.spel.eenheden.values()].find((e) => __spel.bed.wie.has(e.id)).taak?.bij), 'bes'); ok('tweede tik stuurt hem aan het werk');
+await punt(() => { for (let i = 0; i < 1200; i++) __spel.spel.stap(); }); const oogst = await punt(() => __spel.spel.spelers[0].verzameld.voedsel); assert.ok(oogst >= 10);
+await p.reload(); await op(); await p.tap('#doorgaan'); assert.equal(await punt(() => __spel.spel.spelers[0].verzameld.voedsel), oogst); ok('dorp is na sluiten en openen terug');
 await p.tap('#minikaart'); const m = await cam(); const N = await p.evaluate(() => __spel.kaart.N); assert.ok(Math.abs(m.x - N / 2) < 3 && Math.abs(m.z - N / 2) < 3); ok('tik op de minikaart verplaatst het beeld');
 
 s.uit = true; await p.reload(); await op(); assert.equal((await versie())[0], '9.0.0'); ok('offline herladen werkt');

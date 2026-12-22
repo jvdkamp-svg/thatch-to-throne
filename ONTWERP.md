@@ -47,4 +47,8 @@ Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathed
 - Kaarten worden om het middelpunt gespiegeld. Beide spelers krijgen dus precies hetzelfde land.
 - De spelregels staan los van het beeld, zodat ze automatisch te testen zijn. Alle getallen staan in `src/balans.js`.
 
+## Stand van zaken
+
+Versie 0.2.0 (fase 1): Hoevetijd met dorpelingen, zes gebouwen, vijf soorten bronnen en akkers. Jacht en visserij volgen later.
+
 Dit zijn startkeuzes. Namen, getallen en aantallen kunnen per fase nog schuiven.

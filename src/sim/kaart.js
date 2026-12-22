@@ -72,7 +72,7 @@ export function maakKaart({ kiem = 1, tegels = 96 } = {}) {
     kiem, N, R, RAND, breed, hoogte, starts,
     grond: new Uint8Array(N * N), vrij: new Uint8Array(N * N),
     boomOp: new Int32Array(N * N).fill(-1),
-    bomen: [], rotsen: [], riet: [], bloemen: [],
+    bomen: [], rotsen: [], riet: [], bloemen: [], bronnen: [],
     splat: new Uint8Array(breed * breed * 4), // aarde, zand, rots, bosgrond
   };
 
@@ -101,12 +101,48 @@ export function maakKaart({ kiem = 1, tegels = 96 } = {}) {
   const zet = (lijst, o) => { // plaats een voorwerp en zijn spiegelbeeld
     lijst.push(o, { ...o, x: N - o.x, z: N - o.z, draai: o.draai + Math.PI });
   };
+  // Bronnen: eerst plaatsen, daarna groeit het bos eromheen.
+  const bezet = new Uint8Array(N * N);
+  const droog = (i, j) => i > 1 && j > 1 && i < N - 2 && j < N - 2 && !bezet[j * N + i] && (kaart.grond[j * N + i] === GROND.GRAS || kaart.grond[j * N + i] === GROND.BOS) && hoogteOpKaart(kaart, i + 0.5, j + 0.5) > 0.12;
+  const groep = (soort, aantal, mx, mz) => {
+    // Een groep groeit tegel voor tegel vanuit het midden, altijd aaneengesloten.
+    const uit = [], rand_ = [[Math.floor(mx), Math.floor(mz)]], gezien = new Set(), los = soort === 'schaap' || soort === 'bosje';
+    while (rand_.length && uit.length < aantal) {
+      const [i, j] = rand_.splice((rng() * Math.min(rand_.length, los ? 9 : 3)) | 0, 1)[0], s = j * N + i;
+      if (gezien.has(s)) continue; gezien.add(s);
+      if (!droog(i, j) || (soort !== 'schaap' && startAfstand(i + 0.5 - H, j + 0.5 - H) < 8)) continue;
+      uit.push([i, j]); for (const [a, b] of [[1, 0], [0, 1], [-1, 0], [0, -1]]) rand_.push([i + a, j + b]);
+    }
+    if (uit.length < aantal) return false;
+    for (const [i, j] of uit) {
+      const t = j * N + i, sp = N * N - 1 - t;
+      if (soort === 'bosje') {
+        const r = rng(); zet(kaart.bomen, { x: i + 0.3 + rng() * 0.4, z: j + 0.3 + rng() * 0.4, soort: r < 0.5 ? BOOM.EIK : r < 0.8 ? BOOM.BEUK : BOOM.BERK, draai: rng() * 6.283, maat: 0.85 + rng() * 0.35 });
+      } else zet(kaart.bronnen, { soort, x: i + 0.5, z: j + 0.5, draai: rng() * 6.283 });
+      bezet[t] = bezet[sp] = 1;
+      if (soort !== 'bosje') for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const q = t + b * N + a; bezet[q] = bezet[q] || 2; bezet[N * N - 1 - q] = bezet[N * N - 1 - q] || 2; }
+    }
+    return true;
+  };
+  const st = starts[0]; let hoek0 = rng() * 6.283;
+  BALANS.startBronnen.forEach(([soort, aantal, van, tot], n) => {
+    for (let p = 0; p < 240; p++) {
+      const a = hoek0 + n * 2.2 + (rng() - 0.5) * (0.8 + p * 0.05), d = van + rng() * (tot - van) + (p > 120 ? 2 : 0);
+      if (groep(soort, aantal, st.x + Math.cos(a) * d, st.z + Math.sin(a) * d)) return;
+    }
+  });
+  const rondes = Math.max(1, Math.round((N * N) / 9216));
+  for (let r = 0; r < rondes; r++) for (const [soort, aantal] of BALANS.verreBronnen) for (let p = 0; p < 200; p++) {
+    const x = 5 + rng() * (N - 10), z = 5 + rng() * (N - 10);
+    if (startAfstand(x - H, z - H) > 19 && groep(soort, aantal, x, z)) break;
+  }
+
   for (let t = 0; t < helft; t++) {
     const i = t % N, j = (t / N) | 0, g = kaart.grond[t];
     const x = i + 0.5 - H, z = j + 0.5 - H;
     const px = i + 0.5 + (rng() - 0.5) * 0.62, pz = j + 0.5 + (rng() - 0.5) * 0.62;
     const draai = rng() * Math.PI * 2, r = rng(), r2 = rng(), r3 = rng();
-    if (g === GROND.BOS && r < B.bosDichtheid) {
+    if (bezet[t]) { /* hier ligt al iets */ } else if (g === GROND.BOS && r < B.bosDichtheid) {
       const s = paar(x, z, 0.045, kiem + 733, 2) + (r2 - 0.5) * 0.25;
       const soort = s > 0.12 ? BOOM.SPAR : s > -0.16 ? (r2 < 0.55 ? BOOM.EIK : BOOM.BEUK) : (r2 < 0.45 ? BOOM.BERK : BOOM.BEUK);
       zet(kaart.bomen, { x: px, z: pz, soort, draai, maat: 0.8 + r3 * 0.42 });
@@ -128,7 +164,7 @@ export function maakKaart({ kiem = 1, tegels = 96 } = {}) {
         if (rh > -0.22 && rh < 0.1) zet(kaart.riet, { x: rx, z: rz, soort: 0, draai: d, maat: m });
       }
     }
-    if (g === GROND.GRAS) {
+    if (g === GROND.GRAS && bezet[t] !== 1) {
       const weide = paar(x, z, 0.11, kiem + 55, 2);
       const aantal = weide > 0.12 ? 3 : r < 0.5 ? 1 : 0;
       for (let k = 0; k < aantal; k++) {

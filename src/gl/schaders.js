@@ -82,23 +82,32 @@ void main(){
 
 const INST = `
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aUv; layout(location=3) in vec4 aKleur;
-layout(location=4) in vec4 iPlek; layout(location=5) in vec4 iTint;
-uniform float uTijd;
+layout(location=4) in vec4 iPlek; layout(location=5) in vec4 iTint; layout(location=6) in vec4 iExtra; // knip, hoogte, kantel
+uniform float uTijd, uVolg, uKnipZ; uniform sampler2D uHoogte; uniform vec2 uRandN;
 vec3 draai(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x*c + p.z*s, p.y, -p.x*s + p.z*c); }
-` + ZWAAI;
+vec3 kantel(vec3 p){ float c = cos(iExtra.z), s = sin(iExtra.z); return vec3(p.x, p.y*c - p.z*s, p.y*s + p.z*c); }
+` + ZWAAI + `
+vec3 plaats(){
+  vec3 p = zwaai(draai(kantel(aPos * iTint.w), iPlek.w), aUv.w, iPlek.xyz) + iPlek.xyz;
+  if (uVolg > .5) p.y += textureLod(uHoogte, (p.xz + uRandN.x) / uRandN.y, 0.).r;
+  return p;
+}
+float knip(){ return (uKnipZ > .5 ? aPos.z / 2.9 + .5 : (aPos.y + .25) / (iExtra.y + .25)) - iExtra.x; }
+`;
 
 export const MODEL_VS = KOP + INST + `
-uniform mat4 uVP, uSchVP; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint;
+uniform mat4 uVP, uSchVP; uniform float uTeam; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint; out float vKnip;
 void main(){
-  vec3 p = zwaai(draai(aPos * iTint.w, iPlek.w), aUv.w, iPlek.xyz) + iPlek.xyz;
-  vNor = draai(aNor, iPlek.w); vWereld = p; vUv = aUv.xyz; vKleur = aKleur; vTint = iTint.rgb;
+  vec3 p = plaats();
+  vNor = draai(kantel(aNor), iPlek.w); vWereld = p; vUv = aUv.xyz; vKleur = aKleur; vKnip = knip();
+  vTint = uTeam < .5 || abs(aUv.z - 11.) < .5 ? iTint.rgb : vec3(1.);
   vSch = uSchVP * vec4(p + vNor * .06, 1.); gl_Position = uVP * vec4(p, 1.);
 }`;
 
-export const MODEL_FS = KOP + LICHT + `
-uniform sampler2DArray uStof; uniform float uBlad;
+const STOF_FS = `
+uniform sampler2DArray uStof; uniform float uBlad; uniform vec4 uSpook;
 in vec3 vNor; in vec3 vUv; in vec4 vKleur; in vec3 vTint;
-void main(){
+void verf(){
   vec4 t = texture(uStof, vUv);
   float a = t.a;
   if (uBlad > .5) { a = clamp((a - .42) / max(fwidth(a), .0001) + .5, 0., 1.); if (a < .08) discard; }
@@ -109,12 +118,40 @@ void main(){
   // Zon die door het blad schijnt.
   if (uBlad > .5) l += c * vec3(.85,.9,.4) * max(dot(-n, uZon) * .5 + .3, 0.) * .4 * s * vKleur.a;
   uit = vec4(toon(l), a);
-}`;
+  if (uSpook.a > 0.) uit = vec4(mix(uit.rgb, uSpook.rgb, .42), uSpook.a);
+}
+`;
+export const MODEL_FS = KOP + LICHT + STOF_FS + `in float vKnip; void main(){ if (vKnip > 0.) discard; verf(); }`;
 
 export const SCHADUW_VS = KOP + INST + `
-uniform mat4 uSchVP; out vec3 vUv;
-void main(){ vec3 p = zwaai(draai(aPos * iTint.w, iPlek.w), aUv.w, iPlek.xyz) + iPlek.xyz; vUv = aUv.xyz; gl_Position = uSchVP * vec4(p, 1.); }`;
-export const SCHADUW_FS = KOP + `uniform sampler2DArray uStof; in vec3 vUv; void main(){ if (texture(uStof, vUv).a < .4) discard; }`;
+uniform mat4 uSchVP; out vec3 vUv; out float vKnip;
+void main(){ vUv = aUv.xyz; vKnip = knip(); gl_Position = uSchVP * vec4(plaats(), 1.); }`;
+export const SCHADUW_FS = KOP + `uniform sampler2DArray uStof; in vec3 vUv; in float vKnip; void main(){ if (vKnip > 0. || texture(uStof, vUv).a < .4) discard; }`;
+
+// Mensen en dieren: elk hoekpunt volgt een of twee botten uit een textuur.
+const BOTTEN = `
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aUv; layout(location=3) in vec4 aKleur; layout(location=4) in vec4 aBot;
+layout(location=5) in vec4 iPlek; layout(location=6) in vec4 iKleur; // spelerskleur + rij in de bottentextuur
+uniform sampler2D uBot;
+vec3 draai(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x*c + p.z*s, p.y, -p.x*s + p.z*c); }
+mat3x4 bot(float b){ int x = int(b + .5) * 3, y = int(iKleur.w + .5); return mat3x4(texelFetch(uBot, ivec2(x, y), 0), texelFetch(uBot, ivec2(x + 1, y), 0), texelFetch(uBot, ivec2(x + 2, y), 0)); }
+mat3x4 mengBot(){ return bot(aBot.x) * (1. - aBot.z) + bot(aBot.y) * aBot.z; }
+`;
+export const FIGUUR_VS = KOP + BOTTEN + `
+uniform mat4 uVP, uSchVP; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint;
+void main(){
+  mat3x4 m = mengBot(); vec3 p = draai(vec4(aPos, 1.) * m, iPlek.w) + iPlek.xyz;
+  vNor = draai(vec4(aNor, 0.) * m, iPlek.w); vWereld = p; vUv = aUv; vKleur = aKleur; vTint = mix(vec3(1.), iKleur.rgb, aBot.w);
+  vSch = uSchVP * vec4(p + normalize(vNor) * .035, 1.); gl_Position = uVP * vec4(p, 1.);
+}`;
+export const FIGUUR_FS = KOP + LICHT + STOF_FS + `void main(){ verf(); }`;
+export const FIGUUR_SCHADUW_VS = KOP + BOTTEN + `uniform mat4 uSchVP; void main(){ gl_Position = uSchVP * vec4(draai(vec4(aPos, 1.) * mengBot(), iPlek.w) + iPlek.xyz, 1.); }`;
+
+// Rook en stof: zachte bolletjes die altijd naar de camera kijken.
+export const ROOK_VS = KOP + `layout(location=0) in vec2 aPos; layout(location=1) in vec4 iPlek; layout(location=2) in vec4 iKleur; uniform mat4 uVP; uniform vec3 uRe, uOp; out vec2 vP; out vec4 vK;
+void main(){ vP = aPos; vK = iKleur; gl_Position = uVP * vec4(iPlek.xyz + (uRe * aPos.x + uOp * aPos.y) * iPlek.w, 1.); }`;
+export const ROOK_FS = KOP + `in vec2 vP; in vec4 vK; out vec4 uit; void main(){ float r = length(vP); float a = 1. - smoothstep(.1, 1., r); uit = vec4(vK.rgb * (1. + .22 * (vP.y - vP.x)), vK.a * a); }`;
+
 export const SCHADUW_TERREIN_VS = KOP + `layout(location=0) in vec3 aPos; uniform mat4 uSchVP; void main(){ gl_Position = uSchVP * vec4(aPos, 1.); }`;
 export const SCHADUW_TERREIN_FS = KOP + `void main(){}`;
 
@@ -148,6 +185,12 @@ void main(){
 
 export const MARK_VS = KOP + `layout(location=0) in vec2 aPos; uniform mat4 uVP; uniform vec4 uPlek; out vec2 vP;
 uniform vec4 uH; void main(){ vP = aPos; vec2 q = aPos * uPlek.w; float h = uPlek.y + dot(q, uH.xy);
-gl_Position = uVP * vec4(uPlek.x + q.x, h + .06, uPlek.z + q.y, 1.); }`;
-export const MARK_FS = KOP + `in vec2 vP; uniform float uDek; out vec4 uit; void main(){ float r = length(vP);
-float a = smoothstep(.62, .7, r) * (1. - smoothstep(.86, .94, r)); a += (1. - smoothstep(.1, .17, r)); float o = smoothstep(.5, .6, r) * (1. - smoothstep(.93, 1., r)) + (1. - smoothstep(.17, .3, r)); uit = vec4(mix(vec3(.16,.06,.02), vec3(1., .86, .45), a), max(a, o * .7) * uDek); }`;
+gl_Position = uVP * vec4(uPlek.x + q.x, h + .05, uPlek.z + q.y, 1.); gl_Position.z -= .0012 * gl_Position.w; }`;
+// Vorm 0: tikdoel, 1: ring om een eenheid, 2: hoekstukken om een gebouw, 3: gevulde tegel.
+export const MARK_FS = KOP + `in vec2 vP; uniform float uDek; uniform int uVorm; uniform vec3 uKl; out vec4 uit; void main(){
+  float r = length(vP), a, o;
+  if (uVorm == 0) { a = smoothstep(.62, .7, r) * (1. - smoothstep(.86, .94, r)) + (1. - smoothstep(.1, .17, r)); o = smoothstep(.5, .6, r) * (1. - smoothstep(.93, 1., r)) + (1. - smoothstep(.17, .3, r)); }
+  else if (uVorm == 1) { a = smoothstep(.66, .74, r) * (1. - smoothstep(.84, .92, r)); o = smoothstep(.54, .66, r) * (1. - smoothstep(.92, 1., r)); }
+  else if (uVorm == 2) { vec2 q = abs(vP); float e = max(q.x, q.y), h = min(q.x, q.y); float w = fwidth(e) * 2.2 + .02; a = step(1. - w, e) * step(.62, h); o = step(1. - w * 1.8, e) * step(.58, h); }
+  else { vec2 q = abs(vP); float e = max(q.x, q.y); a = e < .94 ? .42 : .0; o = 0.; }
+  uit = vec4(mix(vec3(.1,.05,.02), uKl, a / max(max(a, o * .7), .001)), max(a, o * .7) * uDek); }`;

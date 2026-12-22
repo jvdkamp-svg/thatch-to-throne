@@ -45,7 +45,7 @@ export class Bouwer {
 }
 
 // Loofkroon: bladkaarten verdeeld over een paar bollen, met ronde belichting.
-function kroon(B, rng, bollen, stof, tint, kaarten, maat, hang = 0) {
+export function bladkroon(B, rng, bollen, stof, tint, kaarten, maat, hang = 0) {
   const stamDeel = B.i.length;
   let laag = 1e9, hoog = -1e9; for (const [, y, , r] of bollen) { laag = Math.min(laag, y - r); hoog = Math.max(hoog, y + r); }
   const mid = [0, (laag + hoog) / 2 - 0.15, 0], tot = bollen.reduce((s, b) => s + b[3] * b[3], 0);
@@ -77,7 +77,7 @@ function eik(kiem) {
     bol.push([Math.cos(a) * d, y, Math.sin(a) * d, 0.4 + r() * 0.09]);
     B.buis([0.02, 0.5, 0.01], [Math.cos(a) * d * 0.8, y - 0.1, Math.sin(a) * d * 0.8], 0.055, 0.025, 4, STOF.SCHORS, K, { ao0: 0.55, ao1: 0.4 });
   }
-  kroon(B, r, bol, STOF.LOOF, [0.98, 1, 0.92], 92, 0.29);
+  bladkroon(B, r, bol, STOF.LOOF, [0.98, 1, 0.92], 92, 0.29);
   return B.klaar();
 }
 function beuk(kiem) {
@@ -85,7 +85,7 @@ function beuk(kiem) {
   B.buis([0, -0.15, 0], [0, 0.85, 0], 0.1, 0.06, 7, STOF.SCHORS, [1.15, 1.18, 1.2], { ao0: 0.6, ao1: 0.6 });
   const bol = [[0, 1.75, 0, 0.42], [0.05, 1.32, -0.04, 0.56]];
   for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + r(); bol.push([Math.cos(a) * 0.34, 1.0 + r() * 0.2, Math.sin(a) * 0.34, 0.4]); }
-  kroon(B, r, bol, STOF.LOOF, [1.05, 1.0, 0.82], 84, 0.27);
+  bladkroon(B, r, bol, STOF.LOOF, [1.05, 1.0, 0.82], 84, 0.27);
   return B.klaar();
 }
 function berk(kiem) {
@@ -93,14 +93,14 @@ function berk(kiem) {
   const st = [0.08 * (r() - 0.5), 1.35, 0.08 * (r() - 0.5)];
   B.buis([0, -0.15, 0], st, 0.062, 0.028, 6, STOF.BERKENBAST, [1, 1, 1], { ao0: 0.75, ao1: 0.75, uvh: 2 });
   for (let i = 0; i < 6; i++) { const a = i * 2.4, y = 0.86 + i * 0.17; bol.push([Math.cos(a) * 0.2 * (1.25 - i * 0.15), y, Math.sin(a) * 0.2 * (1.25 - i * 0.15), 0.32 - i * 0.018]); }
-  kroon(B, r, bol, STOF.LOOF, [1.12, 1.1, 0.88], 62, 0.21);
+  bladkroon(B, r, bol, STOF.LOOF, [1.12, 1.1, 0.88], 62, 0.21);
   return B.klaar();
 }
 function wilg(kiem) { // knotwilg: dikke stam met een pruik van lange twijgen
   const r = maakRng(kiem), B = new Bouwer(), K = [1, 0.98, 0.92];
   B.buis([0, -0.15, 0], [0.04, 0.5, 0], 0.15, 0.12, 8, STOF.SCHORS, K, { ao0: 0.6, ao1: 0.9 });
   B.buis([0.04, 0.5, 0], [0.04, 0.66, 0], 0.12, 0.19, 8, STOF.SCHORS, K, { ao0: 0.8, ao1: 0.5 });
-  kroon(B, r, [[0.04, 1.08, 0, 0.44], [0.3, 0.98, 0.14, 0.34], [-0.22, 1.0, 0.2, 0.34], [0.02, 0.98, -0.3, 0.34]], STOF.WILGBLAD, [1, 1.02, 0.9], 66, 0.26, 0.25);
+  bladkroon(B, r, [[0.04, 1.08, 0, 0.44], [0.3, 0.98, 0.14, 0.34], [-0.22, 1.0, 0.2, 0.34], [0.02, 0.98, -0.3, 0.34]], STOF.WILGBLAD, [1, 1.02, 0.9], 66, 0.26, 0.25);
   return B.klaar();
 }
 function spar(kiem) {
