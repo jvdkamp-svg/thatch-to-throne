@@ -8,6 +8,7 @@ import { maakInvoer } from './invoer.js';
 import { Bediening } from './bediening.js';
 import { Paneel } from './ui/paneel.js';
 import { Minikaart } from './ui/minikaart.js';
+import { Geluid } from './geluid/geluid.js';
 import { maakVonken } from './ui/vonken.js';
 import { tekenEmbleem } from './ui/embleem.js';
 import { app, startApp, kijkNaarUpdate, VERSIE } from './pwa.js';
@@ -17,7 +18,8 @@ const $ = (id) => document.getElementById(id);
 const KWALITEIT = [{ id: 'auto', naam: 'Automatisch' }, { id: 'mooi', naam: 'Mooi' }, { id: 'zuinig', naam: 'Zuinig' }];
 const TEGEN = [{ id: 'geen', naam: 'Geen' }, ...Object.entries(BALANS.niveaus).map(([id, n]) => ({ id, naam: n.naam }))];
 const TEGENTEKST = { geen: 'Alleen bouwen, zonder vijand.', makkelijk: 'Bouwt rustig op. De eerste aanval komt na ongeveer tien minuten.', gewoon: 'Bouwt stevig door en valt na ongeveer acht minuten met een echt leger aan.' };
-const inst = { grootte: 'klein', tegen: 'makkelijk', kwaliteit: 'auto', ...bewaard('instellingen', {}) };
+const inst = { grootte: 'klein', tegen: 'makkelijk', kwaliteit: 'auto', muziek: 0.55, effect: 0.75, ...bewaard('instellingen', {}) };
+const geluid = new Geluid({ muziek: inst.muziek, effect: inst.effect });
 const vonken = maakVonken($('vonken')), cam = new Camera(), canvas = $('wereld');
 // Knopiconen komen uit het spel zelf en worden gemaakt als ze voor het eerst nodig zijn; gebouwen in de stijl van je tijdperk.
 const ICOON = { voedsel: 'last-voedsel', hout: 'stapel', volk: 'man', puin: 'puin4' }, icoonDoos = {};
@@ -30,6 +32,8 @@ const kiem = () => (Math.random() * 1e9) | 0;
 let meldT = 0;
 function meld(t, groot = false) { if (!groot && $('melding').classList.contains('feest') && !$('melding').hidden) return; $('melding').textContent = t; $('melding').classList.toggle('feest', groot); $('melding').hidden = false; clearTimeout(meldT); meldT = setTimeout(() => { $('melding').hidden = true; }, groot ? 5200 : 2600); }
 
+const meldFout = (t) => { meld(t); geluid.speel('fout'); };
+
 function pasMaat() {
   const b = innerWidth, h = innerHeight, d = devicePixelRatio || 1;
   const max = inst.kwaliteit === 'mooi' ? Math.min(d, 2.5) : inst.kwaliteit === 'zuinig' ? Math.min(d, 1) : Math.min(d, 2) * schaal;
@@ -37,7 +41,7 @@ function pasMaat() {
 }
 
 function gebruik(s) {
-  spel = s; wereld.laad(s.kaart); wereld.levend.laad(s); mini.laad(s); bed.spel = s; bed.wis(); eindT = 0; cam.kaart = s.kaart; cam.y = undefined; rest = 0; wereld.markering = null;
+  spel = s; wereld.laad(s.kaart); wereld.levend.laad(s); mini.laad(s); bed.spel = s; bed.wis(); eindT = 0; wereld.levend.klank = (n, x, z, v = 1) => geluid.speel(n, { x, z, v }); geluid.slotstuk = null; cam.kaart = s.kaart; cam.y = undefined; rest = 0; wereld.markering = null;
   const h = [...s.gebouwen.values()].find((g) => g.speler === 0 && g.soort === 'hof') || s.kaart.starts[0]; cam.x = h.x + 0.6; cam.z = h.z + 1.6; cam.afstand = BALANS.camera.afstandStart; cam.werkBij();
 }
 // Een klein dorp om alvast alles warm te draaien tijdens het laden.
@@ -56,7 +60,7 @@ function toonEinde() {
   $('eindTitel').textContent = w ? 'Overwinning' : 'Verslagen'; $('eindBeeld').src = w ? iconen.hof : iconen.puin; const min = Math.floor(u.tik / 1200), sec = Math.floor(u.tik / 20) % 60;
   $('eindTekst').textContent = (u.reden === 'kathedraal' ? (w ? 'Je kathedraal hield tien minuten stand' : 'De kathedraal van je tegenstander hield stand') : u.reden === 'opgegeven' ? (w ? 'Je tegenstander gaf zich over' : 'Je gaf je over') : w ? 'De vijand heeft geen Hof en geen leger meer' : 'Je Hof en je leger zijn verloren') + `, na ${min}:${String(sec).padStart(2, '0')}.`;
   $('stand').tBodies[0].replaceChildren(...[['Tijdperk', ...[a, b].map((p) => ['I', 'II', 'III', 'IV'][p.tijdperk])], ['Grondstoffen', som(a), som(b)], ['Meeste inwoners', a.telling.top, b.telling.top], ['Getraind', a.telling.getraind, b.telling.getraind], ['Vijanden verslagen', a.telling.verslagen, b.telling.verslagen], ['Gebouwd', a.telling.gebouwd, b.telling.gebouwd], ['Gebouwen verwoest', a.telling.verwoest, b.telling.verwoest]].map(([n, x, y]) => { const r = document.createElement('tr'); for (const [t, k] of [[n, ''], [x, x > y ? 'meer' : ''], [y, y > x ? 'meer' : '']]) { const c = document.createElement('td'); c.textContent = typeof t === 'number' ? t.toLocaleString('nl-NL') : t; c.className = k; r.append(c); } return r; }));
-  $('einde').hidden = false;
+  $('einde').hidden = false; geluid.slot(w);
 }
 
 function toon(s) {
@@ -95,10 +99,11 @@ function beeld(nu) {
   if (inst.kwaliteit === 'auto' && ++telling > 50) { telling = 0; if (duur > 25 && schaal > 0.5) { schaal = Math.max(0.5, schaal * 0.85); duur = 18; pasMaat(); } }
 }
 function stap(dt) {
+  geluid.stap(dt, { toestand, cam, spel, levend: wereld.levend, stil: menuOpen });
   if (toestand !== 'spel') { vonken.stap(dt); return; } // achter het menu staat een schildering, dat spaart de accu
   const stil = menuOpen && toestand === 'spel'; if (!stil) { rest += dt; tijd += dt; let n = 0; while (rest >= DT && n++ < 6) { spel.stap(); rest -= DT; } if (rest > DT) rest = 0; }
-  for (const v of spel.gebeurtenissen) { wereld.levend.gebeurtenis(v); if (v.soort === 'einde') eindT = 2.2; if (v.soort === 'gebouw' || v.soort === 'weg' || v.soort === 'boomOm' || v.soort === 'bronOp') mini.oud = true; } spel.gebeurtenissen.length = 0;
-  for (const m of spel.meldingen) if (m.speler === 0 && toestand === 'spel') { meld(m.tekst, m.groot); if (m.alarm) { mini.alarm = { x: m.x, z: m.z, t: performance.now() }; navigator.vibrate?.(60); } } spel.meldingen.length = 0;
+  for (const v of spel.gebeurtenissen) { wereld.levend.gebeurtenis(v); geluid.gebeurtenis(v, spel); if (v.soort === 'einde') eindT = 2.2; if (v.soort === 'gebouw' || v.soort === 'weg' || v.soort === 'boomOm' || v.soort === 'bronOp') mini.oud = true; } spel.gebeurtenissen.length = 0;
+  for (const m of spel.meldingen) if (m.speler === 0 && toestand === 'spel') { meld(m.tekst, m.groot); if (m.alarm) { mini.alarm = { x: m.x, z: m.z, t: performance.now() }; navigator.vibrate?.(60); geluid.speel('alarm'); } } spel.meldingen.length = 0;
   if (eindT > 0 && toestand === 'spel') { eindT -= dt; if (eindT <= 0) toonEinde(); }
   if (!stil) invoer.stap(dt);
   cam.werkBij(); const alfa = Math.min(1, rest / DT); wereld.markT = Math.max(0, wereld.markT - dt * 0.9); bed.werkBij(alfa);
@@ -111,16 +116,19 @@ async function begin() {
   await voortgang('Verf mengen', 0.1); gl = maakGL(canvas);
   if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('OES_texture_float') && gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 2) { $('laadtekst').textContent = 'Deze browser kan geen 3D tonen (WebGL2 ontbreekt).'; return; }
   await voortgang('Hout zagen', 0.3); wereld = new Wereld(gl); mini = new Minikaart($('minikaart'), (x, z) => { invoer.stop(); cam.x = x; cam.z = z; });
-  bed = new Bediening(cam, wereld, $('kader'), meld);
+  bed = new Bediening(cam, wereld, $('kader'), meldFout); bed.geluid = geluid;
   await voortgang('Rivier graven', 0.65); pasMaat(); voorbeeldDorp(3); wereld.teken(cam, 0, 64, 64, 1, 0); await voortgang('Dorpelingen wekken', 0.85);
   for (const k of ['man', 'voedsel', 'hout', 'steen', 'goud', 'hof', 'huis', 'houtloods', 'molen', 'mijnhut', 'akker', 'knuppelaar']) void iconen[k];
-  paneel = new Paneel($('keuze'), $('uitleg'), bed, iconen, meld); $('werkloos').firstElementChild.src = iconen.man; $('legerknop').firstElementChild.src = iconen.knuppelaar; maakVoorraad();
+  paneel = new Paneel($('keuze'), $('uitleg'), bed, iconen, meldFout); $('werkloos').firstElementChild.src = iconen.man; $('legerknop').firstElementChild.src = iconen.knuppelaar; maakVoorraad();
   invoer = maakInvoer(canvas, cam, { tik: (p) => toestand === 'spel' && bed.tik(p), dubbel: (p) => toestand === 'spel' && bed.dubbel(p), grijp: (p) => (toestand === 'spel' ? bed.grijp(p) : null), lang: (p) => (toestand === 'spel' ? bed.lang(p) : null) });
   addEventListener('resize', pasMaat);
   // Raakt de telefoon het beeldgeheugen kwijt, dan bouwen we alles opnieuw op.
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); pauze = true; });
   canvas.addEventListener('webglcontextrestored', () => { wereld = new Wereld(gl); bed.wereld = wereld; wereld.laad(spel.kaart); wereld.levend.laad(spel); pauze = false; });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) slaOp(); }); addEventListener('pagehide', slaOp);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) slaOp(); geluid.rust(document.hidden); });
+  // Geluid mag pas na een aanraking; na een telefoongesprek zet een nieuwe aanraking het weer aan.
+  for (const t of ['pointerup', 'click', 'keydown']) document.addEventListener(t, () => geluid.begin(), true); document.addEventListener('click', (e) => { if (e.target.closest?.('button')) geluid.speel('knop'); }, true);
+  for (const [id, k] of [['muziek', 'muziek'], ['effect', 'effect']]) { const el = $(id); el.value = Math.round(inst[k] * 100); const vul = () => el.style.setProperty('--vol', el.value + '%'); vul(); el.oninput = () => { inst[k] = el.value / 100; vul(); geluid.zetSterkte({ muziek: inst.muziek, effect: inst.effect }); }; el.onchange = () => { bewaar('instellingen', inst); if (k === 'effect') geluid.speel('klaar'); }; } addEventListener('pagehide', slaOp);
 
   keuzes($('groottes'), BALANS.kaartgroottes, inst.grootte, (id) => { inst.grootte = id; bewaar('instellingen', inst); });
   keuzes($('kwaliteiten'), KWALITEIT, inst.kwaliteit, (id) => { inst.kwaliteit = id; schaal = 1; telling = 0; duur = 16; bewaar('instellingen', inst); pasMaat(); });
@@ -142,6 +150,6 @@ async function begin() {
 
   await voortgang('Klaar', 1); $('tik').onclick = () => toon('start'); $('start').addEventListener('click', () => { if (toestand === 'titel') toon('start'); }); toon('titel'); requestAnimationFrame(beeld); $('laden').style.opacity = 0; setTimeout(() => { $('laden').hidden = true; }, 500); startApp();
   // Aanknopingspunt voor de automatische tests.
-  window.__spel = { cam, stap, get wereld() { return wereld; }, get iconen() { return icoonDoos; }, icoon: (k) => iconen[k], gebruik: (s) => { gebruik(s); toon('spel'); }, Spel, get spel() { return spel; }, get kaart() { return spel.kaart; }, get toestand() { return toestand; }, get bed() { return bed; }, pauze(v) { pauze = v; }, begin: (k, t = 96, opt = {}) => { gebruik(new Spel({ kiem: k, tegels: t, ...opt })); toon('spel'); }, slaOp, versie: VERSIE, gl };
+  window.__spel = { cam, stap, geluid, get wereld() { return wereld; }, get iconen() { return icoonDoos; }, icoon: (k) => iconen[k], gebruik: (s) => { gebruik(s); toon('spel'); }, Spel, get spel() { return spel; }, get kaart() { return spel.kaart; }, get toestand() { return toestand; }, get bed() { return bed; }, pauze(v) { pauze = v; }, begin: (k, t = 96, opt = {}) => { gebruik(new Spel({ kiem: k, tegels: t, ...opt })); toon('spel'); }, slaOp, versie: VERSIE, gl };
 }
 begin().catch((e) => { $('laadtekst').textContent = 'Laden mislukt: ' + e.message; console.error(e); });

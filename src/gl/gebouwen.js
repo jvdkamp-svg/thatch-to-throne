@@ -81,7 +81,7 @@ export class Timmer extends Bouwer {
     const [stof, k] = this.t === 1 ? [S.LEEM, [1.3, 1.27, 1.2]] : this.muur; this.blok(x - b, y - 0.15, z - 0.35, x + b, y + 0.2, z, stof, k, { ao0: 1, uv: 1.2 }); this.raam('z', z, x, y + 0.02, 0.1, 0.12); this.dak('z', z - 0.5, z + 0.05, x - b - 0.05, x + b + 0.05, y + 0.18, y + 0.34, { dik: 0.03 });
   }
   schoorsteen(x, z, y0, y1, b = 0.09) { const [stof, k] = this.t === 3 ? [S.ZAND, ZANDK] : this.t === 2 ? [S.BAKSTEEN, W] : [S.STEEN, [0.95, 0.9, 0.86]]; this.blok(x - b, y0, z - b, x + b, y1, z + b, stof, k, { uv: 1.6, ao0: 0.8 }); if (this.t) { this.blok(x - b - 0.02, y1 - 0.06, z - b - 0.02, x + b + 0.02, y1, z + b + 0.02, S.ZAND, ZANDK); this.buis([x, y1, z], [x, y1 + 0.1, z], b * 0.5, b * 0.42, 7, S.WIT, [0.66, 0.36, 0.26]); } }
-  doek(a, b, c, d) { this.vier(a, b, c, d, S.DOEK, W, [[0, 0], [1, 0], [1, 1], [0, 1]]); } // spelerskleur
+  doek(a, b, c, d, z0 = 0, z1 = 0) { const n = V3.norm(V3.kruis(V3.min(b, a), V3.min(d, a))), q = [a, b, c, d].map((p, i) => this.punt(p, n, i === 1 || i === 2 ? 1 : 0, i > 1 ? 1 : 0, S.DOEK, i === 1 || i === 2 ? z1 : z0, W, 1)); this.vlak(q[0], q[1], q[2], q[3]); } // spelerskleur
   vat(x, y, z, r = 0.09, h = 0.22) { this.buis([x, y, z], [x, y + h, z], r, r, 9, S.PLANK, LICHT, { ao0: 0.6 }); this.kop([x, y + h, z], [0, 1, 0], r, LICHT, 9, S.PLANK); for (const q of [0.2, 0.8]) this.buis([x, y + h * q - 0.012, z], [x, y + h * q + 0.012, z], r + 0.006, r + 0.006, 9, S.WIT, [0.34, 0.32, 0.32]); }
   zak(x, y, z, r = 0.09) { this.buis([x, y, z], [x, y + r * 1.5, z], r, r * 0.86, 8, S.LEEM, [1.05, 1, 0.9], { ao0: 0.55 }); this.buis([x, y + r * 1.5, z], [x, y + r * 2.1, z], r * 0.86, r * 0.25, 8, S.LEEM, [1.05, 1, 0.9]); this.buis([x, y + r * 2.05, z], [x, y + r * 2.5, z], r * 0.22, r * 0.42, 6, S.LEEM, [1.05, 1, 0.9]); }
   kei(x, y, z, r, stof, k, rng) { // hoekige steen
@@ -115,7 +115,7 @@ export class Timmer extends Bouwer {
 function voet(B, x0, z0, x1, z1, y = 0.12) { B.blok(x0, -0.95, z0, x1, y, z1, B.t === 3 ? S.ZAND : S.STEEN, B.t === 3 ? [0.94, 0.9, 0.84] : [0.98, 0.95, 0.9], { ao0: 0.5, uv: 1.1 }); }
 function vlag(B, x, y, z, h) { // mast met lange banier
   B.paal([x, y, z], [x, y + h, z], 0.026); B.kop([x, y + h + 0.03, z], [0, 1, 0], 0.045, [1, 0.8, 0.3], 8, S.WIT); B.buis([x, y + h, z], [x, y + h + 0.03, z], 0.045, 0.045, 8, S.WIT, [1, 0.8, 0.3]);
-  const N = 5, t = y + h - 0.04; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N, L = 0.78, g = (q) => Math.sin(q * 5) * 0.06 * q, hh = (q) => 0.4 * (1 - q * 0.45); const p = (q, o) => [x + 0.02 + q * L * 0.75, t - o - q * 0.05, z + g(q) - q * L * 0.5]; B.doek(p(a, hh(a)), p(b, hh(b)), p(b, 0), p(a, 0)); }
+  const N = 5, t = y + h - 0.04; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N, L = 0.78, g = (q) => Math.sin(q * 5) * 0.06 * q, hh = (q) => 0.4 * (1 - q * 0.45); const p = (q, o) => [x + 0.02 + q * L * 0.75, t - o - q * 0.05, z + g(q) - q * L * 0.5]; B.doek(p(a, hh(a)), p(b, hh(b)), p(b, 0), p(a, 0), a, b); }
 }
 
 // De toren achter het Hof: van houten uitkijk naar gotische spits.
@@ -374,6 +374,16 @@ function stronk() { const B = new Timmer(); B.stam([0, -0.2, 0], [0.01, 0.15, 0]
 
 function stapel() { const B = new Timmer(); for (const [y, n] of [[0, 3], [0.19, 2], [0.37, 1]]) for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.225; B.stam([x, y, -0.36], [x, y, 0.36], 0.112, [1.4, 1.25, 1.1]); } return B.klaar(); }
 
+// Wie er bij een gebouw rondloopt: soort figuur, plek, kijkrichting en wat hij doet. hoog: plek per tijdperk.
+const WACHT = (x, z, y, kijk, wie = 'boogschutter') => ({ wie, x, z, y, kijk, doe: 'wacht' });
+export const BEDRIJF = {
+  smederij: () => [{ wie: 'man', x: -0.2, z: 0.78, y: 0, kijk: 1.57, doe: 'smeed' }],
+  kazerne: () => [{ wie: 'rij', x: -0.46, z: 0.72, y: 0, kijk: -1.57, doe: 'oefen' }, { wie: 'rij', x: 0.24, z: 1.0, y: 0, kijk: -1.57, doe: 'oefen' }],
+  schietbaan: () => [{ wie: 'rij', x: 0.2, z: 1.02, y: 0, kijk: 3.05, doe: 'oefen' }, { wie: 'rij', x: 0.95, z: 1.06, y: 0, kijk: 3.2, doe: 'oefen' }],
+  toren: (t) => (t === 0 ? [WACHT(0.3, 0.3, 2.4, 0.8)] : t === 1 ? [] : [WACHT(0.46, 0.46, [0, 0, 2.86, 3.11][t], 0.8)]),
+  burcht: (t) => { const h = [0, 1.25, 1.35, 1.45][Math.max(1, t)]; return [WACHT(1.42, 0.35, h, 1.5), WACHT(-0.95, 1.42, h, 0.1), WACHT(1.42, -0.8, h, 1.7, 'speerdrager')]; },
+  werkplaats: () => [{ wie: 'man', x: -0.55, z: 0.0, y: 0.06, kijk: 3.1, doe: 'bouw' }],
+};
 const MAKERS = { hof, huis, houtloods, molen, mijnhut, akker, kazerne, schietbaan, toren, stal, smederij, werkplaats, burcht, kathedraal };
 // Elk gebouw wordt pas gemaakt als het nodig is, per tijdperk één keer. deel: stuk van een muur of poort.
 export function gebouwModel(soort, t = 0, deel = 'knoop') {

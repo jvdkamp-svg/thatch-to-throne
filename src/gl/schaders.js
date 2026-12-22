@@ -50,6 +50,8 @@ vec3 zwaai(vec3 p, float hoeveel, vec3 inst){
   float w = (sin(f) * .6 + sin(f * 2.3 + p.y * 2.) * .25) * hoeveel;
   return p + vec3(w * .05, 0., w * .035);
 }
+// Vlaggen: een golf die van de mast naar de punt loopt.
+vec3 wapper(vec3 p, float ver, vec3 inst){ float f = uTijd * 5.2 - ver * 4.2 + inst.x * 1.3 + inst.z; return p + vec3(.55, 0., .83) * sin(f) * .1 * ver + vec3(0., sin(f * .7 + 1.) * .035 * ver, 0.); }
 `;
 
 export const TERREIN_VS = KOP + `
@@ -73,6 +75,8 @@ void main(){
   vec3 c = mix(g1, g2, .38);
   c = mix(c, dr.rgb, smoothstep(.1, 1.15, grof * .75 + fijn * .22 + dr.a * .5));
   c *= .93 + .1 * fijn * grof + .05;
+  // Weiden verkleuren over grote stukken: droog en geel, of vochtig en diep groen.
+  float wei = sin(p.x*.052 + sin(p.y*.041)*1.9) * sin(p.y*.047 + sin(p.x*.038)*2.1); c *= mix(vec3(.88,.99,.9), vec3(1.09,1.02,.88), smoothstep(-.7, .7, wei + fijn * .12));
   // Overgangen volgen de korrel van het materiaal in plaats van een zachte waas.
   vec4 v = vVerf; vec4 m = smoothstep(vec4(.34), vec4(.62), v + (vec4(aa.a, za.a, ro.a, bo.a) - .5) * .62);
   c = mix(c, bo.rgb, m.w * .92); c = mix(c, aa.rgb, m.x); c = mix(c, za.rgb, m.y); c = mix(c, ro.rgb, m.z);
@@ -91,7 +95,7 @@ vec3 draai(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x*c + p
 vec3 kantel(vec3 p){ float c = cos(iExtra.z), s = sin(iExtra.z); return vec3(p.x, p.y*c - p.z*s, p.y*s + p.z*c); }
 ` + ZWAAI + `
 vec3 plaats(){
-  vec3 p = zwaai(draai(kantel(aPos * iTint.w), iPlek.w), aUv.w, iPlek.xyz) + iPlek.xyz;
+  vec3 p0 = draai(kantel(aPos * iTint.w), iPlek.w), p = (abs(aUv.z - 11.) < .5 ? wapper(p0, aUv.w, iPlek.xyz) : zwaai(p0, aUv.w, iPlek.xyz)) + iPlek.xyz;
   if (uVolg > .5) p.y += textureLod(uHoogte, (p.xz + uRandN.x) / uRandN.y, 0.).r;
   return p;
 }
@@ -137,6 +141,12 @@ const BOTTEN = `
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aUv; layout(location=3) in vec4 aKleur; layout(location=4) in vec4 aBot;
 layout(location=5) in vec4 iPlek; layout(location=6) in vec4 iKleur; // spelerskleur + rij in de bottentextuur
 uniform sampler2D uBot;
+// Haar en kleding verschillen per persoon; het nummer zit verstopt achter de komma van de rij.
+vec3 kies(float z, vec3 a, vec3 b, vec3 c, vec3 d, vec3 e){ return z < .2 ? a : z < .4 ? b : z < .6 ? c : z < .8 ? d : e; }
+vec3 tint(float s){ if (s < .5) return vec3(1.); float z = iKleur.w - floor(iKleur.w + .5) + .5; if (s < 1.5) return iKleur.rgb * (.8 + fract(z * 9.1) * .42);
+  if (s < 2.5) return kies(fract(z * 3.7), vec3(.07,.04,.022), vec3(.19,.095,.04), vec3(.5,.3,.11), vec3(.3,.1,.035), vec3(.38,.36,.33));
+  if (s < 3.5) return kies(fract(z * 5.3), vec3(.78,.68,.5), vec3(.42,.29,.15), vec3(.34,.38,.2), vec3(.6,.42,.18), vec3(.52,.5,.46));
+  return kies(fract(z * 7.9), vec3(.26,.18,.1), vec3(.33,.31,.27), vec3(.17,.13,.09), vec3(.4,.28,.15), vec3(.21,.23,.14)); }
 vec3 draai(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x*c + p.z*s, p.y, -p.x*s + p.z*c); }
 mat3x4 bot(float b){ int x = int(b + .5) * 3, y = int(iKleur.w + .5); return mat3x4(texelFetch(uBot, ivec2(x, y), 0), texelFetch(uBot, ivec2(x + 1, y), 0), texelFetch(uBot, ivec2(x + 2, y), 0)); }
 mat3x4 mengBot(){ return bot(aBot.x) * (1. - aBot.z) + bot(aBot.y) * aBot.z; }
@@ -145,10 +155,13 @@ export const FIGUUR_VS = KOP + BOTTEN + `
 uniform mat4 uVP, uSchVP; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint;
 void main(){
   mat3x4 m = mengBot(); vec3 p = draai(vec4(aPos, 1.) * m, iPlek.w) + iPlek.xyz;
-  vNor = draai(vec4(aNor, 0.) * m, iPlek.w); vWereld = p; vUv = aUv; vKleur = aKleur; vTint = mix(vec3(1.), iKleur.rgb, aBot.w);
+  vNor = draai(vec4(aNor, 0.) * m, iPlek.w); vWereld = p; vUv = aUv; vKleur = aKleur; vTint = tint(aBot.w);
   vSch = uSchVP * vec4(p + normalize(vNor) * .035, 1.); gl_Position = uVP * vec4(p, 1.);
 }`;
 export const FIGUUR_FS = KOP + LICHT + STOF_FS + `void main(){ verf(); }`;
+// Silhouet van wie achter een boom of gebouw staat.
+export const SILHOUET_VS = KOP + BOTTEN + `uniform mat4 uVP; out vec3 vK; void main(){ vK = iKleur.rgb; gl_Position = uVP * vec4(draai(vec4(aPos, 1.) * mengBot(), iPlek.w) + iPlek.xyz, 1.); }`;
+export const SILHOUET_FS = KOP + `in vec3 vK; out vec4 uit; void main(){ uit = vec4(pow(vK, vec3(.4)) * 1.12 + .04, 1.); }`;
 export const FIGUUR_SCHADUW_VS = KOP + BOTTEN + `uniform mat4 uSchVP; void main(){ gl_Position = uSchVP * vec4(draai(vec4(aPos, 1.) * mengBot(), iPlek.w) + iPlek.xyz, 1.); }`;
 
 // Rook en stof: zachte bolletjes die altijd naar de camera kijken.

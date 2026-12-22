@@ -49,6 +49,13 @@ Zes volken met elk een eigen voordeel, een eigen eenheid en eigen gebouwaccenten
 
 Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathedraal te bouwen en die tien minuten te houden.
 
+## Geluid en muziek
+
+- Alles wordt op de telefoon berekend: snaren, blaasinstrumenten, trommels, staal, hout, steen en dierenstemmen. Er zijn geen opnames.
+- Elk tijdperk heeft een eigen stuk: 'Rook boven de hoeve', 'De wacht op de muur', 'Marktdag onder de trapgevels' en 'Hof van de hertog'. Bij een gevecht neemt 'Schildmuur' het over. Het titelthema 'Van riet tot troon' keert terug in de Hertogentijd.
+- Melodieën staan als leesbare noten in `src/geluid/muziek.js`, effecten als recept in `src/geluid/effecten.js`.
+- Je hoort wat je ziet: geluid komt van links of rechts en wordt zachter als je uitzoomt.
+
 ## Beeld en techniek
 
 - Echte 3D met schaduwen in een eigen WebGL2-motor, zonder externe bibliotheken.
@@ -59,6 +66,6 @@ Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathed
 
 ## Stand van zaken
 
-Versie 0.4.0 (fase 3): vier tijdperken, onderzoek, ruiterij, belegeringswapens, muren, poorten en de kathedraal. De computer gaat zelf door de tijdperken, maar bouwt nog geen muren. Geluid, jacht, visserij, schepen, handel en volken volgen later.
+Versie 0.5.0 (fase 4): geluid en muziek, jacht op herten, silhouetten achter bomen, bedrijvigheid bij gebouwen en meer animaties. De computer bouwt nog geen muren en jaagt niet. Visserij, schepen, handel en volken volgen later.
 
 Dit zijn startkeuzes. Namen, getallen en aantallen kunnen per fase nog schuiven.

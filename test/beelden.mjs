@@ -37,7 +37,7 @@ for (const [naam, [w, h]] of Object.entries(FORMATEN)) {
   await raak('touchStart', [k.x + 20, k.y + 20]); await p.waitForTimeout(500); await foto('8-uitleg'); await raak('touchEnd');
   // Kader slepen.
   await p.evaluate(() => { __spel.bed.wis(); __spel.stap(0.2); }); await p.tap('#kaderknop'); await kijk(hof[0] + 1, hof[1] + 3, 30); await raak('touchStart', [20, 70]); for (let i = 1; i < 9; i++) await raak('touchMove', [20 + i * (w - 90) / 8, 70 + i * (h * 0.45) / 8]); await foto('9-kader'); await raak('touchEnd'); await p.waitForTimeout(100); await foto('10-groep'); if (!(await p.evaluate(() => __spel.bed.wie.size > 1))) fouten.push(naam + ': kader kiest geen groep');
-  await kijk(hof[0] + 2, hof[1] + 3, 44); await p.evaluate(() => __spel.bed.wis()); await foto('11-ver'); await p.tap('#menuknop'); await foto('12-menu');
+  await kijk(hof[0] + 2, hof[1] + 3, 44); await p.evaluate(() => __spel.bed.wis()); await foto('11-ver'); await p.tap('#menuknop'); await foto('12-menu'); for (const id of ['muziek', 'effect']) { const r = await (await p.$('#' + id)).boundingBox(); if (r.height < 44 || r.y + r.height > h) fouten.push(`${naam}: schuif ${id} ${JSON.stringify(r)}`); await p.touchscreen.tap(r.x + r.width * 0.25, r.y + r.height / 2); } if (!(await p.evaluate(() => __spel.geluid.sterkte.muziek < 0.45 && __spel.geluid.sterkte.effect < 0.45))) fouten.push(naam + ': volumeschuif werkt niet');
   await p.tap('#verder2');
   // Krijgsgebouwen, een veldslag bij de vijand en het eindscherm.
   await p.evaluate(() => { __spel.begin(7, 96, { tegenstander: 'gewoon', mist: true }); __spel.spel.ai = null; }); await foto('13-nevel');

@@ -154,7 +154,7 @@ export class Wereld {
     const gl = this.gl, k = this.kaart;
     const vlakken = cam.zijvlakken();
     const zicht = (x, z, r) => vlakken.every((v) => v[0] * x + v[1] * 0.6 + v[2] * z + v[3] > -r);
-    this.kiesZichtbaar(zicht, cam.afstand); const ver = cam.afstand > 36, L = this.levend; L.vul(alfa, dt, tijd, zicht);
+    this.kiesZichtbaar(zicht, cam.afstand); const ver = cam.afstand > 36, L = this.levend; L.dichtbij = cam.afstand < 42; L.oog = cam; L.vul(alfa, dt, tijd, zicht);
 
     this.werkMist(L.spel, dt);
     // Schaduwkaart rond het beeld, vastgezet op hele texels tegen flikkeren.
@@ -192,14 +192,11 @@ export class Wereld {
       if (u.uHoogte) { gl.uniform1i(u.uHoogte, 3); gl.uniform2f(u.uRandN, k.RAND + 0.5 / k.R, k.breed / k.R); } if (u.uVolg) { gl.uniform1f(u.uVolg, 0); gl.uniform1f(u.uKnipZ, 0); gl.uniform1f(u.uTeam, 0); gl.uniform4f(u.uSpook, 0, 0, 0, 0); }
       return u;
     };
-    // Modellen eerst: die dekken veel terrein af, dat scheelt rekenwerk per pixel.
-    let u = begin(this.pM); gl.uniform1i(u.uStof, 1);
-    gl.uniform1f(u.uBlad, 1); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    for (const s of this.soorten) if (s.blad && s.aantal) { gl.bindVertexArray(s.vao); gl.drawElementsInstanced(gl.TRIANGLES, ver ? s.deel(0.7) : s.n, gl.UNSIGNED_SHORT, 0, s.aantal); }
-    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1f(u.uBlad, 0);
+    // Bomen en gebouwen eerst: die dekken veel terrein af, dat scheelt rekenwerk per pixel. Daarna de silhouetten van wie erachter staat.
+    const loof = (kies) => { gl.uniform1i(u.uStof, 1); gl.uniform1f(u.uBlad, 1); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); for (const s of this.soorten) if (s.blad && s.aantal && kies(s)) { gl.bindVertexArray(s.vao); gl.drawElementsInstanced(gl.TRIANGLES, ver ? s.deel(0.7) : s.n, gl.UNSIGNED_SHORT, 0, s.aantal); } gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1f(u.uBlad, 0); };
+    let u = begin(this.pM); loof((s) => s.schaduw);
     for (const s of this.soorten) if (!s.blad && s.aantal) { gl.bindVertexArray(s.vao); gl.drawElementsInstanced(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, 0, s.aantal); }
-
-    L.modellen(u); L.figuren(begin);
+    L.modellen(u); L.silhouetten(cam); u = begin(this.pM); loof((s) => !s.schaduw); L.figuren(begin);
 
     u = begin(this.pT); gl.uniform1i(u.uGrond, 2);
     for (const s of zichtbaar) { gl.bindVertexArray(s.vao); gl.drawElements(gl.TRIANGLES, this.idxN, gl.UNSIGNED_SHORT, 0); }

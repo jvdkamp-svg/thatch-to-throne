@@ -183,6 +183,14 @@ export function maakKaart({ kiem = 1, tegels = 96 } = {}) {
     if (t >= 0 && r.maat > 0.7) kaart.vrij[t] = 0;
   }
 
+  // Wild komt als laatste, zodat bomen en bronnen van een bestaande kiem op hun plek blijven.
+  const W = BALANS.wild, vol = new Set(), te = bereikbaar(kaart, starts[0].x, starts[0].z); for (const b of kaart.bronnen) vol.add(tegelVan(kaart, b.x, b.z));
+  for (let k = 0; k < W.perRonde * rondes; k++) for (let p = 0; p < 200; p++) {
+    const mx = 5 + rng() * (N - 10), mz = 5 + rng() * (N - 10), sd = startAfstand(mx - H, mz - H); if (sd < W.afstand || (k < 1 && sd > W.afstand + 9)) continue; const l = [];
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const i = Math.floor(mx) + a, j = Math.floor(mz) + b, t = j * N + i, s = N * N - 1 - t; if (i > 1 && j > 1 && i < N - 2 && j < N - 2 && (kaart.grond[t] === GROND.GRAS || kaart.grond[t] === GROND.BOS) && te[t] && te[s] && !vol.has(t) && !vol.has(s) && t !== s) l.push(t); }
+    if (l.length < 9) continue; for (let n = 0; n < W.kudde; n++) { const t = l.splice(rng() * l.length | 0, 1)[0]; vol.add(t); vol.add(N * N - 1 - t); zet(kaart.bronnen, { soort: 'hert', x: t % N + 0.5, z: (t / N | 0) + 0.5, draai: rng() * 6.283 }); } break;
+  }
+
   // Verfkaart voor het terrein: hoeveel aarde, zand, rots en bosgrond op elk punt.
   for (let j = 0; j < breed; j++) for (let i = 0; i < breed; i++) {
     const wx = i / R - RAND, wz = j / R - RAND, x = wx - H, z = wz - H, k = (j * breed + i) * 4;

@@ -15,7 +15,7 @@ const versie = () => p.evaluate(() => [__spel.versie, document.querySelector('.v
 const offlineKlaar = () => p.waitForFunction(() => document.querySelector('#status').textContent === 'Offline klaar', null, { timeout: 60000 });
 const ok = (t) => console.log('ok  ' + t);
 
-await p.goto(s.adres); await op(); await offlineKlaar(); assert.deepEqual(await versie(), ['9.0.0', '9.0.0']); ok('app start en is offline klaar');
+await p.goto(s.adres); await op(); await offlineKlaar(); await p.waitForFunction(() => __spel.geluid.ctx?.state === 'running' && __spel.geluid.wil === 'titel' && __spel.geluid.stukNu.noten.length > 0, null, { timeout: 30000 }); ok('geluid start na de eerste aanraking, met de titelmuziek'); assert.deepEqual(await versie(), ['9.0.0', '9.0.0']); ok('app start en is offline klaar');
 
 // Slepen en knijpen via echte aanraakgebeurtenissen.
 await p.tap('#nieuw'); await p.tap('#begin'); const cdp = await c.newCDPSession(p);
@@ -35,7 +35,7 @@ await midden(...st.b); q = await opScherm(...st.b, 0.25); await p.waitForTimeout
 await punt(() => { for (let i = 0; i < 1200; i++) __spel.spel.stap(); }); const oogst = await punt(() => __spel.spel.spelers[0].verzameld.voedsel); assert.ok(oogst >= 10);
 await p.reload(); await op(); await p.tap('#doorgaan'); assert.equal(await punt(() => __spel.spel.spelers[0].verzameld.voedsel), oogst); ok('dorp is na sluiten en openen terug');
 // Een heel potje in de echte app: opgeven, eindscherm, terug naar start. Eerst een los potje zodat het dorp hierboven blijft staan.
-await p.tap('#menuknop'); await p.tap('#geefOp'); await p.tap('#geefOp'); await p.waitForSelector('#einde:not([hidden])', { timeout: 60000 }); assert.equal(await punt(() => document.querySelector('#eindTitel').textContent), 'Verslagen'); assert.ok(await punt(() => document.querySelectorAll('#stand tbody tr').length) === 7); await p.tap('#eindStart'); assert.ok(await punt(() => document.querySelector('#doorgaan').hidden)); ok('opgeven, eindscherm en terug naar het startscherm');
+await p.tap('#menuknop'); await p.tap('#geefOp'); await p.tap('#geefOp'); await p.waitForSelector('#einde:not([hidden])', { timeout: 60000 }); assert.equal(await punt(() => document.querySelector('#eindTitel').textContent), 'Verslagen'); assert.ok(await punt(() => document.querySelectorAll('#stand tbody tr').length) === 7); await p.tap('#eindStart'); assert.ok(await punt(() => document.querySelector('#doorgaan').hidden)); assert.ok(await punt(() => ['winst', 'verlies'].includes(__spel.geluid.slotstuk) || __spel.geluid.wil === 'titel')); ok('opgeven, eindscherm en terug naar het startscherm');
 await p.tap('#nieuw'); await p.tap('#begin');
 await p.tap('#minikaart'); const m = await cam(); const N = await p.evaluate(() => __spel.kaart.N); assert.ok(Math.abs(m.x - N / 2) < 3 && Math.abs(m.z - N / 2) < 3); ok('tik op de minikaart verplaatst het beeld');
 

@@ -8,7 +8,7 @@ const GOUD = [1, 0.86, 0.45], GROEN = [0.5, 1, 0.45], ROOD = [1, 0.25, 0.15];
 export class Bediening {
   constructor(cam, wereld, kaderVak, meld) { Object.assign(this, { cam, wereld, kaderVak, meld }); this.spel = null; this.wis(); this.kaderModus = false; }
   wis() { this.wie = new Set(); this.gebouw = null; this.bron = null; this.plaats = null; this.puntModus = false; this.oprukModus = false; this.tab = 0; this.sloopZeker = false; this.versie = (this.versie || 0) + 1; }
-  kies({ wie, gebouw = null, bron = null }) { this.wis(); if (wie) this.wie = new Set(wie); this.gebouw = gebouw; this.bron = bron; }
+  kies({ wie, gebouw = null, bron = null }) { this.wis(); if (wie) this.wie = new Set(wie); this.gebouw = gebouw; this.bron = bron; const o = wie?.length ? this.soldaten()[0] || this.eenheden()[0] : gebouw && this.spel.gebouwen.get(gebouw); if (o) this.geluid?.kies(o); }
   y(x, z) { return Math.max(-0.2, hoogteOpKaart(this.spel.kaart, x, z)); }
   eenheden() { return [...this.wie].map((id) => this.spel.eenheden.get(id)).filter(Boolean); }
 
@@ -36,7 +36,7 @@ export class Bediening {
   // ---------- Aanrakingen ----------
   tik(p) {
     const s = this.spel, grond = this.cam.prik(p.x, p.y); if (this.plaats) { if (grond) this.zetSpook(grond.x, grond.z); return; }
-    const mark = (x, z, kl) => { this.wereld.markering = { x, z, kl }; this.wereld.markT = 1; };
+    const mark = (x, z, kl) => { this.wereld.markering = { x, z, kl }; this.wereld.markT = 1; this.geluid?.speel(kl === ROOD ? 'aanval' : 'bevel'); };
     if (this.puntModus && this.gebouw) {
       const g = s.gebouwen.get(this.gebouw), ref = this.bronBij(p, grond); this.puntModus = false; this.versie++; if (!grond || !g) return; const b = ref != null && s.bron(ref);
       s.opdracht({ doe: 'punt', gebouw: g.id, x: b ? b.x : grond.x, z: b ? b.z : grond.z, doel: b ? ref : null }); mark(b ? b.x : grond.x, b ? b.z : grond.z, GROEN); return;
@@ -111,7 +111,7 @@ export class Bediening {
     const s = this.spel, R = []; if (!s) return;
     for (const id of this.wie) { const e = s.eenheden.get(id); if (!e) { this.wie.delete(id); this.versie++; continue; } R.push({ x: e.px + (e.x - e.px) * alfa, z: e.pz + (e.z - e.pz) * alfa, r: { ruiter: 0.62, beleg: 0.95 }[BALANS.eenheden[e.soort].groep] || 0.4, vorm: 1, kl: GOUD }); }
     if (this.gebouw) { const g = s.gebouwen.get(this.gebouw); if (!g) this.wis(); else { R.push({ x: g.x, z: g.z, r: g.maat / 2 + 0.22, vorm: 2, kl: GOUD }); if (g.punt) R.push({ x: g.punt.x, z: g.punt.z, r: 0.5, vorm: 0, kl: GROEN }); } }
-    if (this.bron != null) { const b = s.bron(this.bron); if (!b) this.wis(); else R.push({ x: b.ding && b.soort === 'schaap' ? b.ding.x : b.x, z: b.ding && b.soort === 'schaap' ? b.ding.z : b.z, r: 0.62, vorm: 1, kl: GOUD }); }
+    if (this.bron != null) { const b = s.bron(this.bron); if (!b) this.wis(); else R.push({ x: b.ding && BALANS.bronnen[b.soort].dier ? b.ding.x : b.x, z: b.ding && BALANS.bronnen[b.soort].dier ? b.ding.z : b.z, r: 0.62, vorm: 1, kl: GOUD }); }
     if (this.plaats) { const P = this.plaats, m = BALANS.gebouwen[P.soort].maat; this.toetsSpook(); if (P.lijn) for (const q of P.lijn) { if (q.ok) R.push({ x: q.i + 0.5, z: q.j + 0.5, r: 0.5, vorm: 3, kl: GROEN }); } else P.tegels.forEach((ok, n) => R.push({ x: P.i + n % m + 0.5, z: P.j + ((n / m) | 0) + 0.5, r: 0.5, vorm: 3, kl: ok ? GROEN : ROOD })); }
     this.wereld.levend.gekozen = this.wie; this.wereld.ringen = R; this.wereld.levend.spook = this.plaats;
   }

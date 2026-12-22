@@ -85,6 +85,10 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .overlay{position:fixed;inset:0;background:rgba(8,5,3,.7);display:flex;align-items:center;justify-content:center;padding:calc(var(--v-b) + 14px) calc(var(--v-r) + 16px) calc(var(--v-o) + 14px) calc(var(--v-l) + 16px);z-index:10}
 .venster{grid-template-columns:minmax(0,1fr);width:min(100%,400px);padding:20px 18px 16px;display:grid;gap:12px;max-height:100%}
 .venster h2{text-align:center;font-size:24px}#menuKnoppen{display:grid;gap:10px}
+.schuiven{display:grid;grid-template-columns:1fr 1fr;gap:14px}.schuiven label{display:grid;font-size:15px;color:var(--dof);min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;border:1px solid var(--lijn);background:linear-gradient(90deg,#8f6c2e,#f0dfae) 0/var(--vol,50%) 100% no-repeat #120c08}input[type=range]::-moz-range-track{height:8px;border-radius:4px;border:1px solid var(--lijn);background:linear-gradient(90deg,#8f6c2e,#f0dfae) 0/var(--vol,50%) 100% no-repeat #120c08}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:5px;transform:rotate(45deg) scale(.82);background:linear-gradient(135deg,#f6e3a8,#a87e35);border:1.5px solid #3a2712;box-shadow:0 2px 6px rgba(0,0,0,.6)}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:5px;transform:rotate(45deg);background:linear-gradient(135deg,#f6e3a8,#a87e35);border:1.5px solid #3a2712}
 #update{position:fixed;z-index:15;left:50%;transform:translateX(-50%);top:calc(var(--v-b) + 10px);width:min(calc(100% - 24px),380px);display:flex;align-items:center;gap:12px;padding:12px 14px}#update p{flex:1}#update button{width:auto}
 
 @media (orientation:landscape) and (max-height:560px){
@@ -93,7 +97,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   #hoofdmenu{grid-area:2/2;margin:0;gap:9px}#hoofdmenu .groot{min-height:50px;padding-block:7px}#tik{grid-area:2/2;margin:0;font-size:15px;letter-spacing:.12em;padding:10px 0}#tik::before,#tik::after{width:18px}#start .voet{grid-area:3/2;margin-top:12px}
   #onder{right:auto;width:min(430px,56vw);min-height:150px;padding:8px 10px}.mini{width:104px;height:104px}#uitleg{bottom:calc(var(--v-o) + 166px)}.opdracht{height:46px}.opdracht>img{width:34px;height:34px}#keuze{gap:5px}
   .venster{width:min(100%,600px);grid-template-columns:1fr 1fr;align-items:start;gap:10px 16px;padding:14px 18px}.venster h2,.venster .voet{grid-column:1/-1}.venster h2{font-size:20px}
-  #menuKnoppen{grid-row:span 3;gap:8px}.venster:not(.metknoppen):not(.smal) fieldset{grid-row:span 2}
+  #menuKnoppen{grid-row:span 4;gap:8px}.venster:not(.metknoppen):not(.smal) fieldset{grid-row:span 2}
   .venster.smal .rij,.eindkop,.venster.smal .hulp#vervangt{grid-column:1/-1}#einde .venster{grid-template-columns:1fr 1.35fr}#einde #stand{grid-column:2;grid-row:1/3}#einde .eindkop{grid-column:1}#einde .rij{grid-column:1;flex-direction:column;align-items:stretch;gap:8px}#stand td{padding:3px 0;font-size:15px}.eindkop img{width:80px;height:80px}.venster .eindkop h2{font-size:24px}
 }
 @media (min-width:700px) and (min-height:561px){#onder{right:auto;width:470px;left:calc(var(--v-l) + 12px);bottom:calc(var(--v-o) + 12px)}}

@@ -9,7 +9,7 @@ export const kennis = {
   maakEig() {
     this.eigS = []; this.eigG = []; this.eigW = [];
     for (const s of this.spelers) {
-      const E = {}, G = {}, W = { training: 1, akker: BALANS.bronnen.akker.aantal, boom: 1, bes: 1, schaap: 1, steen: 1, goud: 1 }; W.akkerTempo = 1;
+      const E = {}, G = {}, W = { training: 1, akker: BALANS.bronnen.akker.aantal, boom: 1, bes: 1, schaap: 1, hert: 1, steen: 1, goud: 1 }; W.akkerTempo = 1;
       for (const [k, b] of Object.entries(EE)) E[k] = { ...b, val: { ...b.val }, pantser: { ...b.pantser } };
       for (const [k, b] of Object.entries(GG)) G[k] = { leven: Math.round(b.leven * BALANS.tijdperken[s.tijdperk].gebouw), zicht: b.zicht ?? BALANS.gebouwZicht, val: b.val && { ...b.val }, pantser: { ...BALANS.gebouwPantser } };
       const pas = (o, f) => {

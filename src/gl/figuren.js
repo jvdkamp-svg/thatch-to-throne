@@ -3,7 +3,8 @@ import { STOF } from './texturen.js';
 import { V3 } from './wiskunde.js';
 import { maakRng } from '../kern/rng.js';
 
-// Hoekpunt: plek3 normaal3 uv+stof3 kleur3 schaduwtoets1 bot1 bot2 gewicht spelerskleur
+// Hoekpunt: plek3 normaal3 uv+stof3 kleur3 schaduwtoets1 bot1 bot2 gewicht tint
+// tint: 0 geen, 1 spelerskleur, 2 haar, 3 bovenkleding, 4 broek; 2 tot 4 verschillen per persoon.
 export const FVELD = 17;
 export const BOTTEN = 14;
 export const BOT = { BEKKEN: 0, BORST: 1, HOOFD: 2, ARML: 3, ONDERL: 4, ARMR: 5, ONDERR: 6, DIJL: 7, SCHEENL: 8, DIJR: 9, SCHEENR: 10, TUIG: 11, LAST: 12, ROK: 13 };
@@ -47,6 +48,7 @@ class Lijf {
   klaar(maat = MAAT) { const p = new Float32Array(this.p); for (let i = 0; i < p.length; i += FVELD) { p[i] *= maat; p[i + 1] *= maat; p[i + 2] *= maat; } return { p, i: new Uint16Array(this.i) }; }
 }
 
+const EIGEN = [1, 1, 1]; // krijgt zijn kleur per persoon
 const IJZER = [0.5, 0.53, 0.6], STAAL = [0.72, 0.75, 0.82];
 const HUID = [0.84, 0.64, 0.51], LEER = [0.5, 0.36, 0.24], LINNEN = [0.9, 0.84, 0.72], HOZEN = [0.56, 0.48, 0.38], HAAR = [0.42, 0.27, 0.16];
 
@@ -62,7 +64,7 @@ function mens(soort) {
   const L = new Lijf(), B = BOT, vrouw = soort === 'vrouw', leger = soort !== 'man' && !vrouw, MAL = [0.5, 0.52, 0.56], WAMBUIS = { knuppelaar: [0.78, 0.66, 0.48], speerdrager: [0.66, 0.62, 0.56], boogschutter: [0.5, 0.5, 0.34], zwaardvechter: MAL, keurling: IJZER, piekenier: [0.74, 0.6, 0.4], kruisboogschutter: [0.7, 0.58, 0.42], ruiter: [0.6, 0.46, 0.34], ridder: IJZER }[soort] || LINNEN, HOOS = { zwaardvechter: MAL, keurling: IJZER, ridder: IJZER, ruiter: [0.42, 0.32, 0.24] }[soort] || HOZEN, HARNAS = { keurling: 1, ridder: 1 }[soort];
   for (const [s, dij, sch] of [[1, B.DIJL, B.SCHEENL], [-1, B.DIJR, B.SCHEENR]]) {
     const x = 0.1 * s, h = vrouw ? LINNEN : HOOS;
-    L.buis([{ m: [x, 0.95, 0], rx: 0.095, rz: 0.1, b0: dij, ao: 0.6 }, { m: [x, 0.72, 0.005], rx: 0.084, rz: 0.092, b0: dij, ao: 0.75 }, { m: [x * 1.03, 0.54, 0.008], rx: 0.064, rz: 0.07, b0: dij, b1: sch, w: 0.25 }, { m: [x * 1.05, 0.46, 0.008], rx: 0.06, rz: 0.066, b0: dij, b1: sch, w: 0.75 }, { m: [x * 1.05, 0.34, -0.012], rx: 0.062, rz: 0.07, b0: sch }, { m: [x * 1.05, 0.13, 0], rx: 0.042, rz: 0.046, b0: sch }], 7, STOF.DOEK, h);
+    L.buis([{ m: [x, 0.95, 0], rx: 0.095, rz: 0.1, b0: dij, ao: 0.6 }, { m: [x, 0.72, 0.005], rx: 0.084, rz: 0.092, b0: dij, ao: 0.75 }, { m: [x * 1.03, 0.54, 0.008], rx: 0.064, rz: 0.07, b0: dij, b1: sch, w: 0.25 }, { m: [x * 1.05, 0.46, 0.008], rx: 0.06, rz: 0.066, b0: dij, b1: sch, w: 0.75 }, { m: [x * 1.05, 0.34, -0.012], rx: 0.062, rz: 0.07, b0: sch }, { m: [x * 1.05, 0.13, 0], rx: 0.042, rz: 0.046, b0: sch }], 7, STOF.DOEK, vrouw || HOOS !== HOZEN ? h : EIGEN, { sp: vrouw || HOOS !== HOZEN ? 0 : 4 });
     L.buis([{ m: [x * 1.05, 0.24, 0], rx: 0.058, rz: 0.062, b0: sch }, { m: [x * 1.05, 0.08, 0.005], rx: 0.054, rz: 0.064, b0: sch }, { m: [x * 1.05, 0.0, 0.015], rx: 0.056, rz: 0.075, b0: sch }], 7, STOF.WIT, HARNAS ? IJZER : LEER);
     L.bol([x * 1.08, 0.035, 0.085], 0.052, 0.042, 0.11, STOF.WIT, HARNAS ? IJZER : LEER, sch, { zij: 7, lagen: 4 }); if (HARNAS) L.bol([x * 1.04, 0.5, 0.05], 0.06, 0.07, 0.05, STOF.WIT, STAAL, sch, { zij: 7, lagen: 4 });
   }
@@ -73,10 +75,10 @@ function mens(soort) {
   L.buis([{ m: [0, 1.0, 0], rx: vrouw ? 0.135 : 0.152, rz: 0.108, b0: B.BEKKEN, b1: B.BORST, w: 0.5 }, { m: [0, 1.14, 0.004], rx: vrouw ? 0.142 : 0.165, rz: 0.115, b0: B.BORST }, { m: [0, 1.28, vrouw ? 0.018 : 0.006], rx: vrouw ? 0.158 : 0.188, rz: vrouw ? 0.13 : 0.122, b0: B.BORST }, { m: [0, 1.4, 0], rx: vrouw ? 0.15 : 0.184, rz: 0.1, b0: B.BORST }, { m: [0, 1.465, -0.004], rx: 0.09, rz: 0.075, b0: B.BORST }, { m: [0, 1.5, 0], rx: 0.052, rz: 0.052, b0: B.BORST }], 12, STOF.DOEK, [1, 1, 1], { sp: 1 });
   L.buis([{ m: [0, 0.985, 0], rx: 0.162, rz: 0.122, b0: B.BEKKEN }, { m: [0, 1.025, 0], rx: 0.158, rz: 0.12, b0: B.BEKKEN }], 12, STOF.WIT, LEER);
   L.doos([0.1, 0.86, 0.06], [0.17, 0.98, 0.14], STOF.WIT, [0.6, 0.42, 0.26], B.BEKKEN);
-  if (vrouw) L.buis([{ m: [0, 0.3, 0.02], rx: 0.21, rz: 0.275, b0: B.ROK }, { m: [0, 0.6, 0.02], rx: 0.17, rz: 0.2, b0: B.ROK, b1: B.BEKKEN, w: 0.4 }, { m: [0, 0.99, 0.015], rx: 0.12, rz: 0.112, b0: B.BEKKEN }], 12, STOF.DOEK, LINNEN); // schort
+  if (vrouw) L.buis([{ m: [0, 0.3, 0.02], rx: 0.21, rz: 0.275, b0: B.ROK }, { m: [0, 0.6, 0.02], rx: 0.17, rz: 0.2, b0: B.ROK, b1: B.BEKKEN, w: 0.4 }, { m: [0, 0.99, 0.015], rx: 0.12, rz: 0.112, b0: B.BEKKEN }], 12, STOF.DOEK, [1.04, 0.98, 0.88]); // schort
   for (const [s, bo, on] of [[1, B.ARML, B.ONDERL], [-1, B.ARMR, B.ONDERR]]) {
     const x = (d) => (0.2 + d) * s, r = vrouw ? 0.9 : 1;
-    L.buis([{ m: [x(-0.03), 1.455, 0], rx: 0.05, rz: 0.055, b0: B.BORST, b1: bo, w: 0.5 }, { m: [x(0.0), 1.425, 0], rx: 0.066 * r, rz: 0.07 * r, b0: bo }, { m: [x(0.02), 1.3, 0], rx: 0.055 * r, rz: 0.06 * r, b0: bo }, { m: [x(0.035), 1.18, 0], rx: 0.049 * r, rz: 0.053 * r, b0: bo, b1: on, w: 0.25 }, { m: [x(0.04), 1.1, 0], rx: 0.049 * r, rz: 0.052 * r, b0: bo, b1: on, w: 0.75 }, { m: [x(0.045), 1.02, 0], rx: 0.05 * r, rz: 0.053 * r, b0: on }], 7, STOF.DOEK, WAMBUIS, { dicht0: true });
+    L.buis([{ m: [x(-0.03), 1.455, 0], rx: 0.05, rz: 0.055, b0: B.BORST, b1: bo, w: 0.5 }, { m: [x(0.0), 1.425, 0], rx: 0.066 * r, rz: 0.07 * r, b0: bo }, { m: [x(0.02), 1.3, 0], rx: 0.055 * r, rz: 0.06 * r, b0: bo }, { m: [x(0.035), 1.18, 0], rx: 0.049 * r, rz: 0.053 * r, b0: bo, b1: on, w: 0.25 }, { m: [x(0.04), 1.1, 0], rx: 0.049 * r, rz: 0.052 * r, b0: bo, b1: on, w: 0.75 }, { m: [x(0.045), 1.02, 0], rx: 0.05 * r, rz: 0.053 * r, b0: on }], 7, STOF.DOEK, WAMBUIS === LINNEN ? EIGEN : WAMBUIS, { dicht0: true, sp: WAMBUIS === LINNEN ? 3 : 0 });
     L.buis([{ m: [x(0.045), 1.04, 0], rx: 0.04 * r, rz: 0.043 * r, b0: on }, { m: [x(0.05), 0.9, 0.004], rx: 0.03, rz: 0.034, b0: on }], 7, STOF.WIT, HUID);
     L.bol([x(0.05), 0.845, 0.012], 0.032, 0.055, 0.044, STOF.WIT, HUID, on, { zij: 6, lagen: 5 });
   }
@@ -88,11 +90,11 @@ function mens(soort) {
   for (const s of [-1, 1]) L.bol([0.032 * s, 1.662, 0.1], 0.012, 0.01, 0.01, STOF.WIT, [0.22, 0.16, 0.14], H, { zij: 5, lagen: 3 });
   if (leger) uitrusting(L, soort);
   else if (vrouw) {
-    L.bol([0, 1.66, -0.012], 0.096, 0.112, 0.106, STOF.DOEK, LINNEN, H, { zij: 10, lagen: 6, tot: 0.66, draai: -0.4 });
+    L.bol([0.0, 1.6, 0.045], 0.085, 0.07, 0.05, STOF.WIT, EIGEN, H, { sp: 2, zij: 8, lagen: 4, tot: 0.5 }); L.bol([0, 1.66, -0.012], 0.096, 0.112, 0.106, STOF.DOEK, LINNEN, H, { zij: 10, lagen: 6, tot: 0.66, draai: -0.4 });
     L.buis([{ m: [0, 1.62, -0.05], rx: 0.085, rz: 0.07, b0: H }, { m: [0, 1.5, -0.055], rx: 0.095, rz: 0.07, b0: H, b1: B.BORST, w: 0.4 }, { m: [0, 1.42, -0.06], rx: 0.12, rz: 0.075, b0: B.BORST }], 9, STOF.DOEK, LINNEN);
   } else {
-    L.bol([0, 1.66, -0.005], 0.086, 0.106, 0.1, STOF.WIT, HAAR, H, { zij: 9, lagen: 6, tot: 0.62, draai: -0.45 });
-    L.bol([0, 1.575, 0.075], 0.05, 0.045, 0.04, STOF.WIT, HAAR, H, { zij: 7, lagen: 4 });
+    L.bol([0, 1.66, -0.005], 0.086, 0.106, 0.1, STOF.WIT, EIGEN, H, { sp: 2, zij: 9, lagen: 6, tot: 0.62, draai: -0.45 });
+    L.bol([0, 1.575, 0.075], 0.05, 0.045, 0.04, STOF.WIT, EIGEN, H, { sp: 2, zij: 7, lagen: 4 });
     // Strohoed: van bovenaf het herkenningspunt van een dorpeling.
     L.buis([{ m: [0, 1.7, 0.005], rx: 0.19, rz: 0.2, b0: H, ao: 0.8 }, { m: [0, 1.725, 0.005], rx: 0.105, rz: 0.115, b0: H }, { m: [0, 1.8, 0], rx: 0.085, rz: 0.092, b0: H }, { m: [0, 1.835, 0], rx: 0.05, rz: 0.055, b0: H }], 12, STOF.VLECHT, [1.5, 1.42, 1.12], { dicht1: true });
     L.buis([{ m: [0, 1.73, 0.004], rx: 0.107, rz: 0.117, b0: H }, { m: [0, 1.757, 0.003], rx: 0.101, rz: 0.11, b0: H }], 12, STOF.DOEK, [1, 1, 1], { sp: 1 });
@@ -120,11 +122,11 @@ function uitrusting(L, soort) {
     L.doos([-0.075, 1.668, 0.095], [0.075, 1.684, 0.132], STOF.WIT, [0.1, 0.09, 0.09], H); L.staaf([0, 1.56, 0.12], [0, 1.78, 0.115], 0.012, 0.012, 4, STOF.WIT, soort === 'ridder' ? [0.9, 0.72, 0.3] : IJZER, H); pluim(1.79); if (soort === 'ridder') vlieger(); return;
   }
   const hoed = () => { L.bol([0, 1.67, 0], 0.1, 0.12, 0.114, STOF.WIT, IJZER, H, { zij: 10, lagen: 6, tot: 0.54 }); L.buis([{ m: [0, 1.655, 0.004], rx: 0.185, rz: 0.195, b0: H, ao: 0.8 }, { m: [0, 1.7, 0.002], rx: 0.1, rz: 0.114, b0: H }], 12, STOF.WIT, STAAL); };
-  if (soort === 'piekenier') { hoed(); borst(IJZER); L.bol([0, 1.575, 0.07], 0.052, 0.05, 0.042, STOF.WIT, HAAR, H, { zij: 7, lagen: 4 }); return; }
+  if (soort === 'piekenier') { hoed(); borst(IJZER); L.bol([0, 1.575, 0.07], 0.052, 0.05, 0.042, STOF.WIT, EIGEN, H, { sp: 2, zij: 7, lagen: 4 }); return; }
   if (soort === 'kruisboogschutter') { coif([1, 1, 1], 1); hoed(); L.staaf([-0.2, 0.78, -0.1], [-0.15, 1.02, -0.13], 0.05, 0.06, 7, STOF.WIT, LEER, B.BEKKEN); for (let i = 0; i < 4; i++) L.staaf([-0.17 + i * 0.012, 1.0, -0.14 + (i % 2) * 0.025], [-0.155 + i * 0.012, 1.1, -0.145 + (i % 2) * 0.025], 0.009, 0.014, 4, STOF.WIT, [0.9, 0.86, 0.76], B.BEKKEN); return; }
   const speer = soort === 'speerdrager' || soort === 'ruiter';
   if (speer) { L.bol([0, 1.665, 0], 0.098, 0.125, 0.112, STOF.WIT, IJZER, H, { zij: 10, lagen: 6, tot: 0.54 }); L.buis([{ m: [0, 1.66, 0.004], rx: 0.17, rz: 0.18, b0: H, ao: 0.8 }, { m: [0, 1.69, 0.002], rx: 0.1, rz: 0.114, b0: H }], 12, STOF.WIT, IJZER); L.bol([0, 1.79, 0], 0.016, 0.02, 0.016, STOF.WIT, IJZER, H, { zij: 5, lagen: 3 }); }
-  else { L.bol([0, 1.665, -0.006], 0.092, 0.118, 0.106, STOF.WIT, [0.46, 0.33, 0.22], H, { zij: 10, lagen: 6, tot: 0.58, draai: -0.2 }); L.buis([{ m: [0, 1.655, 0], rx: 0.096, rz: 0.108, b0: H }, { m: [0, 1.685, 0], rx: 0.095, rz: 0.107, b0: H }], 10, STOF.WIT, IJZER); L.bol([0, 1.575, 0.07], 0.056, 0.055, 0.045, STOF.WIT, HAAR, H, { zij: 7, lagen: 4 }); }
+  else { L.bol([0, 1.665, -0.006], 0.092, 0.118, 0.106, STOF.WIT, [0.46, 0.33, 0.22], H, { zij: 10, lagen: 6, tot: 0.58, draai: -0.2 }); L.buis([{ m: [0, 1.655, 0], rx: 0.096, rz: 0.108, b0: H }, { m: [0, 1.685, 0], rx: 0.095, rz: 0.107, b0: H }], 10, STOF.WIT, IJZER); L.bol([0, 1.575, 0.07], 0.056, 0.055, 0.045, STOF.WIT, EIGEN, H, { sp: 2, zij: 7, lagen: 4 }); }
   // Schild aan de linkerarm: hout met een spelersvlak, ijzeren rand en knop.
   const r = speer ? 0.27 : 0.24, m = [0.31, 0.98, 0.02], h = speer ? 1.25 : 1, zij = 14, ring = (d, x) => Array.from({ length: zij + 1 }, (_, i) => { const a = i / zij * 6.2832; return [m[0] + x, m[1] + Math.cos(a) * d * h, m[2] + Math.sin(a) * d]; });
   for (const [t, stof, k, sp] of [[1, STOF.DOEK, [1, 1, 1], 1], [-1, STOF.PLANK, [1, 0.92, 0.82], 0]]) { const e = ring(r, 0), c = L.punt([m[0] + (t > 0 ? 0.05 : -0.01), m[1], m[2]], [t, 0, 0], 0.5, 0.5, stof, k, 1, B.ONDERL, B.ONDERL, 0, sp), q = e.map((p) => L.punt(p, V3.norm([t, (p[1] - m[1]) * 1.4, (p[2] - m[2]) * 1.4]), 0.5 + (p[1] - m[1]) * 1.6, 0.5 + (p[2] - m[2]) * 1.6, stof, k, 0.9, B.ONDERL, B.ONDERL, 0, sp)); for (let i = 0; i < zij; i++) L.i.push(c, q[i], q[i + 1]); }
@@ -217,6 +219,21 @@ function paard(vacht, maan, kleed) {
   return L.klaar();
 }
 
+// ---------- Klein leven ----------
+export const HERTMAAT = MAAT * 0.72;
+function hert() { // zelfde botten als het paard, slanker, met gewei
+  const L = new Lijf(), Z = STOF.WIT, V = [0.58, 0.37, 0.23], B = [0.8, 0.66, 0.5], D = [0.34, 0.22, 0.15];
+  L.bol([0, 1.12, -0.02], 0.19, 0.2, 0.56, Z, V, 0, { zij: 10, lagen: 8 }); L.bol([0, 1.14, 0.4], 0.17, 0.22, 0.24, Z, V, 0, { zij: 9, lagen: 6 }); L.bol([0, 1.16, -0.48], 0.19, 0.21, 0.24, Z, V, 0, { zij: 9, lagen: 6 }); L.bol([0, 1.0, -0.05], 0.15, 0.12, 0.46, Z, B, 0, { zij: 8, lagen: 5 }); L.bol([0, 1.17, -0.66], 0.11, 0.13, 0.08, Z, [0.95, 0.9, 0.8], 0, { zij: 7, lagen: 5 });
+  L.buis([{ m: [0, 1.14, 0.48], rx: 0.12, rz: 0.17, b0: 0, b1: 1, w: 0.4 }, { m: [0, 1.42, 0.64], rx: 0.08, rz: 0.12, b0: 1 }, { m: [0, 1.7, 0.82], rx: 0.06, rz: 0.08, b0: 1, b1: 2, w: 0.5 }], 8, Z, V); L.bol([0, 1.78, 0.93], 0.075, 0.09, 0.12, Z, V, 2, { zij: 8, lagen: 5, draai: 0.5 }); L.bol([0, 1.68, 1.06], 0.05, 0.058, 0.13, Z, V, 2, { zij: 8, lagen: 5, draai: 0.6 }); L.bol([0, 1.61, 1.15], 0.034, 0.036, 0.04, Z, [0.1, 0.08, 0.07], 2, { zij: 6, lagen: 4 });
+  for (const s of [-1, 1]) { L.bol([0.12 * s, 1.86, 0.86], 0.075, 0.035, 0.03, Z, V, 2, { zij: 6, lagen: 4 }); const P = [[0.045, 1.86, 0.9], [0.16, 2.08, 0.84], [0.3, 2.3, 0.86], [0.31, 2.52, 0.98]]; for (let i = 0; i < 3; i++) L.staaf([P[i][0] * s, P[i][1], P[i][2]], [P[i + 1][0] * s, P[i + 1][1], P[i + 1][2]], 0.026 - i * 0.005, 0.021 - i * 0.006, 5, Z, B, 2); L.staaf([0.16 * s, 2.08, 0.84], [0.14 * s, 2.24, 1.04], 0.018, 0.005, 4, Z, B, 2); L.staaf([0.3 * s, 2.3, 0.86], [0.42 * s, 2.46, 0.8], 0.015, 0.004, 4, Z, B, 2); }
+  for (const [b, x, z, v] of [[3, 0.11, 0.44, 1], [5, -0.11, 0.44, 1], [7, 0.12, -0.5, 0], [9, -0.12, -0.5, 0]]) { const zk = v ? z : z - 0.1; L.buis([{ m: [x, 1.12, z], rx: v ? 0.07 : 0.09, rz: v ? 0.09 : 0.15, b0: 0, b1: b, w: 0.6 }, { m: [x, 0.86, v ? z : z - 0.03], rx: 0.05, rz: v ? 0.055 : 0.085, b0: b }, { m: [x, 0.58, zk], rx: 0.034, rz: 0.038, b0: b, b1: b + 1, w: 0.5 }, { m: [x, 0.3, zk + 0.01], rx: 0.024, rz: 0.028, b0: b + 1 }, { m: [x, 0.05, zk + 0.02], rx: 0.026, rz: 0.03, b0: b + 1, k: D }, { m: [x, 0, zk + 0.035], rx: 0.034, rz: 0.045, b0: b + 1, k: D }], 6, Z, V); }
+  L.bol([0, 1.24, -0.74], 0.035, 0.08, 0.035, Z, [0.95, 0.9, 0.8], 11, { zij: 5, lagen: 4 }); return L.klaar(HERTMAAT);
+}
+// Kip en eend: 0 romp, 1 kop, 2 en 3 poten. Vogel: 0 romp, 1 en 2 vleugels.
+export const KIPGEW = [[0, 0.2, 0], [0, 0.3, 0.1], [0.04, 0.16, 0], [-0.04, 0.16, 0]];
+function kip(k, eend) { const L = new Lijf(), Z = STOF.WIT, G = eend ? [0.16, 0.42, 0.24] : k; L.bol([0, 0.24, 0], 0.1, 0.1, 0.16, Z, k, 0, { zij: 9, lagen: 6 }); L.bol([0, 0.32, -0.14], 0.05, eend ? 0.04 : 0.1, 0.07, Z, eend ? k : [k[0] * 0.6, k[1] * 0.55, k[2] * 0.5], 0, { zij: 7, lagen: 5, draai: 0.4 }); for (const s of [-1, 1]) L.bol([0.085 * s, 0.25, -0.02], 0.03, 0.065, 0.11, Z, k.map((q) => q * 0.8), 0, { zij: 6, lagen: 4 }); L.buis([{ m: [0, 0.28, 0.1], rx: 0.05, rz: 0.055, b0: 0, b1: 1, w: 0.5 }, { m: [0, 0.4, 0.15], rx: 0.035, rz: 0.038, b0: 1 }], 7, Z, G); L.bol([0, 0.44, 0.165], 0.045, 0.048, 0.055, Z, G, 1, { zij: 7, lagen: 5 }); L.staaf([0, 0.435, 0.21], [0, 0.42, eend ? 0.3 : 0.26], 0.02, eend ? 0.018 : 0.003, 5, Z, [0.95, 0.66, 0.2], 1); if (!eend) { L.bol([0, 0.5, 0.16], 0.01, 0.034, 0.045, Z, [0.86, 0.12, 0.1], 1, { zij: 5, lagen: 4 }); L.bol([0, 0.395, 0.2], 0.012, 0.026, 0.014, Z, [0.86, 0.12, 0.1], 1, { zij: 5, lagen: 3 }); } for (const [b, s] of [[2, 1], [3, -1]]) { L.staaf([0.04 * s, 0.16, 0], [0.04 * s, 0.01, 0.01], 0.012, 0.01, 4, Z, [0.95, 0.66, 0.2], b); L.staaf([0.04 * s, 0.01, -0.01], [0.04 * s, 0.005, 0.06], 0.014, 0.004, 4, Z, [0.95, 0.66, 0.2], b); } return L.klaar(0.72); }
+function vogel() { const L = new Lijf(), Z = STOF.WIT, k = [0.2, 0.19, 0.22]; L.bol([0, 0, 0], 0.05, 0.045, 0.17, Z, k, 0, { zij: 7, lagen: 5 }); L.bol([0, 0.02, 0.17], 0.035, 0.035, 0.05, Z, k, 0, { zij: 6, lagen: 4 }); for (const [b, s] of [[1, 1], [2, -1]]) for (const t of [1, -1]) { const q = [[0.03 * s, 0.01, 0.08], [0.34 * s, 0.01, 0.05], [0.46 * s, 0.01, -0.06], [0.03 * s, 0.01, -0.08]].map((p) => L.punt(p, [0, t, 0], 0, 0, Z, k, 1, b, b, 0, 0)); L.i.push(q[0], q[1], q[2], q[0], q[2], q[3]); } return L.klaar(1); }
+
 // ---------- Belegeringswapens ----------
 // Botten: 0 onderstel, 1 en 2 assen, 3 het deel dat beweegt.
 export const BELEGAS = { stormram: [[0, 0, 0], [0, 0.3, 0.85], [0, 0.3, -0.85], [0, 1.75, 0]], blijde: [[0, 0, 0], [0, 0.34, 0.8], [0, 0.34, -0.8], [0, 2.3, 0]], bombarde: [[0, 0, 0], [0, 0.48, 0.1], [0, 0.48, 0.1], [0, 0.78, 0.1]] };
@@ -243,7 +260,7 @@ function bombarde() {
 }
 function kogel(stof, k) { const L = new Lijf(); L.bol([0, 0, 0], 0.18, 0.18, 0.18, stof, k, 0, { zij: 8, lagen: 6 }); return L.klaar(); }
 
-export function figuurModellen() { return { ...Object.fromEntries(['zwaardvechter', 'keurling', 'piekenier', 'kruisboogschutter', 'ruiter', 'ridder'].map((k) => [k, mens(k)])), paard: paard([0.62, 0.42, 0.28], [0.24, 0.17, 0.13], false), strijdros: paard([0.5, 0.48, 0.47], [0.86, 0.84, 0.8], true), stormram: stormram(), blijde: blijde(), bombarde: bombarde(), steenkogel: kogel(STOF.ROTS, [1.3, 1.25, 1.15]), kogel: kogel(STOF.WIT, [0.26, 0.26, 0.3]),
+export function figuurModellen() { return { ...Object.fromEntries(['zwaardvechter', 'keurling', 'piekenier', 'kruisboogschutter', 'ruiter', 'ridder'].map((k) => [k, mens(k)])), hert: hert(), kip: kip([0.92, 0.86, 0.74]), kipbruin: kip([0.6, 0.34, 0.18]), eend: kip([0.62, 0.56, 0.5], true), vogel: vogel(), paard: paard([0.62, 0.42, 0.28], [0.24, 0.17, 0.13], false), strijdros: paard([0.5, 0.48, 0.47], [0.86, 0.84, 0.8], true), stormram: stormram(), blijde: blijde(), bombarde: bombarde(), steenkogel: kogel(STOF.ROTS, [1.3, 1.25, 1.15]), kogel: kogel(STOF.WIT, [0.26, 0.26, 0.3]),
   man: mens('man'), vrouw: mens('vrouw'), knuppelaar: mens('knuppelaar'), speerdrager: mens('speerdrager'), boogschutter: mens('boogschutter'), pijl: pijl(), schaap: schaap(), wieken: wieken(), tuig: gereedschap(), last: ladingen() }; }
 
 // ---------- Houdingen ----------
@@ -297,6 +314,18 @@ export function mensHouding(doe, t, last, vrouw, wapen, zit = 0) {
     zet(B.DIJL, -0.3, 0.1, 0.08); zet(B.SCHEENL, 0.3); zet(B.DIJR, 0.22, 0, -0.09); zet(B.SCHEENR, 0.16); op = -0.03;
   } else if (doe === 'dood') { // valt achterover en blijft liggen
     const q = sm(0, 1, t), z = Math.sin(q * 3.14); zet(B.BEKKEN, -1.5 * q, 0.25 * q); zet(B.BORST, 0.25 * z - 0.05 * q); zet(B.HOOFD, 0.3 * z - 0.1 * q, 0.5 * q); zet(B.ARML, -0.6 * z, 0, 0.9 * q); zet(B.ARMR, -0.8 * z, 0, -1.1 * q); zet(B.ONDERL, -0.5 * q); zet(B.ONDERR, -0.3 * q); zet(B.DIJL, -0.55 * z - 0.12 * q, 0, 0.14 * q); zet(B.SCHEENL, 0.9 * z + 0.3 * q); zet(B.DIJR, -0.2 * z, 0, -0.12 * q); zet(B.SCHEENR, 0.5 * z); op = -0.84 * q;
+  } else if (doe === 'dood2') { // door de knieen en voorover
+    const q = sm(0.25, 1, t), k = sm(0, 0.4, t); zet(B.BEKKEN, 1.48 * q, -0.3 * q); zet(B.BORST, 0.35 * k * (1 - q) + 0.05); zet(B.HOOFD, 0.4 * k * (1 - q) - 0.2 * q, 0.7 * q); zet(B.ARML, -0.5 * k - 1.9 * q, 0, 0.5 * q); zet(B.ARMR, -0.7 * k - 1.2 * q, 0, -0.7 * q); zet(B.ONDERL, -0.8 * k); zet(B.ONDERR, -0.6 * k); zet(B.DIJL, -0.7 * k * (1 - q) + 0.1 * q, 0, 0.1); zet(B.SCHEENL, 1.6 * k * (1 - q) + 0.25 * q); zet(B.DIJR, -0.5 * k * (1 - q), 0, -0.12); zet(B.SCHEENR, 1.5 * k * (1 - q) + 0.1 * q); op = -0.3 * k * (1 - q) - 0.83 * q;
+  } else if (doe === 'dood3') { // draait om zijn as en valt opzij
+    const q = sm(0, 1, t), z = Math.sin(q * 3.14); zet(B.BEKKEN, -0.5 * q, 1.7 * q, 1.35 * q); zet(B.BORST, 0.3 * z, 0.4 * z); zet(B.HOOFD, 0.1, -0.5 * q); zet(B.ARML, -1.2 * z - 0.5 * q, 0, 0.6 * z); zet(B.ARMR, -0.9 * q, 0, -0.5 * z); zet(B.ONDERL, -0.9 * q); zet(B.ONDERR, -1.1 * q); zet(B.DIJL, -0.8 * q, 0, 0.05); zet(B.SCHEENL, 1.1 * q); zet(B.DIJR, -0.35 * q, 0, -0.05); zet(B.SCHEENR, 0.7 * q); op = -0.8 * q;
+  } else if (doe === 'slag2') { // brede zwaai van opzij
+    const h = sm(0, 0.36, t) - sm(0.4, 0.54, t), k = sm(0.4, 0.54, t) * (1 - sm(0.6, 0.96, t));
+    zet(B.BORST, 0.14 + k * 0.1, -0.5 - h * 0.55 + k * 1.25); zet(B.BEKKEN, 0.05, -h * 0.2 + k * 0.35); zet(B.ARMR, -1.15, 0.2, -0.75 - h * 0.45 + k * 0.9); zet(B.ONDERR, -0.5 - h * 0.55 + k * 0.3); zet(B.TUIG, 0.2, -h * 0.5 + k * 0.4, 0); zet(B.HOOFD, 0, 0.35 - k * 0.7);
+    zet(B.ARML, -0.6 - h * 0.2, -0.4, 0.15); zet(B.ONDERL, -1.1); zet(B.DIJL, -0.38 - k * 0.15, 0.1, 0.1); zet(B.SCHEENL, 0.45); zet(B.DIJR, 0.36, 0, -0.1); zet(B.SCHEENR, 0.2); op = -0.055 - k * 0.03; vooruit = k * 0.07;
+  } else if (doe === 'juich') { // overwinning: wapens omhoog en springen
+    const s = Math.sin(t * 7), h = Math.abs(s); zet(B.BORST, -0.08); zet(B.HOOFD, -0.25); zet(B.ARMR, -2.7 - s * 0.2, 0, -0.25); zet(B.ONDERR, -0.35 + s * 0.2); zet(B.TUIG, -0.5); zet(B.ARML, -2.4 + s * 0.3, 0, 0.35); zet(B.ONDERL, -0.5 - s * 0.2); zet(B.DIJL, -0.25 * (1 - h), 0, 0.09); zet(B.SCHEENL, 0.5 * (1 - h)); zet(B.DIJR, -0.2 * (1 - h), 0, -0.09); zet(B.SCHEENR, 0.45 * (1 - h)); op = h * 0.09 - 0.03;
+  } else if (doe === 'wacht') { // schildwacht: kijkt langzaam rond
+    const k = Math.sin(t * 0.4) + 0.4 * Math.sin(t * 0.91), a = Math.sin(t * 1.4) * 0.015; zet(B.BORST, 0.02 + a, k * 0.18); zet(B.HOOFD, 0, k * 0.5); zet(B.ARML, 0.05, 0, 0.1); zet(B.ONDERL, -0.2); zet(B.DIJL, 0, 0.1, 0.07); zet(B.DIJR, 0, -0.1, -0.07);
   } else if (doe === 'bouw') {
     const p = (t * 1.7) % 1, h = sm(0, 0.5, p) - sm(0.55, 0.7, p);
     zet(B.BORST, 0.3, 0.12 - h * 0.12); zet(B.ARMR, -1.0 - h * 0.85, 0.1, 0); zet(B.ONDERR, -0.75 - h * 0.65); zet(B.TUIG, 0.75 - h * 0.7); zet(B.ARML, -0.95, -0.2, 0.05); zet(B.ONDERL, -0.7); zet(B.HOOFD, 0.1);
@@ -311,10 +340,10 @@ export function mensHouding(doe, t, last, vrouw, wapen, zit = 0) {
     zet(B.DIJL, -0.55 - laag * 0.8, 0, 0.1); zet(B.SCHEENL, 0.75 + laag * 0.75); zet(B.DIJR, -0.1 + laag * 0.1, 0, -0.1); zet(B.SCHEENR, 0.55 + laag * 0.95); op = -0.09 - laag * 0.27; vooruit = -0.05;
   } else {
     const a = Math.sin(t * 1.5) * 0.02, k = Math.sin(t * 0.37 + 1) * Math.sin(t * 0.23);
-    zet(B.BORST, 0.02 + a); zet(B.HOOFD, 0, k * 0.55); zet(B.ARML, 0.04 + a, 0, 0.1); zet(B.ARMR, 0.04 + a, 0, -0.1); zet(B.ONDERL, -0.18); zet(B.ONDERR, -0.18); zet(B.DIJL, -0.03, 0, 0.05); zet(B.DIJR, 0.02, 0, -0.05); zet(B.SCHEENL, 0.05); zet(B.SCHEENR, 0.03);
+    zet(B.BORST, 0.02 + a); zet(B.HOOFD, 0, k * 0.55); zet(B.ARML, 0.04 + a, 0, 0.1); zet(B.ARMR, 0.04 + a, 0, -0.1); zet(B.ONDERL, -0.18); zet(B.ONDERR, -0.18); const g = sm(-0.5, 0.5, Math.sin(t * 0.31)); zet(B.BEKKEN, 0, 0, 0.05 - g * 0.1); H[B.BORST * 3 + 2] = -0.06 + g * 0.12; zet(B.DIJL, -0.03 - g * 0.16, 0, 0.05 + g * 0.05); zet(B.DIJR, 0.02 - (1 - g) * 0.16, 0, -0.05 - (1 - g) * 0.05); zet(B.SCHEENL, 0.05 + g * 0.24); zet(B.SCHEENR, 0.03 + (1 - g) * 0.24);
     if (last) { zet(B.ARMR, -2.05, 0.2, -0.35); zet(B.ONDERR, -1.35); }
   }
-  if (wapen && (doe === 'loop' || doe === 'stil')) { if (wapen === 'boog') { H[B.ONDERL * 3] = -0.75; H[B.ARML * 3] *= 0.4; } else { H[B.ARMR * 3] = -0.12 + H[B.ARMR * 3] * 0.25; H[B.ONDERR * 3] = -1.4; H[B.TUIG * 3] = wapen === 'speer' ? -0.12 : -0.45; H[B.ARML * 3] = -0.3 + H[B.ARML * 3] * 0.3; H[B.ONDERL * 3] = -0.95; } }
+  if (wapen && (doe === 'loop' || doe === 'stil' || doe === 'wacht')) { if (wapen === 'boog') { H[B.ONDERL * 3] = -0.75; H[B.ARML * 3] *= 0.4; } else { H[B.ARMR * 3] = -0.12 + H[B.ARMR * 3] * 0.25; H[B.ONDERR * 3] = -1.4; H[B.TUIG * 3] = wapen === 'speer' ? -0.12 : -0.45; H[B.ARML * 3] = -0.3 + H[B.ARML * 3] * 0.3; H[B.ONDERL * 3] = -0.95; } }
   if (zit) { op = zit; vooruit = 0; for (const [d, s, q] of [[B.DIJL, B.SCHEENL, 1], [B.DIJR, B.SCHEENR, -1]]) { zet(d, -0.95, 0, 0.62 * q); zet(s, 0.95, 0, -0.3 * q); } zet(B.BEKKEN, 0.05); }
   H[B.ROK * 3] = (H[B.DIJL * 3] + H[B.DIJR * 3]) * (zit ? 0.12 : 0.4);
   for (let b = 0; b < BOTTEN; b++) { const m = omGewricht(GEWRICHT[b], H[b * 3], H[b * 3 + 1], H[b * 3 + 2], 0, b ? 0 : op, b ? 0 : vooruit); keer(b ? uit[OUDER[b]] : I, m, uit[b]); }
@@ -329,12 +358,12 @@ export function schaapHouding(t, loopt, dood, graast) {
 }
 // Paard: stappen of galopperen, stilstaan met een zwaaiende staart, of omvallen. Geeft ook terug hoeveel de rug op en neer gaat.
 export const paardOp = (doe, t, vaart = 1) => (doe === 'loop' ? Math.abs(Math.sin(t * 9.2 * vaart + 0.4)) * 0.055 : 0);
-export function paardHouding(doe, t, vaart = 1) {
-  const G = PAARD, R = doe === 'loop', f = t * 9.2 * vaart, s = Math.sin, dood = doe === 'dood' ? Math.min(1, t * 1.3) : 0;
-  keer(I, dood ? omGewricht([0, 0.1, 0], 0, 0, 1.45 * dood * dood, 0, 0.14 * dood, 0) : omGewricht(G[0], R ? s(f + 0.9) * 0.045 : doe === 'steek' ? -0.06 : 0, 0, 0, 0, paardOp(doe, t, vaart), 0), uit[0]);
-  const nek = dood ? 0.3 : R ? 0.12 + s(f) * 0.07 : 0.04 + s(t * 0.7) * 0.05; keer(uit[0], omGewricht(G[1], nek, dood ? 0 : s(t * 0.43) * 0.12, 0), uit[1]); keer(uit[1], omGewricht(G[2], R ? -0.05 : s(t * 1.1) * 0.05, 0, 0), uit[2]);
-  for (const [b, fase, voor] of [[3, 0, 1], [5, 0.9, 1], [7, 2.7, 0], [9, 3.5, 0]]) { const a = R ? s(f + fase) * 0.62 : dood ? (b % 4 === 3 ? 0.35 : -0.15) : 0, k = R ? Math.max(0, Math.cos(f + fase)) * 1.15 : dood ? 0.4 : 0; keer(uit[0], omGewricht(G[b], -a, 0, 0), uit[b]); keer(uit[b], omGewricht(G[b + 1], voor ? k : k * 0.8 - Math.max(0, a) * 0.3, 0, 0), uit[b + 1]); }
-  keer(uit[0], omGewricht(G[11], R ? 0.55 + s(f) * 0.12 : 0.05, 0, s(t * 1.9) * 0.16 * (1 - dood)), uit[11]); return uit;
+export function paardHouding(doe, t, vaart = 1, M = MAAT) {
+  const om = (j, x, y, z, a = 0, b = 0, c = 0) => omGewricht(j, x, y, z, a, b, c, M), G = PAARD, R = doe === 'loop', f = t * 9.2 * vaart, s = Math.sin, dood = doe === 'dood' ? Math.min(1, t * 1.3) : 0;
+  keer(I, dood ? om([0, 0.1, 0], 0, 0, 1.45 * dood * dood, 0, 0.14 * dood, 0) : om(G[0], R ? s(f + 0.9) * 0.045 : doe === 'steek' ? -0.06 : 0, 0, 0, 0, paardOp(doe, t, vaart), 0), uit[0]);
+  const nek = dood ? 0.3 : doe === 'graast' ? 1.25 + s(t * 3) * 0.05 : R ? 0.12 + s(f) * 0.07 : 0.04 + s(t * 0.7) * 0.05; keer(uit[0], om(G[1], nek, dood ? 0 : s(t * 0.43) * 0.12, 0), uit[1]); keer(uit[1], om(G[2], R ? -0.05 : s(t * 1.1) * 0.05, 0, 0), uit[2]);
+  for (const [b, fase, voor] of [[3, 0, 1], [5, 0.9, 1], [7, 2.7, 0], [9, 3.5, 0]]) { const a = R ? s(f + fase) * 0.62 : dood ? (b % 4 === 3 ? 0.35 : -0.15) : 0, k = R ? Math.max(0, Math.cos(f + fase)) * 1.15 : dood ? 0.4 : 0; keer(uit[0], om(G[b], -a, 0, 0), uit[b]); keer(uit[b], om(G[b + 1], voor ? k : k * 0.8 - Math.max(0, a) * 0.3, 0, 0), uit[b + 1]); }
+  keer(uit[0], om(G[11], R ? 0.55 + s(f) * 0.12 : 0.05, 0, s(t * 1.9) * 0.16 * (1 - dood)), uit[11]); return uit;
 }
 // Belegeringswapen: rol is hoe ver de wielen gedraaid zijn, t de fase van het schot (op 0,5 valt de klap).
 export const BELEGMAAT = 0.86; // iets kleiner dan ware grootte, zodat ze door een poort passen
@@ -344,5 +373,7 @@ export function belegHouding(soort, vecht, t, rol) {
   else if (soort === 'blijde') { const h = vecht ? sm(0.4, 0.5, t) * 2.2 + sm(0.5, 0.56, t) * 0.5 - sm(0.6, 0.98, t) * 2.7 : 0; keer(uit[0], om(G[3], h, 0, 0), uit[3]); }
   else keer(uit[0], om(G[3], 0, 0, 0, 0, 0, -ach * 0.1), uit[3]); return uit;
 }
+export function kipHouding(doe, t) { const M = 0.72, om = (j, x, y, z) => omGewricht(j, x, y, z, 0, 0, 0, M), G = KIPGEW, l = doe === 'loop', p = doe === 'pikt' ? Math.max(0, Math.sin(t * 7)) * 1.5 + 0.3 : l ? Math.sin(t * 14) * 0.16 : Math.sin(t * 1.3) * 0.1; keer(I, om(G[0], doe === 'pikt' ? 0.25 : 0, 0, l ? Math.sin(t * 14) * 0.06 : 0), uit[0]); keer(uit[0], om(G[1], p, doe === 'stil' ? Math.sin(t * 0.9) * 0.6 : 0, 0), uit[1]); for (const [b, s] of [[2, 1], [3, -1]]) keer(uit[0], om(G[b], l ? Math.sin(t * 14) * 0.7 * s : 0, 0, 0), uit[b]); return uit; }
+export function vogelHouding(t, zweeft) { const a = zweeft ? 0.12 + Math.sin(t * 2) * 0.05 : Math.sin(t * 11) * 0.75; keer(I, omGewricht([0, 0, 0], 0, 0, 0, 0, zweeft ? 0 : -Math.sin(t * 11) * 0.05, 0, 1), uit[0]); keer(uit[0], omGewricht([0.03, 0, 0], 0, 0, a, 0, 0, 0, 1), uit[1]); keer(uit[0], omGewricht([-0.03, 0, 0], 0, 0, -a, 0, 0, 0, 1), uit[2]); return uit; }
 export function pijlHouding(helling) { keer(I, omGewricht([0, 0, 0], -helling, 0, 0), uit[0]); return uit; }
 export function wiekHouding(hoek) { keer(I, omGewricht([0, 0, 0], 0, 0, hoek), uit[0]); return uit; }

@@ -41,7 +41,7 @@ export class Tegenstander {
   bron(e, soorten, x = e.x, z = e.z, r = 34) { return this.spel.dichtsteBron(e, soorten, x, z, r); }
 
   economie(dorp, geb, hof, P, tijd) {
-    if (!dorp.length) return; const s = this.spel, B = this.B, tel = (q) => geb.filter((g) => g.soort === q).length, v = P.voorraad, soort = { bes: 'voedsel', schaap: 'voedsel', akker: 'voedsel', boom: 'hout', goud: 'goud', steen: 'steen' };
+    if (!dorp.length) return; const s = this.spel, B = this.B, tel = (q) => geb.filter((g) => g.soort === q).length, v = P.voorraad, soort = { bes: 'voedsel', schaap: 'voedsel', hert: 'voedsel', akker: 'voedsel', boom: 'hout', goud: 'goud', steen: 'steen' };
     const nu = { voedsel: 0, hout: 0, goud: 0, steen: 0 }; for (const e of dorp) if (e.taak?.soort === 'verzamel') nu[soort[e.taak.bij]]++;
     // Ingesloten geraakt? Dan gaat het dichtstbijzijnde huis tegen de vlakte.
     const gebied = (e) => s.gebiedVan(s.tegelVanEenheid(e)), telG = {}; for (const e of dorp) { const q = gebied(e); telG[q] = (telG[q] || 0) + 1; } this.thuis = +Object.keys(telG).sort((a, b) => telG[b] - telG[a])[0];
@@ -71,7 +71,7 @@ export class Tegenstander {
       if (kz < B.kazernes && v.hout > 230 && n > 18 && this.bouw('kazerne', hof.x, hof.z, 6, w(hof.x, hof.z, 2))) return;
     }
     const werk = (e, k) => {
-      let r = k === 'voedsel' ? this.bron(e, ['bes', 'schaap'], hof.x, hof.z, 17) ?? this.bron(e, ['akker'], hof.x, hof.z, 24) : this.bron(e, [k === 'hout' ? 'boom' : k], hof.x, hof.z, 30);
+      let r = k === 'voedsel' ? this.bron(e, ['bes', 'schaap'], hof.x, hof.z, 19) ?? this.bron(e, ['akker'], hof.x, hof.z, 24) : this.bron(e, [k === 'hout' ? 'boom' : k], hof.x, hof.z, 30);
       if (k === 'voedsel' && r == null) { if (v.hout >= 50 && this.bouw('akker', hof.x, hof.z, 3.5, [e.id], 13)) { nu.voedsel++; return; } if (v.hout < 50) r = this.bron(e, ['boom'], hof.x, hof.z, 30); }
       r ??= this.bron(e, ['boom'], hof.x, hof.z, 40) ?? this.bron(e, ['bes', 'schaap', 'goud', 'steen'], e.x, e.z, 60); if (r != null) { this.doe({ doe: 'verzamel', wie: [e.id], doel: r }); nu[k]++; }
     };

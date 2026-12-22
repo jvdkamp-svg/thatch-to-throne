@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Thatch to Throne</title>
-<meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Je laat in 3D een klein dorp groeien: dorpelingen verzamelen voedsel, hout, steen en goud, bouwen huizen en akkers, en je traint soldaten om een computertegenstander te verslaan. Vier tijdperken, onderzoek, ruiters, muren en belegeringswapens. Bediening met de vinger. In de geest van klassieke RTS-spellen.">
+<meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Je laat in 3D een klein dorp groeien: dorpelingen verzamelen voedsel, hout, steen en goud, bouwen huizen en akkers, en je traint soldaten om een computertegenstander te verslaan. Vier tijdperken, onderzoek, ruiters, muren, belegeringswapens, geluid en muziek. Bediening met de vinger. In de geest van klassieke RTS-spellen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0907">
-<link rel="manifest" href="manifest.webmanifest?v=0.4.0">
-<link rel="icon" href="icoon-192-v0.4.0.png">
-<link rel="apple-touch-icon" href="icoon-180-v0.4.0.png">
+<link rel="manifest" href="manifest.webmanifest?v=0.5.0">
+<link rel="icon" href="icoon-192-v0.5.0.png">
+<link rel="apple-touch-icon" href="icoon-180-v0.5.0.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -100,6 +100,10 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .overlay{position:fixed;inset:0;background:rgba(8,5,3,.7);display:flex;align-items:center;justify-content:center;padding:calc(var(--v-b) + 14px) calc(var(--v-r) + 16px) calc(var(--v-o) + 14px) calc(var(--v-l) + 16px);z-index:10}
 .venster{grid-template-columns:minmax(0,1fr);width:min(100%,400px);padding:20px 18px 16px;display:grid;gap:12px;max-height:100%}
 .venster h2{text-align:center;font-size:24px}#menuKnoppen{display:grid;gap:10px}
+.schuiven{display:grid;grid-template-columns:1fr 1fr;gap:14px}.schuiven label{display:grid;font-size:15px;color:var(--dof);min-width:0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;border:1px solid var(--lijn);background:linear-gradient(90deg,#8f6c2e,#f0dfae) 0/var(--vol,50%) 100% no-repeat #120c08}input[type=range]::-moz-range-track{height:8px;border-radius:4px;border:1px solid var(--lijn);background:linear-gradient(90deg,#8f6c2e,#f0dfae) 0/var(--vol,50%) 100% no-repeat #120c08}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:5px;transform:rotate(45deg) scale(.82);background:linear-gradient(135deg,#f6e3a8,#a87e35);border:1.5px solid #3a2712;box-shadow:0 2px 6px rgba(0,0,0,.6)}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:5px;transform:rotate(45deg);background:linear-gradient(135deg,#f6e3a8,#a87e35);border:1.5px solid #3a2712}
 #update{position:fixed;z-index:15;left:50%;transform:translateX(-50%);top:calc(var(--v-b) + 10px);width:min(calc(100% - 24px),380px);display:flex;align-items:center;gap:12px;padding:12px 14px}#update p{flex:1}#update button{width:auto}
 
 @media (orientation:landscape) and (max-height:560px){
@@ -108,7 +112,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   #hoofdmenu{grid-area:2/2;margin:0;gap:9px}#hoofdmenu .groot{min-height:50px;padding-block:7px}#tik{grid-area:2/2;margin:0;font-size:15px;letter-spacing:.12em;padding:10px 0}#tik::before,#tik::after{width:18px}#start .voet{grid-area:3/2;margin-top:12px}
   #onder{right:auto;width:min(430px,56vw);min-height:150px;padding:8px 10px}.mini{width:104px;height:104px}#uitleg{bottom:calc(var(--v-o) + 166px)}.opdracht{height:46px}.opdracht>img{width:34px;height:34px}#keuze{gap:5px}
   .venster{width:min(100%,600px);grid-template-columns:1fr 1fr;align-items:start;gap:10px 16px;padding:14px 18px}.venster h2,.venster .voet{grid-column:1/-1}.venster h2{font-size:20px}
-  #menuKnoppen{grid-row:span 3;gap:8px}.venster:not(.metknoppen):not(.smal) fieldset{grid-row:span 2}
+  #menuKnoppen{grid-row:span 4;gap:8px}.venster:not(.metknoppen):not(.smal) fieldset{grid-row:span 2}
   .venster.smal .rij,.eindkop,.venster.smal .hulp#vervangt{grid-column:1/-1}#einde .venster{grid-template-columns:1fr 1.35fr}#einde #stand{grid-column:2;grid-row:1/3}#einde .eindkop{grid-column:1}#einde .rij{grid-column:1;flex-direction:column;align-items:stretch;gap:8px}#stand td{padding:3px 0;font-size:15px}.eindkop img{width:80px;height:80px}.venster .eindkop h2{font-size:24px}
 }
 @media (min-width:700px) and (min-height:561px){#onder{right:auto;width:470px;left:calc(var(--v-l) + 12px);bottom:calc(var(--v-o) + 12px)}}
@@ -163,6 +167,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
       <button class="groot" id="geefOp" hidden>Geef je over</button>
     </div>
     <fieldset><legend>Beeldkwaliteit</legend><div class="keuzes" id="kwaliteiten"></div></fieldset>
+    <div class="schuiven"><label>Muziek<input type="range" id="muziek" min="0" max="100" step="5"></label><label>Geluid<input type="range" id="effect" min="0" max="100" step="5"></label></div>
     <button class="groot" id="zoekUpdate">Zoek update</button>
     <button class="groot hoofd" id="sluitMenu" hidden>Klaar</button>
     <p class="voet"><span>Versie <b class="versie"></b></span><span id="meting"></span></p>
@@ -226,7 +231,9 @@ const BALANS = {
   bronnen: {
     boom: { naam: 'Boom', stof: 'hout', aantal: 100, tempo: 0.42, werk: 'hak' },
     bes: { naam: 'Bessenstruik', stof: 'voedsel', aantal: 125, tempo: 0.42, werk: 'pluk' },
-    schaap: { naam: 'Schaap', stof: 'voedsel', aantal: 100, tempo: 0.55, werk: 'slacht' },
+    schaap: { naam: 'Schaap', stof: 'voedsel', aantal: 100, tempo: 0.55, werk: 'slacht', dier: true },
+    // Wild vlucht. Een jager schiet van een afstandje; na zoveel treffers is het raak.
+    hert: { naam: 'Hert', stof: 'voedsel', aantal: 160, tempo: 0.62, werk: 'slacht', dier: true, taai: 3, schrik: 4.2, ren: 2.6, jachtbereik: 4.6, jachttempo: 1.5 },
     steen: { naam: 'Steengroeve', stof: 'steen', aantal: 350, tempo: 0.38, werk: 'mijn' },
     goud: { naam: 'Goudader', stof: 'goud', aantal: 400, tempo: 0.38, werk: 'mijn' },
     akker: { naam: 'Akker', stof: 'voedsel', aantal: 300, tempo: 0.4, werk: 'zaai' },
@@ -383,6 +390,7 @@ const BALANS = {
     ['bes', 6, 7.5, 9], ['goud', 5, 9.5, 12], ['steen', 4, 10, 13], ['schaap', 6, 4.2, 5.5],
     ['bosje', 16, 9, 12], ['bosje', 16, 9, 13],
   ],
+  wild: { kudde: 4, perRonde: 2, afstand: 15 },   // herten: per gespiegeld paar kuddes
   verreBronnen: [['goud', 5], ['steen', 5], ['bes', 5], ['schaap', 3], ['goud', 4], ['schaap', 3]],
 
   // Kaarttype "Beekdal": een rivier door het midden, voorden als oversteek.
@@ -647,6 +655,14 @@ function maakKaart({ kiem = 1, tegels = 96 } = {}) {
     if (t >= 0 && r.maat > 0.7) kaart.vrij[t] = 0;
   }
 
+  // Wild komt als laatste, zodat bomen en bronnen van een bestaande kiem op hun plek blijven.
+  const W = BALANS.wild, vol = new Set(), te = bereikbaar(kaart, starts[0].x, starts[0].z); for (const b of kaart.bronnen) vol.add(tegelVan(kaart, b.x, b.z));
+  for (let k = 0; k < W.perRonde * rondes; k++) for (let p = 0; p < 200; p++) {
+    const mx = 5 + rng() * (N - 10), mz = 5 + rng() * (N - 10), sd = startAfstand(mx - H, mz - H); if (sd < W.afstand || (k < 1 && sd > W.afstand + 9)) continue; const l = [];
+    for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const i = Math.floor(mx) + a, j = Math.floor(mz) + b, t = j * N + i, s = N * N - 1 - t; if (i > 1 && j > 1 && i < N - 2 && j < N - 2 && (kaart.grond[t] === GROND.GRAS || kaart.grond[t] === GROND.BOS) && te[t] && te[s] && !vol.has(t) && !vol.has(s) && t !== s) l.push(t); }
+    if (l.length < 9) continue; for (let n = 0; n < W.kudde; n++) { const t = l.splice(rng() * l.length | 0, 1)[0]; vol.add(t); vol.add(N * N - 1 - t); zet(kaart.bronnen, { soort: 'hert', x: t % N + 0.5, z: (t / N | 0) + 0.5, draai: rng() * 6.283 }); } break;
+  }
+
   // Verfkaart voor het terrein: hoeveel aarde, zand, rots en bosgrond op elk punt.
   for (let j = 0; j < breed; j++) for (let i = 0; i < breed; i++) {
     const wx = i / R - RAND, wz = j / R - RAND, x = wx - H, z = wz - H, k = (j * breed + i) * 4;
@@ -791,6 +807,7 @@ function schijf(r) { if (!schijven[r]) { const u = []; for (let b = -r; b <= r; 
 
 const gevecht = {
   doelwit(id) { return this.eenheden.get(id) || this.gebouwen.get(id) || null; },
+  wild(id) { const b = this.bronnen.get(id); return b?.levend !== undefined ? b : null; },
   isGebouw(d) { return d.maat !== undefined; },
   afstandTot(x, z, d) { if (!this.isGebouw(d)) return Math.max(0, Math.hypot(d.x - x, d.z - z) - 0.22); const a = klem(x, d.i, d.i + d.maat), b = klem(z, d.j, d.j + d.maat); return Math.hypot(a - x, b - z); },
   
@@ -886,12 +903,12 @@ const gevecht = {
 
   // ---------- Schade ----------
   schiet(van, d, V) {
-    const h = this.isGebouw(van) ? ({ toren: 2.6, burcht: 3 }[van.soort] || 2.3) : V.schot === 'steen' ? 1.9 : V.schot ? 0.6 : BALANS.eenheden[van.soort].groep === 'ruiter' ? 1.2 : 0.75, af = Math.hypot(d.x - van.x, d.z - van.z), p = { x: van.x, z: van.z, h, nx: d.x, nz: d.z, nh: this.isGebouw(d) ? 0.7 : 0.45, doel: d.id, van: van.id, speler: van.speler, t: 0, duur: Math.max(0.12, af / (V.schot === 'steen' ? 6.5 : V.schot ? 15 : 9)), V: { schade: V.schade, pijl: !V.schot, bonus: V.bonus, beleg: V.beleg, vlek: V.vlek, schot: V.schot } }; if (V.schot) this.gebeurtenissen.push({ soort: 'schot', van, p }); this.pijlen.push(p);
+    const h = this.isGebouw(van) ? ({ toren: 2.6, burcht: 3 }[van.soort] || 2.3) : V.schot === 'steen' ? 1.9 : V.schot ? 0.6 : BALANS.eenheden[van.soort].groep === 'ruiter' ? 1.2 : 0.75, af = Math.hypot(d.x - van.x, d.z - van.z), p = { x: van.x, z: van.z, h, nx: d.x, nz: d.z, nh: this.isGebouw(d) ? 0.7 : 0.45, doel: d.id, van: van.id, speler: van.speler, t: 0, duur: Math.max(0.12, af / (V.schot === 'steen' ? 6.5 : V.schot ? 15 : 9)), V: { schade: V.schade, pijl: !V.schot, bonus: V.bonus, beleg: V.beleg, vlek: V.vlek, schot: V.schot, dier: V.dier } }; this.gebeurtenissen.push({ soort: V.schot ? 'schot' : 'schiet', van, p }); this.pijlen.push(p);
   },
-  pijlStap() { if (!this.pijlen.length) return; for (const p of this.pijlen) { p.t += DT; const d = p.V.schot ? null : this.eenheden.get(p.doel); if (d) { p.nx = d.x; p.nz = d.z; } if (p.t >= p.duur && p.V.vlek) this.slaIn(p); else if (p.t >= p.duur) { const q = this.doelwit(p.doel); if (q) this.raak(q, p.V, this.doelwit(p.van), p.speler); } } this.pijlen = this.pijlen.filter((p) => p.t < p.duur); },
+  pijlStap() { if (!this.pijlen.length) return; for (const p of this.pijlen) { p.t += DT; const d = p.V.schot ? null : this.eenheden.get(p.doel) || (p.V.dier && this.wild(p.doel)); if (d) { p.nx = d.x; p.nz = d.z; } if (p.t >= p.duur && p.V.vlek) this.slaIn(p); else if (p.t >= p.duur && p.V.dier) { const q = this.wild(p.doel); if (q) this.raakWild(q, this.eenheden.get(p.van)); } else if (p.t >= p.duur) { const q = this.doelwit(p.doel); if (q) this.raak(q, p.V, this.doelwit(p.van), p.speler); } } this.pijlen = this.pijlen.filter((p) => p.t < p.duur); },
   raak(d, V, van, speler = van?.speler) {
     const gb = this.isGebouw(d), B = (gb ? BALANS.gebouwen : BALANS.eenheden)[d.soort], P = this.eig(d).pantser, S = this.spelers[d.speler];
-    const n = Math.max(1, V.schade + (V.bonus[gb ? 'gebouw' : B.groep] || 0) - (V.beleg ? 0 : V.pijl ? P.pijl : P.slag)); d.leven -= n; d.geraakt = this.tik; this.gebeurtenissen.push({ soort: 'raak', d, pijl: V.pijl });
+    const n = Math.max(1, V.schade + (V.bonus[gb ? 'gebouw' : B.groep] || 0) - (V.beleg ? 0 : V.pijl ? P.pijl : P.slag)); d.leven -= n; d.geraakt = this.tik; this.gebeurtenissen.push({ soort: 'raak', d, pijl: V.pijl, schot: V.schot, van: van?.soort, speler });
     if (S.alarm === undefined || this.tik - S.alarm > 400) this.meldingen.push({ speler: d.speler, tekst: gb ? `Je ${B.naam} wordt aangevallen!` : B.leger ? 'Je soldaten vechten!' : 'Je dorpelingen worden aangevallen!', x: d.x, z: d.z, alarm: true }); S.alarm = this.tik;
     if (d.leven <= 0) { const T = this.spelers[speler]; if (gb) { if (T) T.telling.verwoest++; S.telling.kwijt++; this.haalWeg(d, true); } else { if (T) T.telling.verslagen++; S.telling.gevallen++; this.sterf(d); } return; }
     if (!gb && van && !this.isGebouw(van) && d.speler !== van.speler) {
@@ -939,7 +956,7 @@ const kennis = {
   maakEig() {
     this.eigS = []; this.eigG = []; this.eigW = [];
     for (const s of this.spelers) {
-      const E = {}, G = {}, W = { training: 1, akker: BALANS.bronnen.akker.aantal, boom: 1, bes: 1, schaap: 1, steen: 1, goud: 1 }; W.akkerTempo = 1;
+      const E = {}, G = {}, W = { training: 1, akker: BALANS.bronnen.akker.aantal, boom: 1, bes: 1, schaap: 1, hert: 1, steen: 1, goud: 1 }; W.akkerTempo = 1;
       for (const [k, b] of Object.entries(EE)) E[k] = { ...b, val: { ...b.val }, pantser: { ...b.pantser } };
       for (const [k, b] of Object.entries(GG)) G[k] = { leven: Math.round(b.leven * BALANS.tijdperken[s.tijdperk].gebouw), zicht: b.zicht ?? BALANS.gebouwZicht, val: b.val && { ...b.val }, pantser: { ...BALANS.gebouwPantser } };
       const pas = (o, f) => {
@@ -1064,7 +1081,7 @@ class Tegenstander {
   bron(e, soorten, x = e.x, z = e.z, r = 34) { return this.spel.dichtsteBron(e, soorten, x, z, r); }
 
   economie(dorp, geb, hof, P, tijd) {
-    if (!dorp.length) return; const s = this.spel, B = this.B, tel = (q) => geb.filter((g) => g.soort === q).length, v = P.voorraad, soort = { bes: 'voedsel', schaap: 'voedsel', akker: 'voedsel', boom: 'hout', goud: 'goud', steen: 'steen' };
+    if (!dorp.length) return; const s = this.spel, B = this.B, tel = (q) => geb.filter((g) => g.soort === q).length, v = P.voorraad, soort = { bes: 'voedsel', schaap: 'voedsel', hert: 'voedsel', akker: 'voedsel', boom: 'hout', goud: 'goud', steen: 'steen' };
     const nu = { voedsel: 0, hout: 0, goud: 0, steen: 0 }; for (const e of dorp) if (e.taak?.soort === 'verzamel') nu[soort[e.taak.bij]]++;
     // Ingesloten geraakt? Dan gaat het dichtstbijzijnde huis tegen de vlakte.
     const gebied = (e) => s.gebiedVan(s.tegelVanEenheid(e)), telG = {}; for (const e of dorp) { const q = gebied(e); telG[q] = (telG[q] || 0) + 1; } this.thuis = +Object.keys(telG).sort((a, b) => telG[b] - telG[a])[0];
@@ -1094,7 +1111,7 @@ class Tegenstander {
       if (kz < B.kazernes && v.hout > 230 && n > 18 && this.bouw('kazerne', hof.x, hof.z, 6, w(hof.x, hof.z, 2))) return;
     }
     const werk = (e, k) => {
-      let r = k === 'voedsel' ? this.bron(e, ['bes', 'schaap'], hof.x, hof.z, 17) ?? this.bron(e, ['akker'], hof.x, hof.z, 24) : this.bron(e, [k === 'hout' ? 'boom' : k], hof.x, hof.z, 30);
+      let r = k === 'voedsel' ? this.bron(e, ['bes', 'schaap'], hof.x, hof.z, 19) ?? this.bron(e, ['akker'], hof.x, hof.z, 24) : this.bron(e, [k === 'hout' ? 'boom' : k], hof.x, hof.z, 30);
       if (k === 'voedsel' && r == null) { if (v.hout >= 50 && this.bouw('akker', hof.x, hof.z, 3.5, [e.id], 13)) { nu.voedsel++; return; } if (v.hout < 50) r = this.bron(e, ['boom'], hof.x, hof.z, 30); }
       r ??= this.bron(e, ['boom'], hof.x, hof.z, 40) ?? this.bron(e, ['bes', 'schaap', 'goud', 'steen'], e.x, e.z, 60); if (r != null) { this.doe({ doe: 'verzamel', wie: [e.id], doel: r }); nu[k]++; }
     };
@@ -1184,7 +1201,7 @@ class Spel {
   // ---------- Plaatsen en weghalen ----------
   zetBron(soort, x, z, draai = 0) {
     const b = { id: this.volgId++, soort, x, z, draai, rest: BALANS.bronnen[soort].aantal };
-    if (soort === 'schaap') Object.assign(b, { px: x, pz: z, levend: true, doelX: x, doelZ: z, wacht: this.rng() * 6, thuisX: x, thuisZ: z, loopt: false });
+    if (BALANS.bronnen[soort].dier) Object.assign(b, { px: x, pz: z, levend: true, doelX: x, doelZ: z, wacht: this.rng() * 6, thuisX: x, thuisZ: z, loopt: false });
     else this.op[tegelVan(this.kaart, x, z)] = b.id;
     this.bronnen.set(b.id, b); this.pv.gebiedOud = true; return b;
   }
@@ -1198,7 +1215,7 @@ class Spel {
     this.pv.gebiedOud = true; this.bouwNr++; if (klaar) this.gebouwKlaar(g, true);
     // Wie op de bouwplaats staat, stapt opzij.
     if (!B.plat) for (const e of this.eenheden.values()) if (this.binnen(g, e.x, e.z)) this.stapOpzij(e);
-    if (!B.plat) for (const b of this.bronnen.values()) if (b.soort === 'schaap' && this.binnen(g, b.x, b.z)) { const t = this.dichtsteVrij(b.x, b.z); b.x = b.px = b.doelX = b.thuisX = t % this.N + 0.5; b.z = b.pz = b.doelZ = b.thuisZ = ((t / this.N) | 0) + 0.5; }
+    if (!B.plat) for (const b of this.bronnen.values()) if (BALANS.bronnen[b.soort].dier && this.binnen(g, b.x, b.z)) { const t = this.dichtsteVrij(b.x, b.z); b.x = b.px = b.doelX = b.thuisX = t % this.N + 0.5; b.z = b.pz = b.doelZ = b.thuisZ = ((t / this.N) | 0) + 0.5; }
     this.gebeurtenissen.push({ soort: 'gebouw', g }); return g;
   }
   zetTegels(g) { const B = BALANS.gebouwen[g.soort]; this.tegels(g, (t) => { this.op[t] = B.plat || B.poort ? -g.id : g.id; this.poort[t] = B.poort ? g.speler + 1 : 0; }); }
@@ -1436,12 +1453,12 @@ class Spel {
     if (k.fase === 'heen') {
       if (e.lading && e.lading.soort !== S.stof) e.lading = null;
       if (b.soort === 'akker') { const an = this.boerVan(b.akker); if (an && an !== e) return this.volgendeBron(e, k); }
-      const ok = b.soort === 'akker' ? this.naarAkker(e, b.akker) : b.soort === 'schaap' ? this.naarSchaap(e, b) : this.naarRand(e, b.x, b.z, b.maat);
+      if (b.soort === 'hert' && b.ding.levend) return this.jaag(e, k, b); const ok = b.soort === 'akker' ? this.naarAkker(e, b.akker) : S.dier ? this.naarSchaap(e, b) : this.naarRand(e, b.x, b.z, b.maat);
       if (!ok) { k.mis = (k.mis || 0) + 1; return this.volgendeBron(e, k); } k.fase = 'loopt';
     }
-    if (k.fase === 'loopt') { if (!this.loop(e)) return; k.fase = 'werk'; k.lx = b.x; k.lz = b.z; if (b.soort !== 'schaap') k.mis = 0; }
+    if (k.fase === 'loopt') { if (!this.loop(e)) return; k.fase = 'werk'; k.lx = b.x; k.lz = b.z; if (!S.dier) k.mis = 0; }
     // Werken
-    if (b.soort === 'schaap') { const d = Math.hypot(b.x - e.x, b.z - e.z); if (d > 1) { k.fase = 'heen'; k.mis = (k.mis || 0) + 1; if (k.mis > 3) this.volgendeBron(e, k); return; } if (b.ding.levend) { b.ding.levend = false; b.ding.px = b.ding.x; b.ding.pz = b.ding.z; b.ding.dood = this.tik; e.wacht = 0.6; } }
+    if (S.dier) { const d = Math.hypot(b.x - e.x, b.z - e.z); if (d > 1) { k.fase = 'heen'; k.mis = (k.mis || 0) + 1; if (k.mis > 3) this.volgendeBron(e, k); return; } if (b.ding.levend) { b.ding.levend = false; b.ding.px = b.ding.x; b.ding.pz = b.ding.z; b.ding.dood = this.tik; e.wacht = 0.6; } }
     k.mis = 0; e.werk = S.werk; if (b.soort !== 'akker') this.draai(e, Math.atan2(b.x - e.x, b.z - e.z), 0.25);
     if (!e.lading) e.lading = { soort: S.stof, aantal: 0, van: b.soort };
     e.lading.van = b.soort;
@@ -1453,7 +1470,7 @@ class Spel {
     if (b.soort === 'boom') {
       this.boomHout[b.boom] -= n; if (this.boomHout[b.boom] < 1e-4) { this.boomHout[b.boom] = 0; const t = tegelVan(this.kaart, b.x, b.z); this.kaart.vrij[t] = 1; this.kaart.boomOp[t] = -1; this.pv.gebiedOud = true; this.gebeurtenissen.push({ soort: 'boomOm', boom: b.boom }); }
     } else if (b.akker) b.akker.rest = Math.max(0, b.akker.rest - n);
-    else { b.ding.rest -= n; if (b.ding.rest < 1e-4) { if (b.soort !== 'schaap') { this.op[tegelVan(this.kaart, b.x, b.z)] = 0; this.pv.gebiedOud = true; } this.bronnen.delete(b.ding.id); this.gebeurtenissen.push({ soort: 'bronOp', b: b.ding }); } }
+    else { b.ding.rest -= n; if (b.ding.rest < 1e-4) { if (!BALANS.bronnen[b.soort].dier) { this.op[tegelVan(this.kaart, b.x, b.z)] = 0; this.pv.gebiedOud = true; } this.bronnen.delete(b.ding.id); this.gebeurtenissen.push({ soort: 'bronOp', b: b.ding }); } }
   }
   herzaai(e, g) {
     if (this.kanBetalen(e.speler, BALANS.akkerHerzaai)) { this.betaal(e.speler, BALANS.akkerHerzaai); g.rest = this.eigW[g.speler].akker; g.gemeld = false; return true; }
@@ -1463,7 +1480,7 @@ class Spel {
   naarSchaap(e, b) { const t0 = tegelVan(this.kaart, b.x, b.z), t = this.vrij(t0) ? t0 : this.dichtsteVrij(b.x, b.z); if (this.gebiedVan(t) !== this.gebiedVan(this.tegelVanEenheid(e))) return false; b.ding.wacht = 4; b.ding.doelX = b.ding.x; b.ding.doelZ = b.ding.z; const a = (e.id * 2.4) % TWEEPI; const x = b.x + Math.cos(a) * 0.42, z = b.z + Math.sin(a) * 0.42, q = tegelVan(this.kaart, x, z); this.laatLos(e); return this.vrij(q) ? this.zoekPad(e, q, x, z) : this.zoekPad(e, t); }
 
   volgendeBron(e, k) {
-    this.laatLos(e); const soorten = k.bij === 'boom' ? ['boom'] : k.bij === 'akker' ? ['akker'] : k.bij === 'bes' || k.bij === 'schaap' ? [k.bij, 'bes', 'schaap'] : [k.bij];
+    this.laatLos(e); const soorten = k.bij === 'boom' ? ['boom'] : k.bij === 'akker' ? ['akker'] : k.bij === 'bes' || k.bij === 'schaap' ? [k.bij, 'bes', 'schaap'] : k.bij === 'hert' ? ['hert', 'schaap', 'bes'] : [k.bij];
     const r = (k.mis || 0) > 4 ? null : this.dichtsteBron(e, soorten, k.lx ?? e.x, k.lz ?? e.z, 14);
     if (r != null) { const b = this.bron(r); k.doel = r; k.bij = b.soort; k.fase = 'heen'; e.pad = null; e.wacht = 0.1; return; }
     if (e.lading && e.lading.aantal >= 1) { e.taak = { soort: 'lever', fase: 'heen', doel: this.inleverpunt(e, e.lading.soort)?.id }; e.pad = null; return; }
@@ -1506,11 +1523,22 @@ class Spel {
       if (dx || dz) { const nx = e.x + dx, nz = e.z + dz; if (this.vrij(tegelVan(this.kaart, nx, nz))) { e.x = nx; e.z = nz; } }
     }
   }
+  // Jagen: dichtbij genoeg sluipen, schieten, en het dier vlucht tot het valt.
+  jaag(e, k, b) {
+    const S = BALANS.bronnen.hert, d = Math.hypot(b.x - e.x, b.z - e.z); if (e.klok > 0) e.klok -= DT; k.jacht = (k.jacht || 0) + DT; if (k.jacht > 60) { k.jacht = 0; k.mis = 9; return this.volgendeBron(e, k); }
+    if (d <= S.jachtbereik) { e.pad = null; e.werk = 'jaag'; this.draai(e, Math.atan2(b.x - e.x, b.z - e.z), 0.3); if (!(e.klok > 0) && !e.sloeg) { e.klok = S.jachttempo; e.sloeg = true; } if (e.sloeg && e.klok <= S.jachttempo * 0.5) { e.sloeg = false; this.schiet(e, b.ding, { schade: 1, pijl: true, bonus: {}, dier: true }); } return; }
+    e.werk = null; e.sloeg = false; if (!e.pad || !e.pad.length || this.tik >= (k.weer || 0)) { k.weer = this.tik + 14; const t0 = tegelVan(this.kaart, b.x, b.z), t = this.vrij(t0) ? t0 : this.dichtsteVrij(b.x, b.z); if (t < 0 || this.gebiedVan(t) !== this.gebiedVan(this.tegelVanEenheid(e))) { k.mis = 9; return this.volgendeBron(e, k); } this.laatLos(e); this.zoekPad(e, t); } this.loop(e);
+  }
+  raakWild(b, van) { if (!b.levend) return; b.treffers = (b.treffers || 0) + 1; this.gebeurtenissen.push({ soort: 'wildraak', b }); if (b.treffers >= BALANS.bronnen.hert.taai) { b.levend = false; b.loopt = false; b.px = b.x; b.pz = b.z; b.dood = this.tik; } else if (van) this.vlucht(b, van.x, van.z); }
+  vlucht(b, x, z) { // weg van het gevaar, naar een plek die echt bereikbaar is
+    const h = Math.atan2(b.z - z, b.x - x); for (const [q, r] of [[0, 5], [0.7, 5], [-0.7, 5], [1.4, 4], [-1.4, 4], [2.3, 3], [-2.3, 3]]) { const a = b.x + Math.cos(h + q) * r, c = b.z + Math.sin(h + q) * r; if (this.pv.zichtlijn(b.x, b.z, a, c, this.vrij)) { b.doelX = b.thuisX = a; b.doelZ = b.thuisZ = c; b.wacht = 0; b.rent = 2.2; return; } }
+  }
   schaapStap(b) {
+    if (b.soort === 'hert') { if (b.rent > 0) b.rent -= DT; else if ((this.tik + b.id) % 10 === 0) { const S = BALANS.bronnen.hert; for (const e of this.eenheden.values()) if (Math.abs(e.x - b.x) < S.schrik && Math.abs(e.z - b.z) < S.schrik && !(e.werk === 'slacht')) { if (e.taak?.doel === b.id) { if (Math.hypot(e.x - b.x, e.z - b.z) > S.schrik * 0.6) continue; } this.vlucht(b, e.x, e.z); break; } } }
     b.px = b.x; b.pz = b.z; if (b.wacht > 0) { b.wacht -= DT; b.loopt = false; return; }
     const dx = b.doelX - b.x, dz = b.doelZ - b.z, d = Math.hypot(dx, dz);
     if (d < 0.05) { b.wacht = 3 + this.rng() * 8; const a = this.rng() * TWEEPI, r = this.rng() * 1.8, x = b.thuisX + Math.cos(a) * r, z = b.thuisZ + Math.sin(a) * r; if (this.pv.zichtlijn(b.x, b.z, x, z, this.vrij)) { b.doelX = x; b.doelZ = z; } b.loopt = false; return; }
-    const s = Math.min(d, 0.35 * DT), nx = b.x + dx / d * s, nz = b.z + dz / d * s; if (!this.vrij(tegelVan(this.kaart, nx, nz))) { b.doelX = b.x; b.doelZ = b.z; return; }
+    const s = Math.min(d, (b.rent > 0 ? BALANS.bronnen.hert.ren : 0.35) * DT), nx = b.x + dx / d * s, nz = b.z + dz / d * s; if (!this.vrij(tegelVan(this.kaart, nx, nz))) { b.doelX = b.x; b.doelZ = b.z; return; }
     b.x = nx; b.z = nz; b.loopt = true; let h = (Math.atan2(dx, dz) - b.draai) % TWEEPI; if (h > Math.PI) h -= TWEEPI; if (h < -Math.PI) h += TWEEPI; b.draai += h * 0.1;
   }
 
@@ -1527,7 +1555,7 @@ class Spel {
     const s = new Spel({ kiem: d.kiem, tegels: d.tegels, leeg: true, tegenstander: d.niveau, mist: d.mist });
     d.spelers.forEach((p) => { p.tijdperk ??= 0; p.kennis ??= []; p.zicht = p.zicht ? pakUit(p.zicht, d.tegels * d.tegels) : new Uint8Array(d.tegels * d.tegels); });
     Object.assign(s, { tik: d.tik, volgId: d.volgId, zaad: d.zaad, spelers: d.spelers, uitslag: d.uitslag || null, pijlen: d.pijlen || [] }); if (s.ai && d.ai) s.ai.g = d.ai; s.maakEig();
-    for (const b of d.bronnen) { s.bronnen.set(b.id, b); if (b.soort !== 'schaap') s.op[tegelVan(s.kaart, b.x, b.z)] = b.id; }
+    for (const b of d.bronnen) { s.bronnen.set(b.id, b); if (!BALANS.bronnen[b.soort].dier) s.op[tegelVan(s.kaart, b.x, b.z)] = b.id; }
     for (const g of d.gebouwen) { s.gebouwen.set(g.id, g); s.zetTegels(g); }
     for (const [n, h] of d.bomen) { s.boomHout[n] = h; if (h <= 0) { const b = s.kaart.bomen[n], t = tegelVan(s.kaart, b.x, b.z); s.kaart.vrij[t] = 1; s.kaart.boomOp[t] = -1; } }
     for (const e of d.eenheden) { e.pad = null; if (e.taak) { if (e.taak.fase !== 'terug') e.taak.fase = 'heen'; } s.eenheden.set(e.id, e); }
@@ -2166,7 +2194,8 @@ const { STOF } = m11;
 const { V3 } = m13;
 const { maakRng } = m4;
 
-// Hoekpunt: plek3 normaal3 uv+stof3 kleur3 schaduwtoets1 bot1 bot2 gewicht spelerskleur
+// Hoekpunt: plek3 normaal3 uv+stof3 kleur3 schaduwtoets1 bot1 bot2 gewicht tint
+// tint: 0 geen, 1 spelerskleur, 2 haar, 3 bovenkleding, 4 broek; 2 tot 4 verschillen per persoon.
 const FVELD = 17;
 const BOTTEN = 14;
 const BOT = { BEKKEN: 0, BORST: 1, HOOFD: 2, ARML: 3, ONDERL: 4, ARMR: 5, ONDERR: 6, DIJL: 7, SCHEENL: 8, DIJR: 9, SCHEENR: 10, TUIG: 11, LAST: 12, ROK: 13 };
@@ -2210,6 +2239,7 @@ class Lijf {
   klaar(maat = MAAT) { const p = new Float32Array(this.p); for (let i = 0; i < p.length; i += FVELD) { p[i] *= maat; p[i + 1] *= maat; p[i + 2] *= maat; } return { p, i: new Uint16Array(this.i) }; }
 }
 
+const EIGEN = [1, 1, 1]; // krijgt zijn kleur per persoon
 const IJZER = [0.5, 0.53, 0.6], STAAL = [0.72, 0.75, 0.82];
 const HUID = [0.84, 0.64, 0.51], LEER = [0.5, 0.36, 0.24], LINNEN = [0.9, 0.84, 0.72], HOZEN = [0.56, 0.48, 0.38], HAAR = [0.42, 0.27, 0.16];
 
@@ -2225,7 +2255,7 @@ function mens(soort) {
   const L = new Lijf(), B = BOT, vrouw = soort === 'vrouw', leger = soort !== 'man' && !vrouw, MAL = [0.5, 0.52, 0.56], WAMBUIS = { knuppelaar: [0.78, 0.66, 0.48], speerdrager: [0.66, 0.62, 0.56], boogschutter: [0.5, 0.5, 0.34], zwaardvechter: MAL, keurling: IJZER, piekenier: [0.74, 0.6, 0.4], kruisboogschutter: [0.7, 0.58, 0.42], ruiter: [0.6, 0.46, 0.34], ridder: IJZER }[soort] || LINNEN, HOOS = { zwaardvechter: MAL, keurling: IJZER, ridder: IJZER, ruiter: [0.42, 0.32, 0.24] }[soort] || HOZEN, HARNAS = { keurling: 1, ridder: 1 }[soort];
   for (const [s, dij, sch] of [[1, B.DIJL, B.SCHEENL], [-1, B.DIJR, B.SCHEENR]]) {
     const x = 0.1 * s, h = vrouw ? LINNEN : HOOS;
-    L.buis([{ m: [x, 0.95, 0], rx: 0.095, rz: 0.1, b0: dij, ao: 0.6 }, { m: [x, 0.72, 0.005], rx: 0.084, rz: 0.092, b0: dij, ao: 0.75 }, { m: [x * 1.03, 0.54, 0.008], rx: 0.064, rz: 0.07, b0: dij, b1: sch, w: 0.25 }, { m: [x * 1.05, 0.46, 0.008], rx: 0.06, rz: 0.066, b0: dij, b1: sch, w: 0.75 }, { m: [x * 1.05, 0.34, -0.012], rx: 0.062, rz: 0.07, b0: sch }, { m: [x * 1.05, 0.13, 0], rx: 0.042, rz: 0.046, b0: sch }], 7, STOF.DOEK, h);
+    L.buis([{ m: [x, 0.95, 0], rx: 0.095, rz: 0.1, b0: dij, ao: 0.6 }, { m: [x, 0.72, 0.005], rx: 0.084, rz: 0.092, b0: dij, ao: 0.75 }, { m: [x * 1.03, 0.54, 0.008], rx: 0.064, rz: 0.07, b0: dij, b1: sch, w: 0.25 }, { m: [x * 1.05, 0.46, 0.008], rx: 0.06, rz: 0.066, b0: dij, b1: sch, w: 0.75 }, { m: [x * 1.05, 0.34, -0.012], rx: 0.062, rz: 0.07, b0: sch }, { m: [x * 1.05, 0.13, 0], rx: 0.042, rz: 0.046, b0: sch }], 7, STOF.DOEK, vrouw || HOOS !== HOZEN ? h : EIGEN, { sp: vrouw || HOOS !== HOZEN ? 0 : 4 });
     L.buis([{ m: [x * 1.05, 0.24, 0], rx: 0.058, rz: 0.062, b0: sch }, { m: [x * 1.05, 0.08, 0.005], rx: 0.054, rz: 0.064, b0: sch }, { m: [x * 1.05, 0.0, 0.015], rx: 0.056, rz: 0.075, b0: sch }], 7, STOF.WIT, HARNAS ? IJZER : LEER);
     L.bol([x * 1.08, 0.035, 0.085], 0.052, 0.042, 0.11, STOF.WIT, HARNAS ? IJZER : LEER, sch, { zij: 7, lagen: 4 }); if (HARNAS) L.bol([x * 1.04, 0.5, 0.05], 0.06, 0.07, 0.05, STOF.WIT, STAAL, sch, { zij: 7, lagen: 4 });
   }
@@ -2236,10 +2266,10 @@ function mens(soort) {
   L.buis([{ m: [0, 1.0, 0], rx: vrouw ? 0.135 : 0.152, rz: 0.108, b0: B.BEKKEN, b1: B.BORST, w: 0.5 }, { m: [0, 1.14, 0.004], rx: vrouw ? 0.142 : 0.165, rz: 0.115, b0: B.BORST }, { m: [0, 1.28, vrouw ? 0.018 : 0.006], rx: vrouw ? 0.158 : 0.188, rz: vrouw ? 0.13 : 0.122, b0: B.BORST }, { m: [0, 1.4, 0], rx: vrouw ? 0.15 : 0.184, rz: 0.1, b0: B.BORST }, { m: [0, 1.465, -0.004], rx: 0.09, rz: 0.075, b0: B.BORST }, { m: [0, 1.5, 0], rx: 0.052, rz: 0.052, b0: B.BORST }], 12, STOF.DOEK, [1, 1, 1], { sp: 1 });
   L.buis([{ m: [0, 0.985, 0], rx: 0.162, rz: 0.122, b0: B.BEKKEN }, { m: [0, 1.025, 0], rx: 0.158, rz: 0.12, b0: B.BEKKEN }], 12, STOF.WIT, LEER);
   L.doos([0.1, 0.86, 0.06], [0.17, 0.98, 0.14], STOF.WIT, [0.6, 0.42, 0.26], B.BEKKEN);
-  if (vrouw) L.buis([{ m: [0, 0.3, 0.02], rx: 0.21, rz: 0.275, b0: B.ROK }, { m: [0, 0.6, 0.02], rx: 0.17, rz: 0.2, b0: B.ROK, b1: B.BEKKEN, w: 0.4 }, { m: [0, 0.99, 0.015], rx: 0.12, rz: 0.112, b0: B.BEKKEN }], 12, STOF.DOEK, LINNEN); // schort
+  if (vrouw) L.buis([{ m: [0, 0.3, 0.02], rx: 0.21, rz: 0.275, b0: B.ROK }, { m: [0, 0.6, 0.02], rx: 0.17, rz: 0.2, b0: B.ROK, b1: B.BEKKEN, w: 0.4 }, { m: [0, 0.99, 0.015], rx: 0.12, rz: 0.112, b0: B.BEKKEN }], 12, STOF.DOEK, [1.04, 0.98, 0.88]); // schort
   for (const [s, bo, on] of [[1, B.ARML, B.ONDERL], [-1, B.ARMR, B.ONDERR]]) {
     const x = (d) => (0.2 + d) * s, r = vrouw ? 0.9 : 1;
-    L.buis([{ m: [x(-0.03), 1.455, 0], rx: 0.05, rz: 0.055, b0: B.BORST, b1: bo, w: 0.5 }, { m: [x(0.0), 1.425, 0], rx: 0.066 * r, rz: 0.07 * r, b0: bo }, { m: [x(0.02), 1.3, 0], rx: 0.055 * r, rz: 0.06 * r, b0: bo }, { m: [x(0.035), 1.18, 0], rx: 0.049 * r, rz: 0.053 * r, b0: bo, b1: on, w: 0.25 }, { m: [x(0.04), 1.1, 0], rx: 0.049 * r, rz: 0.052 * r, b0: bo, b1: on, w: 0.75 }, { m: [x(0.045), 1.02, 0], rx: 0.05 * r, rz: 0.053 * r, b0: on }], 7, STOF.DOEK, WAMBUIS, { dicht0: true });
+    L.buis([{ m: [x(-0.03), 1.455, 0], rx: 0.05, rz: 0.055, b0: B.BORST, b1: bo, w: 0.5 }, { m: [x(0.0), 1.425, 0], rx: 0.066 * r, rz: 0.07 * r, b0: bo }, { m: [x(0.02), 1.3, 0], rx: 0.055 * r, rz: 0.06 * r, b0: bo }, { m: [x(0.035), 1.18, 0], rx: 0.049 * r, rz: 0.053 * r, b0: bo, b1: on, w: 0.25 }, { m: [x(0.04), 1.1, 0], rx: 0.049 * r, rz: 0.052 * r, b0: bo, b1: on, w: 0.75 }, { m: [x(0.045), 1.02, 0], rx: 0.05 * r, rz: 0.053 * r, b0: on }], 7, STOF.DOEK, WAMBUIS === LINNEN ? EIGEN : WAMBUIS, { dicht0: true, sp: WAMBUIS === LINNEN ? 3 : 0 });
     L.buis([{ m: [x(0.045), 1.04, 0], rx: 0.04 * r, rz: 0.043 * r, b0: on }, { m: [x(0.05), 0.9, 0.004], rx: 0.03, rz: 0.034, b0: on }], 7, STOF.WIT, HUID);
     L.bol([x(0.05), 0.845, 0.012], 0.032, 0.055, 0.044, STOF.WIT, HUID, on, { zij: 6, lagen: 5 });
   }
@@ -2251,11 +2281,11 @@ function mens(soort) {
   for (const s of [-1, 1]) L.bol([0.032 * s, 1.662, 0.1], 0.012, 0.01, 0.01, STOF.WIT, [0.22, 0.16, 0.14], H, { zij: 5, lagen: 3 });
   if (leger) uitrusting(L, soort);
   else if (vrouw) {
-    L.bol([0, 1.66, -0.012], 0.096, 0.112, 0.106, STOF.DOEK, LINNEN, H, { zij: 10, lagen: 6, tot: 0.66, draai: -0.4 });
+    L.bol([0.0, 1.6, 0.045], 0.085, 0.07, 0.05, STOF.WIT, EIGEN, H, { sp: 2, zij: 8, lagen: 4, tot: 0.5 }); L.bol([0, 1.66, -0.012], 0.096, 0.112, 0.106, STOF.DOEK, LINNEN, H, { zij: 10, lagen: 6, tot: 0.66, draai: -0.4 });
     L.buis([{ m: [0, 1.62, -0.05], rx: 0.085, rz: 0.07, b0: H }, { m: [0, 1.5, -0.055], rx: 0.095, rz: 0.07, b0: H, b1: B.BORST, w: 0.4 }, { m: [0, 1.42, -0.06], rx: 0.12, rz: 0.075, b0: B.BORST }], 9, STOF.DOEK, LINNEN);
   } else {
-    L.bol([0, 1.66, -0.005], 0.086, 0.106, 0.1, STOF.WIT, HAAR, H, { zij: 9, lagen: 6, tot: 0.62, draai: -0.45 });
-    L.bol([0, 1.575, 0.075], 0.05, 0.045, 0.04, STOF.WIT, HAAR, H, { zij: 7, lagen: 4 });
+    L.bol([0, 1.66, -0.005], 0.086, 0.106, 0.1, STOF.WIT, EIGEN, H, { sp: 2, zij: 9, lagen: 6, tot: 0.62, draai: -0.45 });
+    L.bol([0, 1.575, 0.075], 0.05, 0.045, 0.04, STOF.WIT, EIGEN, H, { sp: 2, zij: 7, lagen: 4 });
     // Strohoed: van bovenaf het herkenningspunt van een dorpeling.
     L.buis([{ m: [0, 1.7, 0.005], rx: 0.19, rz: 0.2, b0: H, ao: 0.8 }, { m: [0, 1.725, 0.005], rx: 0.105, rz: 0.115, b0: H }, { m: [0, 1.8, 0], rx: 0.085, rz: 0.092, b0: H }, { m: [0, 1.835, 0], rx: 0.05, rz: 0.055, b0: H }], 12, STOF.VLECHT, [1.5, 1.42, 1.12], { dicht1: true });
     L.buis([{ m: [0, 1.73, 0.004], rx: 0.107, rz: 0.117, b0: H }, { m: [0, 1.757, 0.003], rx: 0.101, rz: 0.11, b0: H }], 12, STOF.DOEK, [1, 1, 1], { sp: 1 });
@@ -2283,11 +2313,11 @@ function uitrusting(L, soort) {
     L.doos([-0.075, 1.668, 0.095], [0.075, 1.684, 0.132], STOF.WIT, [0.1, 0.09, 0.09], H); L.staaf([0, 1.56, 0.12], [0, 1.78, 0.115], 0.012, 0.012, 4, STOF.WIT, soort === 'ridder' ? [0.9, 0.72, 0.3] : IJZER, H); pluim(1.79); if (soort === 'ridder') vlieger(); return;
   }
   const hoed = () => { L.bol([0, 1.67, 0], 0.1, 0.12, 0.114, STOF.WIT, IJZER, H, { zij: 10, lagen: 6, tot: 0.54 }); L.buis([{ m: [0, 1.655, 0.004], rx: 0.185, rz: 0.195, b0: H, ao: 0.8 }, { m: [0, 1.7, 0.002], rx: 0.1, rz: 0.114, b0: H }], 12, STOF.WIT, STAAL); };
-  if (soort === 'piekenier') { hoed(); borst(IJZER); L.bol([0, 1.575, 0.07], 0.052, 0.05, 0.042, STOF.WIT, HAAR, H, { zij: 7, lagen: 4 }); return; }
+  if (soort === 'piekenier') { hoed(); borst(IJZER); L.bol([0, 1.575, 0.07], 0.052, 0.05, 0.042, STOF.WIT, EIGEN, H, { sp: 2, zij: 7, lagen: 4 }); return; }
   if (soort === 'kruisboogschutter') { coif([1, 1, 1], 1); hoed(); L.staaf([-0.2, 0.78, -0.1], [-0.15, 1.02, -0.13], 0.05, 0.06, 7, STOF.WIT, LEER, B.BEKKEN); for (let i = 0; i < 4; i++) L.staaf([-0.17 + i * 0.012, 1.0, -0.14 + (i % 2) * 0.025], [-0.155 + i * 0.012, 1.1, -0.145 + (i % 2) * 0.025], 0.009, 0.014, 4, STOF.WIT, [0.9, 0.86, 0.76], B.BEKKEN); return; }
   const speer = soort === 'speerdrager' || soort === 'ruiter';
   if (speer) { L.bol([0, 1.665, 0], 0.098, 0.125, 0.112, STOF.WIT, IJZER, H, { zij: 10, lagen: 6, tot: 0.54 }); L.buis([{ m: [0, 1.66, 0.004], rx: 0.17, rz: 0.18, b0: H, ao: 0.8 }, { m: [0, 1.69, 0.002], rx: 0.1, rz: 0.114, b0: H }], 12, STOF.WIT, IJZER); L.bol([0, 1.79, 0], 0.016, 0.02, 0.016, STOF.WIT, IJZER, H, { zij: 5, lagen: 3 }); }
-  else { L.bol([0, 1.665, -0.006], 0.092, 0.118, 0.106, STOF.WIT, [0.46, 0.33, 0.22], H, { zij: 10, lagen: 6, tot: 0.58, draai: -0.2 }); L.buis([{ m: [0, 1.655, 0], rx: 0.096, rz: 0.108, b0: H }, { m: [0, 1.685, 0], rx: 0.095, rz: 0.107, b0: H }], 10, STOF.WIT, IJZER); L.bol([0, 1.575, 0.07], 0.056, 0.055, 0.045, STOF.WIT, HAAR, H, { zij: 7, lagen: 4 }); }
+  else { L.bol([0, 1.665, -0.006], 0.092, 0.118, 0.106, STOF.WIT, [0.46, 0.33, 0.22], H, { zij: 10, lagen: 6, tot: 0.58, draai: -0.2 }); L.buis([{ m: [0, 1.655, 0], rx: 0.096, rz: 0.108, b0: H }, { m: [0, 1.685, 0], rx: 0.095, rz: 0.107, b0: H }], 10, STOF.WIT, IJZER); L.bol([0, 1.575, 0.07], 0.056, 0.055, 0.045, STOF.WIT, EIGEN, H, { sp: 2, zij: 7, lagen: 4 }); }
   // Schild aan de linkerarm: hout met een spelersvlak, ijzeren rand en knop.
   const r = speer ? 0.27 : 0.24, m = [0.31, 0.98, 0.02], h = speer ? 1.25 : 1, zij = 14, ring = (d, x) => Array.from({ length: zij + 1 }, (_, i) => { const a = i / zij * 6.2832; return [m[0] + x, m[1] + Math.cos(a) * d * h, m[2] + Math.sin(a) * d]; });
   for (const [t, stof, k, sp] of [[1, STOF.DOEK, [1, 1, 1], 1], [-1, STOF.PLANK, [1, 0.92, 0.82], 0]]) { const e = ring(r, 0), c = L.punt([m[0] + (t > 0 ? 0.05 : -0.01), m[1], m[2]], [t, 0, 0], 0.5, 0.5, stof, k, 1, B.ONDERL, B.ONDERL, 0, sp), q = e.map((p) => L.punt(p, V3.norm([t, (p[1] - m[1]) * 1.4, (p[2] - m[2]) * 1.4]), 0.5 + (p[1] - m[1]) * 1.6, 0.5 + (p[2] - m[2]) * 1.6, stof, k, 0.9, B.ONDERL, B.ONDERL, 0, sp)); for (let i = 0; i < zij; i++) L.i.push(c, q[i], q[i + 1]); }
@@ -2380,6 +2410,21 @@ function paard(vacht, maan, kleed) {
   return L.klaar();
 }
 
+// ---------- Klein leven ----------
+const HERTMAAT = MAAT * 0.72;
+function hert() { // zelfde botten als het paard, slanker, met gewei
+  const L = new Lijf(), Z = STOF.WIT, V = [0.58, 0.37, 0.23], B = [0.8, 0.66, 0.5], D = [0.34, 0.22, 0.15];
+  L.bol([0, 1.12, -0.02], 0.19, 0.2, 0.56, Z, V, 0, { zij: 10, lagen: 8 }); L.bol([0, 1.14, 0.4], 0.17, 0.22, 0.24, Z, V, 0, { zij: 9, lagen: 6 }); L.bol([0, 1.16, -0.48], 0.19, 0.21, 0.24, Z, V, 0, { zij: 9, lagen: 6 }); L.bol([0, 1.0, -0.05], 0.15, 0.12, 0.46, Z, B, 0, { zij: 8, lagen: 5 }); L.bol([0, 1.17, -0.66], 0.11, 0.13, 0.08, Z, [0.95, 0.9, 0.8], 0, { zij: 7, lagen: 5 });
+  L.buis([{ m: [0, 1.14, 0.48], rx: 0.12, rz: 0.17, b0: 0, b1: 1, w: 0.4 }, { m: [0, 1.42, 0.64], rx: 0.08, rz: 0.12, b0: 1 }, { m: [0, 1.7, 0.82], rx: 0.06, rz: 0.08, b0: 1, b1: 2, w: 0.5 }], 8, Z, V); L.bol([0, 1.78, 0.93], 0.075, 0.09, 0.12, Z, V, 2, { zij: 8, lagen: 5, draai: 0.5 }); L.bol([0, 1.68, 1.06], 0.05, 0.058, 0.13, Z, V, 2, { zij: 8, lagen: 5, draai: 0.6 }); L.bol([0, 1.61, 1.15], 0.034, 0.036, 0.04, Z, [0.1, 0.08, 0.07], 2, { zij: 6, lagen: 4 });
+  for (const s of [-1, 1]) { L.bol([0.12 * s, 1.86, 0.86], 0.075, 0.035, 0.03, Z, V, 2, { zij: 6, lagen: 4 }); const P = [[0.045, 1.86, 0.9], [0.16, 2.08, 0.84], [0.3, 2.3, 0.86], [0.31, 2.52, 0.98]]; for (let i = 0; i < 3; i++) L.staaf([P[i][0] * s, P[i][1], P[i][2]], [P[i + 1][0] * s, P[i + 1][1], P[i + 1][2]], 0.026 - i * 0.005, 0.021 - i * 0.006, 5, Z, B, 2); L.staaf([0.16 * s, 2.08, 0.84], [0.14 * s, 2.24, 1.04], 0.018, 0.005, 4, Z, B, 2); L.staaf([0.3 * s, 2.3, 0.86], [0.42 * s, 2.46, 0.8], 0.015, 0.004, 4, Z, B, 2); }
+  for (const [b, x, z, v] of [[3, 0.11, 0.44, 1], [5, -0.11, 0.44, 1], [7, 0.12, -0.5, 0], [9, -0.12, -0.5, 0]]) { const zk = v ? z : z - 0.1; L.buis([{ m: [x, 1.12, z], rx: v ? 0.07 : 0.09, rz: v ? 0.09 : 0.15, b0: 0, b1: b, w: 0.6 }, { m: [x, 0.86, v ? z : z - 0.03], rx: 0.05, rz: v ? 0.055 : 0.085, b0: b }, { m: [x, 0.58, zk], rx: 0.034, rz: 0.038, b0: b, b1: b + 1, w: 0.5 }, { m: [x, 0.3, zk + 0.01], rx: 0.024, rz: 0.028, b0: b + 1 }, { m: [x, 0.05, zk + 0.02], rx: 0.026, rz: 0.03, b0: b + 1, k: D }, { m: [x, 0, zk + 0.035], rx: 0.034, rz: 0.045, b0: b + 1, k: D }], 6, Z, V); }
+  L.bol([0, 1.24, -0.74], 0.035, 0.08, 0.035, Z, [0.95, 0.9, 0.8], 11, { zij: 5, lagen: 4 }); return L.klaar(HERTMAAT);
+}
+// Kip en eend: 0 romp, 1 kop, 2 en 3 poten. Vogel: 0 romp, 1 en 2 vleugels.
+const KIPGEW = [[0, 0.2, 0], [0, 0.3, 0.1], [0.04, 0.16, 0], [-0.04, 0.16, 0]];
+function kip(k, eend) { const L = new Lijf(), Z = STOF.WIT, G = eend ? [0.16, 0.42, 0.24] : k; L.bol([0, 0.24, 0], 0.1, 0.1, 0.16, Z, k, 0, { zij: 9, lagen: 6 }); L.bol([0, 0.32, -0.14], 0.05, eend ? 0.04 : 0.1, 0.07, Z, eend ? k : [k[0] * 0.6, k[1] * 0.55, k[2] * 0.5], 0, { zij: 7, lagen: 5, draai: 0.4 }); for (const s of [-1, 1]) L.bol([0.085 * s, 0.25, -0.02], 0.03, 0.065, 0.11, Z, k.map((q) => q * 0.8), 0, { zij: 6, lagen: 4 }); L.buis([{ m: [0, 0.28, 0.1], rx: 0.05, rz: 0.055, b0: 0, b1: 1, w: 0.5 }, { m: [0, 0.4, 0.15], rx: 0.035, rz: 0.038, b0: 1 }], 7, Z, G); L.bol([0, 0.44, 0.165], 0.045, 0.048, 0.055, Z, G, 1, { zij: 7, lagen: 5 }); L.staaf([0, 0.435, 0.21], [0, 0.42, eend ? 0.3 : 0.26], 0.02, eend ? 0.018 : 0.003, 5, Z, [0.95, 0.66, 0.2], 1); if (!eend) { L.bol([0, 0.5, 0.16], 0.01, 0.034, 0.045, Z, [0.86, 0.12, 0.1], 1, { zij: 5, lagen: 4 }); L.bol([0, 0.395, 0.2], 0.012, 0.026, 0.014, Z, [0.86, 0.12, 0.1], 1, { zij: 5, lagen: 3 }); } for (const [b, s] of [[2, 1], [3, -1]]) { L.staaf([0.04 * s, 0.16, 0], [0.04 * s, 0.01, 0.01], 0.012, 0.01, 4, Z, [0.95, 0.66, 0.2], b); L.staaf([0.04 * s, 0.01, -0.01], [0.04 * s, 0.005, 0.06], 0.014, 0.004, 4, Z, [0.95, 0.66, 0.2], b); } return L.klaar(0.72); }
+function vogel() { const L = new Lijf(), Z = STOF.WIT, k = [0.2, 0.19, 0.22]; L.bol([0, 0, 0], 0.05, 0.045, 0.17, Z, k, 0, { zij: 7, lagen: 5 }); L.bol([0, 0.02, 0.17], 0.035, 0.035, 0.05, Z, k, 0, { zij: 6, lagen: 4 }); for (const [b, s] of [[1, 1], [2, -1]]) for (const t of [1, -1]) { const q = [[0.03 * s, 0.01, 0.08], [0.34 * s, 0.01, 0.05], [0.46 * s, 0.01, -0.06], [0.03 * s, 0.01, -0.08]].map((p) => L.punt(p, [0, t, 0], 0, 0, Z, k, 1, b, b, 0, 0)); L.i.push(q[0], q[1], q[2], q[0], q[2], q[3]); } return L.klaar(1); }
+
 // ---------- Belegeringswapens ----------
 // Botten: 0 onderstel, 1 en 2 assen, 3 het deel dat beweegt.
 const BELEGAS = { stormram: [[0, 0, 0], [0, 0.3, 0.85], [0, 0.3, -0.85], [0, 1.75, 0]], blijde: [[0, 0, 0], [0, 0.34, 0.8], [0, 0.34, -0.8], [0, 2.3, 0]], bombarde: [[0, 0, 0], [0, 0.48, 0.1], [0, 0.48, 0.1], [0, 0.78, 0.1]] };
@@ -2406,7 +2451,7 @@ function bombarde() {
 }
 function kogel(stof, k) { const L = new Lijf(); L.bol([0, 0, 0], 0.18, 0.18, 0.18, stof, k, 0, { zij: 8, lagen: 6 }); return L.klaar(); }
 
-function figuurModellen() { return { ...Object.fromEntries(['zwaardvechter', 'keurling', 'piekenier', 'kruisboogschutter', 'ruiter', 'ridder'].map((k) => [k, mens(k)])), paard: paard([0.62, 0.42, 0.28], [0.24, 0.17, 0.13], false), strijdros: paard([0.5, 0.48, 0.47], [0.86, 0.84, 0.8], true), stormram: stormram(), blijde: blijde(), bombarde: bombarde(), steenkogel: kogel(STOF.ROTS, [1.3, 1.25, 1.15]), kogel: kogel(STOF.WIT, [0.26, 0.26, 0.3]),
+function figuurModellen() { return { ...Object.fromEntries(['zwaardvechter', 'keurling', 'piekenier', 'kruisboogschutter', 'ruiter', 'ridder'].map((k) => [k, mens(k)])), hert: hert(), kip: kip([0.92, 0.86, 0.74]), kipbruin: kip([0.6, 0.34, 0.18]), eend: kip([0.62, 0.56, 0.5], true), vogel: vogel(), paard: paard([0.62, 0.42, 0.28], [0.24, 0.17, 0.13], false), strijdros: paard([0.5, 0.48, 0.47], [0.86, 0.84, 0.8], true), stormram: stormram(), blijde: blijde(), bombarde: bombarde(), steenkogel: kogel(STOF.ROTS, [1.3, 1.25, 1.15]), kogel: kogel(STOF.WIT, [0.26, 0.26, 0.3]),
   man: mens('man'), vrouw: mens('vrouw'), knuppelaar: mens('knuppelaar'), speerdrager: mens('speerdrager'), boogschutter: mens('boogschutter'), pijl: pijl(), schaap: schaap(), wieken: wieken(), tuig: gereedschap(), last: ladingen() }; }
 
 // ---------- Houdingen ----------
@@ -2460,6 +2505,18 @@ function mensHouding(doe, t, last, vrouw, wapen, zit = 0) {
     zet(B.DIJL, -0.3, 0.1, 0.08); zet(B.SCHEENL, 0.3); zet(B.DIJR, 0.22, 0, -0.09); zet(B.SCHEENR, 0.16); op = -0.03;
   } else if (doe === 'dood') { // valt achterover en blijft liggen
     const q = sm(0, 1, t), z = Math.sin(q * 3.14); zet(B.BEKKEN, -1.5 * q, 0.25 * q); zet(B.BORST, 0.25 * z - 0.05 * q); zet(B.HOOFD, 0.3 * z - 0.1 * q, 0.5 * q); zet(B.ARML, -0.6 * z, 0, 0.9 * q); zet(B.ARMR, -0.8 * z, 0, -1.1 * q); zet(B.ONDERL, -0.5 * q); zet(B.ONDERR, -0.3 * q); zet(B.DIJL, -0.55 * z - 0.12 * q, 0, 0.14 * q); zet(B.SCHEENL, 0.9 * z + 0.3 * q); zet(B.DIJR, -0.2 * z, 0, -0.12 * q); zet(B.SCHEENR, 0.5 * z); op = -0.84 * q;
+  } else if (doe === 'dood2') { // door de knieen en voorover
+    const q = sm(0.25, 1, t), k = sm(0, 0.4, t); zet(B.BEKKEN, 1.48 * q, -0.3 * q); zet(B.BORST, 0.35 * k * (1 - q) + 0.05); zet(B.HOOFD, 0.4 * k * (1 - q) - 0.2 * q, 0.7 * q); zet(B.ARML, -0.5 * k - 1.9 * q, 0, 0.5 * q); zet(B.ARMR, -0.7 * k - 1.2 * q, 0, -0.7 * q); zet(B.ONDERL, -0.8 * k); zet(B.ONDERR, -0.6 * k); zet(B.DIJL, -0.7 * k * (1 - q) + 0.1 * q, 0, 0.1); zet(B.SCHEENL, 1.6 * k * (1 - q) + 0.25 * q); zet(B.DIJR, -0.5 * k * (1 - q), 0, -0.12); zet(B.SCHEENR, 1.5 * k * (1 - q) + 0.1 * q); op = -0.3 * k * (1 - q) - 0.83 * q;
+  } else if (doe === 'dood3') { // draait om zijn as en valt opzij
+    const q = sm(0, 1, t), z = Math.sin(q * 3.14); zet(B.BEKKEN, -0.5 * q, 1.7 * q, 1.35 * q); zet(B.BORST, 0.3 * z, 0.4 * z); zet(B.HOOFD, 0.1, -0.5 * q); zet(B.ARML, -1.2 * z - 0.5 * q, 0, 0.6 * z); zet(B.ARMR, -0.9 * q, 0, -0.5 * z); zet(B.ONDERL, -0.9 * q); zet(B.ONDERR, -1.1 * q); zet(B.DIJL, -0.8 * q, 0, 0.05); zet(B.SCHEENL, 1.1 * q); zet(B.DIJR, -0.35 * q, 0, -0.05); zet(B.SCHEENR, 0.7 * q); op = -0.8 * q;
+  } else if (doe === 'slag2') { // brede zwaai van opzij
+    const h = sm(0, 0.36, t) - sm(0.4, 0.54, t), k = sm(0.4, 0.54, t) * (1 - sm(0.6, 0.96, t));
+    zet(B.BORST, 0.14 + k * 0.1, -0.5 - h * 0.55 + k * 1.25); zet(B.BEKKEN, 0.05, -h * 0.2 + k * 0.35); zet(B.ARMR, -1.15, 0.2, -0.75 - h * 0.45 + k * 0.9); zet(B.ONDERR, -0.5 - h * 0.55 + k * 0.3); zet(B.TUIG, 0.2, -h * 0.5 + k * 0.4, 0); zet(B.HOOFD, 0, 0.35 - k * 0.7);
+    zet(B.ARML, -0.6 - h * 0.2, -0.4, 0.15); zet(B.ONDERL, -1.1); zet(B.DIJL, -0.38 - k * 0.15, 0.1, 0.1); zet(B.SCHEENL, 0.45); zet(B.DIJR, 0.36, 0, -0.1); zet(B.SCHEENR, 0.2); op = -0.055 - k * 0.03; vooruit = k * 0.07;
+  } else if (doe === 'juich') { // overwinning: wapens omhoog en springen
+    const s = Math.sin(t * 7), h = Math.abs(s); zet(B.BORST, -0.08); zet(B.HOOFD, -0.25); zet(B.ARMR, -2.7 - s * 0.2, 0, -0.25); zet(B.ONDERR, -0.35 + s * 0.2); zet(B.TUIG, -0.5); zet(B.ARML, -2.4 + s * 0.3, 0, 0.35); zet(B.ONDERL, -0.5 - s * 0.2); zet(B.DIJL, -0.25 * (1 - h), 0, 0.09); zet(B.SCHEENL, 0.5 * (1 - h)); zet(B.DIJR, -0.2 * (1 - h), 0, -0.09); zet(B.SCHEENR, 0.45 * (1 - h)); op = h * 0.09 - 0.03;
+  } else if (doe === 'wacht') { // schildwacht: kijkt langzaam rond
+    const k = Math.sin(t * 0.4) + 0.4 * Math.sin(t * 0.91), a = Math.sin(t * 1.4) * 0.015; zet(B.BORST, 0.02 + a, k * 0.18); zet(B.HOOFD, 0, k * 0.5); zet(B.ARML, 0.05, 0, 0.1); zet(B.ONDERL, -0.2); zet(B.DIJL, 0, 0.1, 0.07); zet(B.DIJR, 0, -0.1, -0.07);
   } else if (doe === 'bouw') {
     const p = (t * 1.7) % 1, h = sm(0, 0.5, p) - sm(0.55, 0.7, p);
     zet(B.BORST, 0.3, 0.12 - h * 0.12); zet(B.ARMR, -1.0 - h * 0.85, 0.1, 0); zet(B.ONDERR, -0.75 - h * 0.65); zet(B.TUIG, 0.75 - h * 0.7); zet(B.ARML, -0.95, -0.2, 0.05); zet(B.ONDERL, -0.7); zet(B.HOOFD, 0.1);
@@ -2474,10 +2531,10 @@ function mensHouding(doe, t, last, vrouw, wapen, zit = 0) {
     zet(B.DIJL, -0.55 - laag * 0.8, 0, 0.1); zet(B.SCHEENL, 0.75 + laag * 0.75); zet(B.DIJR, -0.1 + laag * 0.1, 0, -0.1); zet(B.SCHEENR, 0.55 + laag * 0.95); op = -0.09 - laag * 0.27; vooruit = -0.05;
   } else {
     const a = Math.sin(t * 1.5) * 0.02, k = Math.sin(t * 0.37 + 1) * Math.sin(t * 0.23);
-    zet(B.BORST, 0.02 + a); zet(B.HOOFD, 0, k * 0.55); zet(B.ARML, 0.04 + a, 0, 0.1); zet(B.ARMR, 0.04 + a, 0, -0.1); zet(B.ONDERL, -0.18); zet(B.ONDERR, -0.18); zet(B.DIJL, -0.03, 0, 0.05); zet(B.DIJR, 0.02, 0, -0.05); zet(B.SCHEENL, 0.05); zet(B.SCHEENR, 0.03);
+    zet(B.BORST, 0.02 + a); zet(B.HOOFD, 0, k * 0.55); zet(B.ARML, 0.04 + a, 0, 0.1); zet(B.ARMR, 0.04 + a, 0, -0.1); zet(B.ONDERL, -0.18); zet(B.ONDERR, -0.18); const g = sm(-0.5, 0.5, Math.sin(t * 0.31)); zet(B.BEKKEN, 0, 0, 0.05 - g * 0.1); H[B.BORST * 3 + 2] = -0.06 + g * 0.12; zet(B.DIJL, -0.03 - g * 0.16, 0, 0.05 + g * 0.05); zet(B.DIJR, 0.02 - (1 - g) * 0.16, 0, -0.05 - (1 - g) * 0.05); zet(B.SCHEENL, 0.05 + g * 0.24); zet(B.SCHEENR, 0.03 + (1 - g) * 0.24);
     if (last) { zet(B.ARMR, -2.05, 0.2, -0.35); zet(B.ONDERR, -1.35); }
   }
-  if (wapen && (doe === 'loop' || doe === 'stil')) { if (wapen === 'boog') { H[B.ONDERL * 3] = -0.75; H[B.ARML * 3] *= 0.4; } else { H[B.ARMR * 3] = -0.12 + H[B.ARMR * 3] * 0.25; H[B.ONDERR * 3] = -1.4; H[B.TUIG * 3] = wapen === 'speer' ? -0.12 : -0.45; H[B.ARML * 3] = -0.3 + H[B.ARML * 3] * 0.3; H[B.ONDERL * 3] = -0.95; } }
+  if (wapen && (doe === 'loop' || doe === 'stil' || doe === 'wacht')) { if (wapen === 'boog') { H[B.ONDERL * 3] = -0.75; H[B.ARML * 3] *= 0.4; } else { H[B.ARMR * 3] = -0.12 + H[B.ARMR * 3] * 0.25; H[B.ONDERR * 3] = -1.4; H[B.TUIG * 3] = wapen === 'speer' ? -0.12 : -0.45; H[B.ARML * 3] = -0.3 + H[B.ARML * 3] * 0.3; H[B.ONDERL * 3] = -0.95; } }
   if (zit) { op = zit; vooruit = 0; for (const [d, s, q] of [[B.DIJL, B.SCHEENL, 1], [B.DIJR, B.SCHEENR, -1]]) { zet(d, -0.95, 0, 0.62 * q); zet(s, 0.95, 0, -0.3 * q); } zet(B.BEKKEN, 0.05); }
   H[B.ROK * 3] = (H[B.DIJL * 3] + H[B.DIJR * 3]) * (zit ? 0.12 : 0.4);
   for (let b = 0; b < BOTTEN; b++) { const m = omGewricht(GEWRICHT[b], H[b * 3], H[b * 3 + 1], H[b * 3 + 2], 0, b ? 0 : op, b ? 0 : vooruit); keer(b ? uit[OUDER[b]] : I, m, uit[b]); }
@@ -2492,12 +2549,12 @@ function schaapHouding(t, loopt, dood, graast) {
 }
 // Paard: stappen of galopperen, stilstaan met een zwaaiende staart, of omvallen. Geeft ook terug hoeveel de rug op en neer gaat.
 const paardOp = (doe, t, vaart = 1) => (doe === 'loop' ? Math.abs(Math.sin(t * 9.2 * vaart + 0.4)) * 0.055 : 0);
-function paardHouding(doe, t, vaart = 1) {
-  const G = PAARD, R = doe === 'loop', f = t * 9.2 * vaart, s = Math.sin, dood = doe === 'dood' ? Math.min(1, t * 1.3) : 0;
-  keer(I, dood ? omGewricht([0, 0.1, 0], 0, 0, 1.45 * dood * dood, 0, 0.14 * dood, 0) : omGewricht(G[0], R ? s(f + 0.9) * 0.045 : doe === 'steek' ? -0.06 : 0, 0, 0, 0, paardOp(doe, t, vaart), 0), uit[0]);
-  const nek = dood ? 0.3 : R ? 0.12 + s(f) * 0.07 : 0.04 + s(t * 0.7) * 0.05; keer(uit[0], omGewricht(G[1], nek, dood ? 0 : s(t * 0.43) * 0.12, 0), uit[1]); keer(uit[1], omGewricht(G[2], R ? -0.05 : s(t * 1.1) * 0.05, 0, 0), uit[2]);
-  for (const [b, fase, voor] of [[3, 0, 1], [5, 0.9, 1], [7, 2.7, 0], [9, 3.5, 0]]) { const a = R ? s(f + fase) * 0.62 : dood ? (b % 4 === 3 ? 0.35 : -0.15) : 0, k = R ? Math.max(0, Math.cos(f + fase)) * 1.15 : dood ? 0.4 : 0; keer(uit[0], omGewricht(G[b], -a, 0, 0), uit[b]); keer(uit[b], omGewricht(G[b + 1], voor ? k : k * 0.8 - Math.max(0, a) * 0.3, 0, 0), uit[b + 1]); }
-  keer(uit[0], omGewricht(G[11], R ? 0.55 + s(f) * 0.12 : 0.05, 0, s(t * 1.9) * 0.16 * (1 - dood)), uit[11]); return uit;
+function paardHouding(doe, t, vaart = 1, M = MAAT) {
+  const om = (j, x, y, z, a = 0, b = 0, c = 0) => omGewricht(j, x, y, z, a, b, c, M), G = PAARD, R = doe === 'loop', f = t * 9.2 * vaart, s = Math.sin, dood = doe === 'dood' ? Math.min(1, t * 1.3) : 0;
+  keer(I, dood ? om([0, 0.1, 0], 0, 0, 1.45 * dood * dood, 0, 0.14 * dood, 0) : om(G[0], R ? s(f + 0.9) * 0.045 : doe === 'steek' ? -0.06 : 0, 0, 0, 0, paardOp(doe, t, vaart), 0), uit[0]);
+  const nek = dood ? 0.3 : doe === 'graast' ? 1.25 + s(t * 3) * 0.05 : R ? 0.12 + s(f) * 0.07 : 0.04 + s(t * 0.7) * 0.05; keer(uit[0], om(G[1], nek, dood ? 0 : s(t * 0.43) * 0.12, 0), uit[1]); keer(uit[1], om(G[2], R ? -0.05 : s(t * 1.1) * 0.05, 0, 0), uit[2]);
+  for (const [b, fase, voor] of [[3, 0, 1], [5, 0.9, 1], [7, 2.7, 0], [9, 3.5, 0]]) { const a = R ? s(f + fase) * 0.62 : dood ? (b % 4 === 3 ? 0.35 : -0.15) : 0, k = R ? Math.max(0, Math.cos(f + fase)) * 1.15 : dood ? 0.4 : 0; keer(uit[0], om(G[b], -a, 0, 0), uit[b]); keer(uit[b], om(G[b + 1], voor ? k : k * 0.8 - Math.max(0, a) * 0.3, 0, 0), uit[b + 1]); }
+  keer(uit[0], om(G[11], R ? 0.55 + s(f) * 0.12 : 0.05, 0, s(t * 1.9) * 0.16 * (1 - dood)), uit[11]); return uit;
 }
 // Belegeringswapen: rol is hoe ver de wielen gedraaid zijn, t de fase van het schot (op 0,5 valt de klap).
 const BELEGMAAT = 0.86; // iets kleiner dan ware grootte, zodat ze door een poort passen
@@ -2507,10 +2564,12 @@ function belegHouding(soort, vecht, t, rol) {
   else if (soort === 'blijde') { const h = vecht ? sm(0.4, 0.5, t) * 2.2 + sm(0.5, 0.56, t) * 0.5 - sm(0.6, 0.98, t) * 2.7 : 0; keer(uit[0], om(G[3], h, 0, 0), uit[3]); }
   else keer(uit[0], om(G[3], 0, 0, 0, 0, 0, -ach * 0.1), uit[3]); return uit;
 }
+function kipHouding(doe, t) { const M = 0.72, om = (j, x, y, z) => omGewricht(j, x, y, z, 0, 0, 0, M), G = KIPGEW, l = doe === 'loop', p = doe === 'pikt' ? Math.max(0, Math.sin(t * 7)) * 1.5 + 0.3 : l ? Math.sin(t * 14) * 0.16 : Math.sin(t * 1.3) * 0.1; keer(I, om(G[0], doe === 'pikt' ? 0.25 : 0, 0, l ? Math.sin(t * 14) * 0.06 : 0), uit[0]); keer(uit[0], om(G[1], p, doe === 'stil' ? Math.sin(t * 0.9) * 0.6 : 0, 0), uit[1]); for (const [b, s] of [[2, 1], [3, -1]]) keer(uit[0], om(G[b], l ? Math.sin(t * 14) * 0.7 * s : 0, 0, 0), uit[b]); return uit; }
+function vogelHouding(t, zweeft) { const a = zweeft ? 0.12 + Math.sin(t * 2) * 0.05 : Math.sin(t * 11) * 0.75; keer(I, omGewricht([0, 0, 0], 0, 0, 0, 0, zweeft ? 0 : -Math.sin(t * 11) * 0.05, 0, 1), uit[0]); keer(uit[0], omGewricht([0.03, 0, 0], 0, 0, a, 0, 0, 0, 1), uit[1]); keer(uit[0], omGewricht([-0.03, 0, 0], 0, 0, -a, 0, 0, 0, 1), uit[2]); return uit; }
 function pijlHouding(helling) { keer(I, omGewricht([0, 0, 0], -helling, 0, 0), uit[0]); return uit; }
 function wiekHouding(hoek) { keer(I, omGewricht([0, 0, 0], 0, 0, hoek), uit[0]); return uit; }
 
-return { FVELD, BOTTEN, BOT, GEWRICHT, SCHAAP_GEWRICHT, BELEGAS, figuurModellen, mensHouding, schaapHouding, paardOp, paardHouding, BELEGMAAT, belegHouding, pijlHouding, wiekHouding };
+return { FVELD, BOTTEN, BOT, GEWRICHT, SCHAAP_GEWRICHT, HERTMAAT, KIPGEW, BELEGAS, figuurModellen, mensHouding, schaapHouding, paardOp, paardHouding, BELEGMAAT, belegHouding, kipHouding, vogelHouding, pijlHouding, wiekHouding };
 })();
 
 // ===== src/gl/gebouwen.js =====
@@ -2598,7 +2657,7 @@ class Timmer extends Bouwer {
     const [stof, k] = this.t === 1 ? [S.LEEM, [1.3, 1.27, 1.2]] : this.muur; this.blok(x - b, y - 0.15, z - 0.35, x + b, y + 0.2, z, stof, k, { ao0: 1, uv: 1.2 }); this.raam('z', z, x, y + 0.02, 0.1, 0.12); this.dak('z', z - 0.5, z + 0.05, x - b - 0.05, x + b + 0.05, y + 0.18, y + 0.34, { dik: 0.03 });
   }
   schoorsteen(x, z, y0, y1, b = 0.09) { const [stof, k] = this.t === 3 ? [S.ZAND, ZANDK] : this.t === 2 ? [S.BAKSTEEN, W] : [S.STEEN, [0.95, 0.9, 0.86]]; this.blok(x - b, y0, z - b, x + b, y1, z + b, stof, k, { uv: 1.6, ao0: 0.8 }); if (this.t) { this.blok(x - b - 0.02, y1 - 0.06, z - b - 0.02, x + b + 0.02, y1, z + b + 0.02, S.ZAND, ZANDK); this.buis([x, y1, z], [x, y1 + 0.1, z], b * 0.5, b * 0.42, 7, S.WIT, [0.66, 0.36, 0.26]); } }
-  doek(a, b, c, d) { this.vier(a, b, c, d, S.DOEK, W, [[0, 0], [1, 0], [1, 1], [0, 1]]); } // spelerskleur
+  doek(a, b, c, d, z0 = 0, z1 = 0) { const n = V3.norm(V3.kruis(V3.min(b, a), V3.min(d, a))), q = [a, b, c, d].map((p, i) => this.punt(p, n, i === 1 || i === 2 ? 1 : 0, i > 1 ? 1 : 0, S.DOEK, i === 1 || i === 2 ? z1 : z0, W, 1)); this.vlak(q[0], q[1], q[2], q[3]); } // spelerskleur
   vat(x, y, z, r = 0.09, h = 0.22) { this.buis([x, y, z], [x, y + h, z], r, r, 9, S.PLANK, LICHT, { ao0: 0.6 }); this.kop([x, y + h, z], [0, 1, 0], r, LICHT, 9, S.PLANK); for (const q of [0.2, 0.8]) this.buis([x, y + h * q - 0.012, z], [x, y + h * q + 0.012, z], r + 0.006, r + 0.006, 9, S.WIT, [0.34, 0.32, 0.32]); }
   zak(x, y, z, r = 0.09) { this.buis([x, y, z], [x, y + r * 1.5, z], r, r * 0.86, 8, S.LEEM, [1.05, 1, 0.9], { ao0: 0.55 }); this.buis([x, y + r * 1.5, z], [x, y + r * 2.1, z], r * 0.86, r * 0.25, 8, S.LEEM, [1.05, 1, 0.9]); this.buis([x, y + r * 2.05, z], [x, y + r * 2.5, z], r * 0.22, r * 0.42, 6, S.LEEM, [1.05, 1, 0.9]); }
   kei(x, y, z, r, stof, k, rng) { // hoekige steen
@@ -2632,7 +2691,7 @@ class Timmer extends Bouwer {
 function voet(B, x0, z0, x1, z1, y = 0.12) { B.blok(x0, -0.95, z0, x1, y, z1, B.t === 3 ? S.ZAND : S.STEEN, B.t === 3 ? [0.94, 0.9, 0.84] : [0.98, 0.95, 0.9], { ao0: 0.5, uv: 1.1 }); }
 function vlag(B, x, y, z, h) { // mast met lange banier
   B.paal([x, y, z], [x, y + h, z], 0.026); B.kop([x, y + h + 0.03, z], [0, 1, 0], 0.045, [1, 0.8, 0.3], 8, S.WIT); B.buis([x, y + h, z], [x, y + h + 0.03, z], 0.045, 0.045, 8, S.WIT, [1, 0.8, 0.3]);
-  const N = 5, t = y + h - 0.04; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N, L = 0.78, g = (q) => Math.sin(q * 5) * 0.06 * q, hh = (q) => 0.4 * (1 - q * 0.45); const p = (q, o) => [x + 0.02 + q * L * 0.75, t - o - q * 0.05, z + g(q) - q * L * 0.5]; B.doek(p(a, hh(a)), p(b, hh(b)), p(b, 0), p(a, 0)); }
+  const N = 5, t = y + h - 0.04; for (let i = 0; i < N; i++) { const a = i / N, b = (i + 1) / N, L = 0.78, g = (q) => Math.sin(q * 5) * 0.06 * q, hh = (q) => 0.4 * (1 - q * 0.45); const p = (q, o) => [x + 0.02 + q * L * 0.75, t - o - q * 0.05, z + g(q) - q * L * 0.5]; B.doek(p(a, hh(a)), p(b, hh(b)), p(b, 0), p(a, 0), a, b); }
 }
 
 // De toren achter het Hof: van houten uitkijk naar gotische spits.
@@ -2891,6 +2950,16 @@ function stronk() { const B = new Timmer(); B.stam([0, -0.2, 0], [0.01, 0.15, 0]
 
 function stapel() { const B = new Timmer(); for (const [y, n] of [[0, 3], [0.19, 2], [0.37, 1]]) for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.225; B.stam([x, y, -0.36], [x, y, 0.36], 0.112, [1.4, 1.25, 1.1]); } return B.klaar(); }
 
+// Wie er bij een gebouw rondloopt: soort figuur, plek, kijkrichting en wat hij doet. hoog: plek per tijdperk.
+const WACHT = (x, z, y, kijk, wie = 'boogschutter') => ({ wie, x, z, y, kijk, doe: 'wacht' });
+const BEDRIJF = {
+  smederij: () => [{ wie: 'man', x: -0.2, z: 0.78, y: 0, kijk: 1.57, doe: 'smeed' }],
+  kazerne: () => [{ wie: 'rij', x: -0.46, z: 0.72, y: 0, kijk: -1.57, doe: 'oefen' }, { wie: 'rij', x: 0.24, z: 1.0, y: 0, kijk: -1.57, doe: 'oefen' }],
+  schietbaan: () => [{ wie: 'rij', x: 0.2, z: 1.02, y: 0, kijk: 3.05, doe: 'oefen' }, { wie: 'rij', x: 0.95, z: 1.06, y: 0, kijk: 3.2, doe: 'oefen' }],
+  toren: (t) => (t === 0 ? [WACHT(0.3, 0.3, 2.4, 0.8)] : t === 1 ? [] : [WACHT(0.46, 0.46, [0, 0, 2.86, 3.11][t], 0.8)]),
+  burcht: (t) => { const h = [0, 1.25, 1.35, 1.45][Math.max(1, t)]; return [WACHT(1.42, 0.35, h, 1.5), WACHT(-0.95, 1.42, h, 0.1), WACHT(1.42, -0.8, h, 1.7, 'speerdrager')]; },
+  werkplaats: () => [{ wie: 'man', x: -0.55, z: 0.0, y: 0.06, kijk: 3.1, doe: 'bouw' }],
+};
 const MAKERS = { hof, huis, houtloods, molen, mijnhut, akker, kazerne, schietbaan, toren, stal, smederij, werkplaats, burcht, kathedraal };
 // Elk gebouw wordt pas gemaakt als het nodig is, per tijdperk één keer. deel: stuk van een muur of poort.
 function gebouwModel(soort, t = 0, deel = 'knoop') {
@@ -2902,7 +2971,7 @@ function gebouwModellen() {
     bes: struik(), steen: groeve(S.ROTS, [1.42, 1.36, 1.26], 14, true), goud: groeve(S.ERTS, [1.36, 1.28, 1.16], 21, false), stronk: stronk(), stapel: stapel() };
 }
 
-return { Timmer, gebouwModel, gebouwModellen };
+return { Timmer, BEDRIJF, gebouwModel, gebouwModellen };
 })();
 
 // ===== src/gl/dingen.js =====
@@ -2998,6 +3067,8 @@ vec3 zwaai(vec3 p, float hoeveel, vec3 inst){
   float w = (sin(f) * .6 + sin(f * 2.3 + p.y * 2.) * .25) * hoeveel;
   return p + vec3(w * .05, 0., w * .035);
 }
+// Vlaggen: een golf die van de mast naar de punt loopt.
+vec3 wapper(vec3 p, float ver, vec3 inst){ float f = uTijd * 5.2 - ver * 4.2 + inst.x * 1.3 + inst.z; return p + vec3(.55, 0., .83) * sin(f) * .1 * ver + vec3(0., sin(f * .7 + 1.) * .035 * ver, 0.); }
 `;
 
 const TERREIN_VS = KOP + `
@@ -3021,6 +3092,8 @@ void main(){
   vec3 c = mix(g1, g2, .38);
   c = mix(c, dr.rgb, smoothstep(.1, 1.15, grof * .75 + fijn * .22 + dr.a * .5));
   c *= .93 + .1 * fijn * grof + .05;
+  // Weiden verkleuren over grote stukken: droog en geel, of vochtig en diep groen.
+  float wei = sin(p.x*.052 + sin(p.y*.041)*1.9) * sin(p.y*.047 + sin(p.x*.038)*2.1); c *= mix(vec3(.88,.99,.9), vec3(1.09,1.02,.88), smoothstep(-.7, .7, wei + fijn * .12));
   // Overgangen volgen de korrel van het materiaal in plaats van een zachte waas.
   vec4 v = vVerf; vec4 m = smoothstep(vec4(.34), vec4(.62), v + (vec4(aa.a, za.a, ro.a, bo.a) - .5) * .62);
   c = mix(c, bo.rgb, m.w * .92); c = mix(c, aa.rgb, m.x); c = mix(c, za.rgb, m.y); c = mix(c, ro.rgb, m.z);
@@ -3039,7 +3112,7 @@ vec3 draai(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x*c + p
 vec3 kantel(vec3 p){ float c = cos(iExtra.z), s = sin(iExtra.z); return vec3(p.x, p.y*c - p.z*s, p.y*s + p.z*c); }
 ` + ZWAAI + `
 vec3 plaats(){
-  vec3 p = zwaai(draai(kantel(aPos * iTint.w), iPlek.w), aUv.w, iPlek.xyz) + iPlek.xyz;
+  vec3 p0 = draai(kantel(aPos * iTint.w), iPlek.w), p = (abs(aUv.z - 11.) < .5 ? wapper(p0, aUv.w, iPlek.xyz) : zwaai(p0, aUv.w, iPlek.xyz)) + iPlek.xyz;
   if (uVolg > .5) p.y += textureLod(uHoogte, (p.xz + uRandN.x) / uRandN.y, 0.).r;
   return p;
 }
@@ -3085,6 +3158,12 @@ const BOTTEN = `
 layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec3 aUv; layout(location=3) in vec4 aKleur; layout(location=4) in vec4 aBot;
 layout(location=5) in vec4 iPlek; layout(location=6) in vec4 iKleur; // spelerskleur + rij in de bottentextuur
 uniform sampler2D uBot;
+// Haar en kleding verschillen per persoon; het nummer zit verstopt achter de komma van de rij.
+vec3 kies(float z, vec3 a, vec3 b, vec3 c, vec3 d, vec3 e){ return z < .2 ? a : z < .4 ? b : z < .6 ? c : z < .8 ? d : e; }
+vec3 tint(float s){ if (s < .5) return vec3(1.); float z = iKleur.w - floor(iKleur.w + .5) + .5; if (s < 1.5) return iKleur.rgb * (.8 + fract(z * 9.1) * .42);
+  if (s < 2.5) return kies(fract(z * 3.7), vec3(.07,.04,.022), vec3(.19,.095,.04), vec3(.5,.3,.11), vec3(.3,.1,.035), vec3(.38,.36,.33));
+  if (s < 3.5) return kies(fract(z * 5.3), vec3(.78,.68,.5), vec3(.42,.29,.15), vec3(.34,.38,.2), vec3(.6,.42,.18), vec3(.52,.5,.46));
+  return kies(fract(z * 7.9), vec3(.26,.18,.1), vec3(.33,.31,.27), vec3(.17,.13,.09), vec3(.4,.28,.15), vec3(.21,.23,.14)); }
 vec3 draai(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x*c + p.z*s, p.y, -p.x*s + p.z*c); }
 mat3x4 bot(float b){ int x = int(b + .5) * 3, y = int(iKleur.w + .5); return mat3x4(texelFetch(uBot, ivec2(x, y), 0), texelFetch(uBot, ivec2(x + 1, y), 0), texelFetch(uBot, ivec2(x + 2, y), 0)); }
 mat3x4 mengBot(){ return bot(aBot.x) * (1. - aBot.z) + bot(aBot.y) * aBot.z; }
@@ -3093,10 +3172,13 @@ const FIGUUR_VS = KOP + BOTTEN + `
 uniform mat4 uVP, uSchVP; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint;
 void main(){
   mat3x4 m = mengBot(); vec3 p = draai(vec4(aPos, 1.) * m, iPlek.w) + iPlek.xyz;
-  vNor = draai(vec4(aNor, 0.) * m, iPlek.w); vWereld = p; vUv = aUv; vKleur = aKleur; vTint = mix(vec3(1.), iKleur.rgb, aBot.w);
+  vNor = draai(vec4(aNor, 0.) * m, iPlek.w); vWereld = p; vUv = aUv; vKleur = aKleur; vTint = tint(aBot.w);
   vSch = uSchVP * vec4(p + normalize(vNor) * .035, 1.); gl_Position = uVP * vec4(p, 1.);
 }`;
 const FIGUUR_FS = KOP + LICHT + STOF_FS + `void main(){ verf(); }`;
+// Silhouet van wie achter een boom of gebouw staat.
+const SILHOUET_VS = KOP + BOTTEN + `uniform mat4 uVP; out vec3 vK; void main(){ vK = iKleur.rgb; gl_Position = uVP * vec4(draai(vec4(aPos, 1.) * mengBot(), iPlek.w) + iPlek.xyz, 1.); }`;
+const SILHOUET_FS = KOP + `in vec3 vK; out vec4 uit; void main(){ uit = vec4(pow(vK, vec3(.4)) * 1.12 + .04, 1.); }`;
 const FIGUUR_SCHADUW_VS = KOP + BOTTEN + `uniform mat4 uSchVP; void main(){ gl_Position = uSchVP * vec4(draai(vec4(aPos, 1.) * mengBot(), iPlek.w) + iPlek.xyz, 1.); }`;
 
 // Rook en stof: zachte bolletjes die altijd naar de camera kijken.
@@ -3152,7 +3234,7 @@ const MARK_FS = KOP + `in vec2 vP; uniform float uDek; uniform int uVorm; unifor
   else { vec2 q = abs(vP); float e = max(q.x, q.y); a = e < .94 ? .42 : .0; o = 0.; }
   uit = vec4(mix(vec3(.1,.05,.02), uKl, a / max(max(a, o * .7), .001)), max(a, o * .7) * uDek); }`;
 
-return { TERREIN_VS, TERREIN_FS, MODEL_VS, MODEL_FS, SCHADUW_VS, SCHADUW_FS, FIGUUR_VS, FIGUUR_FS, FIGUUR_SCHADUW_VS, BALK_VS, BALK_FS, ROOK_VS, ROOK_FS, SCHADUW_TERREIN_VS, SCHADUW_TERREIN_FS, WATER_VS, WATER_FS, MARK_VS, MARK_FS };
+return { TERREIN_VS, TERREIN_FS, MODEL_VS, MODEL_FS, SCHADUW_VS, SCHADUW_FS, FIGUUR_VS, FIGUUR_FS, SILHOUET_VS, SILHOUET_FS, FIGUUR_SCHADUW_VS, BALK_VS, BALK_FS, ROOK_VS, ROOK_FS, SCHADUW_TERREIN_VS, SCHADUW_TERREIN_FS, WATER_VS, WATER_FS, MARK_VS, MARK_FS };
 })();
 
 // ===== src/gl/levend.js =====
@@ -3160,11 +3242,11 @@ const m14 = (() => {
 // Tekent alles wat beweegt of verandert: mensen, dieren, gebouwen, bronnen, rook en selectieringen.
 const { programma } = m9;
 const S = m18;
-const { figuurModellen, mensHouding, schaapHouding, wiekHouding, pijlHouding, paardHouding, paardOp, belegHouding, BOTTEN, FVELD } = m15;
-const { gebouwModellen, gebouwModel } = m16;
+const { figuurModellen, mensHouding, schaapHouding, wiekHouding, pijlHouding, paardHouding, paardOp, belegHouding, kipHouding, vogelHouding, HERTMAAT, BOTTEN, FVELD } = m15;
+const { gebouwModellen, gebouwModel, BEDRIJF } = m16;
 const { dingModel, DINGEN } = m17;
 const { VELDEN } = m12;
-const { hoogteOpKaart } = m3;
+const { hoogteOpKaart, GROND } = m3;
 const { BALANS } = m1;
 const { M4, V3 } = m13;
 
@@ -3176,6 +3258,7 @@ const WIT = [1, 1, 1];
 const BRAND = { hof: [-0.2, 1.8, -0.05, 1.1, 0.2], huis: [0, 1.15, -0.05, 0.5, 0.15], houtloods: [-0.2, 1.0, -0.35, 0.5, 0.25], molen: [0, 2.0, 0, 0.15, 0.4], mijnhut: [-0.3, 1.05, -0.38, 0.45, 0.12], stal: [-0.1, 1.45, -0.8, 1.0, 0.15], smederij: [-0.1, 1.25, -0.2, 0.2, 0.4], werkplaats: [-0.4, 1.9, -0.5, 0.7, 0.2], burcht: [-0.25, 2.9, -0.3, 0.6, 0.5], kathedraal: [0, 2.7, -0.3, 0.2, 1.1], kazerne: [-0.15, 1.42, -0.78, 1.0, 0.15], schietbaan: [-0.9, 1.3, -0.1, 0.15, 1.0], toren: [0, 2.9, 0.1, 0.4, 0.4], akker: [0, 0.2, 0, 1, 1] };
 const WAPEN = { knuppelaar: ['tuig-knuppel', 'slag', 'knuppel'], speerdrager: ['tuig-speer', 'steek', 'speer'], boogschutter: ['tuig-boog', 'schiet', 'boog'], dorpeling: ['tuig-hak', 'slag', null],
   zwaardvechter: ['tuig-zwaard', 'slag', 'knuppel'], keurling: ['tuig-grootzwaard', 'slag', 'knuppel'], piekenier: ['tuig-piek', 'steek', 'speer'], kruisboogschutter: ['tuig-kruisboog', 'kruis', 'knuppel'], ruiter: ['tuig-speer', 'steek', 'speer', 'paard'], ridder: ['tuig-lans', 'steek', 'speer', 'strijdros'] };
+const METAAL = new Set(['zwaardvechter', 'keurling', 'ridder', 'piekenier']);
 const BELEG = { stormram: { r: 0.3, ploeg: [[-0.55, -1.0], [0.55, -1.0]] }, blijde: { r: 0.34, ploeg: [[-0.62, -0.75], [0.62, -0.2]] }, bombarde: { r: 0.48, ploeg: [[-0.5, -0.45], [0.48, -0.7]] } }, ZADEL = 0.5;
 const RICHTING = [[1, 0], [0, 1], [-1, 0], [0, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]];
 
@@ -3192,7 +3275,7 @@ function kader(p, v) { const a = [9, 9, 9], b = [-9, -9, -9]; for (let i = 0; i 
 
 class Levend {
   constructor(gl, wereld) {
-    this.gl = gl; this.w = wereld; this.pF = programma(gl, S.FIGUUR_VS, S.FIGUUR_FS); this.pFS = programma(gl, S.FIGUUR_SCHADUW_VS, S.SCHADUW_TERREIN_FS); this.pR = programma(gl, S.ROOK_VS, S.ROOK_FS);
+    this.gl = gl; this.w = wereld; this.pF = programma(gl, S.FIGUUR_VS, S.FIGUUR_FS); this.pFS = programma(gl, S.FIGUUR_SCHADUW_VS, S.SCHADUW_TERREIN_FS); this.pSil = programma(gl, S.SILHOUET_VS, S.SILHOUET_FS); this.pR = programma(gl, S.ROOK_VS, S.ROOK_FS);
     const f = figuurModellen(), g = gebouwModellen();
     this.fig = {}; for (const [k, m] of Object.entries(f)) if (m.p) this.fig[k] = this.figuur(m);
     for (const [k, m] of Object.entries(f.tuig)) this.fig['tuig-' + k] = this.figuur(m); for (const [k, m] of Object.entries(f.last)) this.fig['last-' + k] = this.figuur(m);
@@ -3234,9 +3317,9 @@ class Levend {
   }
 
   laad(spel) {
-    this.spel = spel; this.deeltjes.length = 0; this.vallend.length = 0; this.lijken = []; this.instort = []; this.spook = null; this.ringen = []; this.stronken = [];
+    this.spel = spel; this.deeltjes.length = 0; this.vallend.length = 0; this.lijken = []; this.instort = []; this.spook = null; this.ringen = []; this.stronken = []; this.vogels = null; this.vogelT = 4; this.kippen = []; const K = spel.kaart, rd = (n) => (Math.abs(Math.sin(n * 12.9898) * 43758.5453)) % 1; this.eenden = []; for (let q = 0; q < 900 && this.eenden.length < K.N / 7; q++) { const x = rd(q + K.kiem % 97) * K.N, z = rd(q * 1.7 + 5) * K.N, h = this.y(x, z); if (h < -0.35 && h > -1.1) this.eenden.push({ x, z, f: rd(q + 9) * 6, r: 0.5 + rd(q + 3) * 0.7 }); }
     spel.boomHout.forEach((h, n) => { if (h <= 0) { this.w.wisBoom(n); this.stronken.push(n); } });
-    for (const g of spel.gebouwen.values()) this.w.maakErf(g); for (const b of spel.bronnen.values()) if (b.soort !== 'schaap') this.w.wisPlanten(b.x - 0.6, b.z - 0.6, b.x + 0.6, b.z + 0.6);
+    for (const g of spel.gebouwen.values()) this.w.maakErf(g); for (const b of spel.bronnen.values()) if (!BALANS.bronnen[b.soort].dier) this.w.wisPlanten(b.x - 0.6, b.z - 0.6, b.x + 0.6, b.z + 0.6);
   }
   gebeurtenis(v) {
     const ziet = (x, z) => this.spel.ziet(0, x, z) === 2;
@@ -3246,7 +3329,7 @@ class Levend {
     else if (v.soort === 'tijdperk') { for (const g of this.spel.gebouwen.values()) if (g.speler === v.speler && g.bouw >= 1 && g.soort !== 'akker' && this.spel.zietDing(0, g)) for (let i = 0; i < g.maat * 5; i++) { const a = Math.random() * 6.28, r = g.maat * 0.6; this.stof(g.x + Math.cos(a) * r, this.y(g.x, g.z) + Math.random() * 0.8, g.z + Math.sin(a) * r, 0.45); } }
     else if (v.soort === 'schot') { if (!ziet(v.van.x, v.van.z) || v.p.V.schot !== 'kogel') return; const a = Math.atan2(v.p.nx - v.p.x, v.p.nz - v.p.z), x = v.p.x + Math.sin(a) * 0.8, z = v.p.z + Math.cos(a) * 0.8, y = this.y(v.p.x, v.p.z) + 0.6; for (let i = 0; i < 16; i++) { const s = Math.random() * 2.2; this.deeltjes.push({ x, y, z, vx: Math.sin(a) * s + (Math.random() - 0.5) * 0.5, vy: 0.2 + Math.random() * 0.5, vz: Math.cos(a) * s + (Math.random() - 0.5) * 0.5, m: 0.12, g: 0.4, t: 0, d: 1.1 + Math.random() * 0.8, k: i < 4 ? [1, 0.7, 0.25] : [0.86, 0.85, 0.82], a: i < 4 ? 0.95 : 0.55 }); } }
     else if (v.soort === 'inslag') { if (!ziet(v.x, v.z)) return; for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, r = Math.random() * 0.4; this.stof(v.x + Math.cos(a) * r, this.y(v.x, v.z) + 0.15 + Math.random() * 0.5, v.z + Math.sin(a) * r, 0.28); } for (let i = 0; i < 7; i++) this.deeltjes.push({ x: v.x, y: this.y(v.x, v.z) + 0.3, z: v.z, vx: (Math.random() - 0.5) * 2.6, vy: 1 + Math.random(), vz: (Math.random() - 0.5) * 2.6, m: 0.05, g: 0, t: 0, d: 0.6, k: [0.4, 0.34, 0.27], a: 0.95 }); }
-    else if (v.soort === 'raak') { const d = v.d; if (!ziet(d.x, d.z)) return; if (d.maat) this.stof(d.x + (Math.random() - 0.5) * d.maat, this.y(d.x, d.z) + 0.4 + Math.random() * 0.7, d.z + (Math.random() - 0.2) * d.maat * 0.8, 0.12); else for (let i = 0; i < 3; i++) this.deeltjes.push({ x: d.x, y: this.y(d.x, d.z) + 0.55, z: d.z, vx: (Math.random() - 0.5) * 1.1, vy: 0.5 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 1.1, m: 0.03, g: 0.03, t: 0, d: 0.35, k: [0.75, 0.68, 0.55], a: 0.8 }); }
+    else if (v.soort === 'raak') { const d = v.d; if (!ziet(d.x, d.z)) return; if (d.maat) this.stof(d.x + (Math.random() - 0.5) * d.maat, this.y(d.x, d.z) + 0.4 + Math.random() * 0.7, d.z + (Math.random() - 0.2) * d.maat * 0.8, 0.12); else if (!v.pijl && v.van && METAAL.has(d.soort)) for (let i = 0; i < 5; i++) this.deeltjes.push({ x: d.x + (Math.random() - 0.5) * 0.2, y: this.y(d.x, d.z) + 0.62, z: d.z + (Math.random() - 0.5) * 0.2, vx: (Math.random() - 0.5) * 2, vy: 0.4 + Math.random() * 0.9, vz: (Math.random() - 0.5) * 2, m: 0.016, g: 0, t: 0, d: 0.28, k: [1, 0.86, 0.5], a: 1 }); else for (let i = 0; i < 3; i++) this.deeltjes.push({ x: d.x, y: this.y(d.x, d.z) + 0.55, z: d.z, vx: (Math.random() - 0.5) * 1.1, vy: 0.5 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 1.1, m: 0.03, g: 0.03, t: 0, d: 0.35, k: [0.75, 0.68, 0.55], a: 0.8 }); }
     else if (v.soort === 'boomOm') { this.w.wisBoom(v.boom); this.vallend.push({ n: v.boom, t: 0 }); this.stronken.push(v.boom); }
     else if (v.soort === 'klaar') { const g = v.g; for (let i = 0; i < (g.maat === 1 ? 5 : 26); i++) { const a = Math.random() * 6.28, r = g.maat * 0.55; this.stof(g.x + Math.cos(a) * r, this.y(g.x, g.z) + 0.15, g.z + Math.sin(a) * r, 0.5); } }
   }
@@ -3268,19 +3351,22 @@ class Levend {
         W.ploeg.forEach(([a, b], n) => { const mx = x + a * c + b * q, mz = z - a * q + b * c; this.fig.man.zet(mx, Math.max(-0.24, this.y(mx, mz)), mz, e.kijk + (beweegt || !vecht ? 0 : a > 0 ? -1.2 : 1.2), ...k, botten(mensHouding(beweegt ? 'loop' : vecht && fase > 0.55 ? 'bouw' : 'stil', t + n * 0.4, false, false), BOTTEN)); }); continue;
       }
       const wp = WAPEN[e.soort], paard = wp[3], doe = beweegt ? 'loop' : vecht ? wp[1] : e.werk || 'stil', vaart = E.snelheid / 2.3; if (paard) this.fig[paard].zet(x, y, z, e.kijk, ...k, botten(paardHouding(beweegt ? 'loop' : vecht ? 'steek' : 'stil', t, vaart), 12));
-      const r = botten(mensHouding(doe, fase, last, e.vrouw, E.leger && wp[2], paard ? ZADEL + paardOp(doe, t, vaart) : 0), BOTTEN);
+      if (vecht) { if (fase < (e.vf || 0) - 0.3) e.sw = !e.sw; e.vf = fase; } const doe2 = doe === 'slag' && e.sw && !paard ? 'slag2' : doe === 'jaag' ? 'schiet' : !beweegt && !e.werk && E.leger && s.uitslag?.winnaar === e.speler && !paard ? 'juich' : doe, r = botten(mensHouding(doe2, doe === 'jaag' ? 1 - Math.max(0, e.klok) / BALANS.bronnen.hert.jachttempo : fase, last, e.vrouw, E.leger && wp[2], paard ? ZADEL + paardOp(doe, t, vaart) : 0), BOTTEN) + ((e.id * 0.618) % 1 - 0.5) * 0.8;
       this.fig[E.leger ? e.soort : e.vrouw ? 'vrouw' : 'man'].zet(x, y, z, e.kijk, k[0], k[1], k[2], r); const erbij = (n) => this.fig[n].zet(x, y, z, e.kijk, ...k, r);
-      if (E.leger || vecht) erbij(wp[0]); else if (!beweegt && e.werk) erbij('tuig-' + e.werk); if (last) erbij('last-' + (e.lading.van === 'schaap' ? 'vlees' : e.lading.soort));
-      if (e.werk === 'mijn' || e.werk === 'hak' || e.werk === 'bouw') { const f = e.werk === 'hak' ? 0.92 : e.werk === 'mijn' ? 0.78 : 1.7, p = (t * f) % 1; if (p > 0.66 && p < 0.66 + dt * f * 1.02) for (let i = 0; i < 3; i++) this.stof(x + Math.sin(e.kijk) * 0.4, y + (e.werk === 'mijn' ? 0.15 : 0.34), z + Math.cos(e.kijk) * 0.4, 0.05); }
+      if (E.leger || vecht) erbij(wp[0]); else if (e.werk === 'jaag') erbij('tuig-boog'); else if (!beweegt && e.werk) erbij('tuig-' + e.werk); if (last) erbij('last-' + (BALANS.bronnen[e.lading.van]?.dier ? 'vlees' : e.lading.soort));
+      if (e.werk === 'mijn' || e.werk === 'hak' || e.werk === 'bouw') { const f = e.werk === 'hak' ? 0.92 : e.werk === 'mijn' ? 0.78 : 1.7, p = (t * f) % 1; if (p > 0.66 && p < 0.66 + dt * f * 1.02) { this.klank?.(e.werk, x, z); for (let i = 0; i < 3; i++) this.stof(x + Math.sin(e.kijk) * 0.4, y + (e.werk === 'mijn' ? 0.15 : 0.34), z + Math.cos(e.kijk) * 0.4, 0.05); } }
+      else if (e.werk === 'zaai' || e.werk === 'pluk' || e.werk === 'slacht') { if (!beweegt && Math.random() < dt * 0.9) this.klank?.(e.werk, x, z); } else if (beweegt && E.groep === 'ruiter') { if (Math.random() < dt * 3) this.klank?.('hoef', x, z); if (Math.random() < dt * 7) this.deeltjes.push({ x: x - Math.sin(e.kijk) * 0.4, y: y + 0.06, z: z - Math.cos(e.kijk) * 0.4, vx: 0, vy: 0.18, vz: 0, m: 0.07, g: 0.22, t: 0, d: 0.8, k: [0.66, 0.58, 0.42], a: 0.26 }); }
     }
+    for (const q of Object.values(this.fig)) q.echt = q.aantal; // tot hier echte mensen: alleen die krijgen een silhouet
     for (const p of s.pijlen) { if (s.ziet(0, p.x, p.z) !== 2 && s.ziet(0, p.nx, p.nz) !== 2) continue; const q = Math.min(1, (p.t + alfa / BALANS.tikkenPerSeconde) / p.duur), L = Math.hypot(p.nx - p.x, p.nz - p.z), y0 = this.y(p.x, p.z) + p.h, y1 = this.y(p.nx, p.nz) + p.nh, S = p.V.schot, b = L * (S === 'steen' ? 0.34 : S ? 0.04 : 0.16); this.fig[S === 'steen' ? 'steenkogel' : S || 'pijl'].zet(p.x + (p.nx - p.x) * q, y0 + (y1 - y0) * q + 4 * b * q * (1 - q), p.z + (p.nz - p.z) * q, Math.atan2(p.nx - p.x, p.nz - p.z), 1, 1, 1, botten(pijlHouding(Math.atan2(y1 - y0 + 4 * b * (1 - 2 * q), L)), 1)); }
     this.lijken = this.lijken.filter((l) => (l.t += dt) < 9); for (const { e, t } of this.lijken) { if (!zicht(e.x, e.z, 1.2) || rij >= RIJEN - 80) continue; const E = BALANS.eenheden[e.soort], L = E.leger, k = KLEUREN[e.speler], y = this.y(e.x, e.z) - Math.max(0, t - 6.5) * 0.12, wp = WAPEN[e.soort];
       if (E.groep === 'beleg') { this.fig[e.soort].zet(e.x, y - Math.min(0.55, t * 0.5), e.z, e.kijk + Math.min(0.2, t * 0.3), 0.08, 0.07, 0.06, botten(belegHouding(e.soort, false, 0, 0), 4)); if (t < 0.8) this.stof(e.x + (Math.random() - 0.5) * 1.2, y + 0.4, e.z + (Math.random() - 0.5) * 1.2, 0.3); continue; }
       let mx = e.x, mz = e.z; if (wp[3]) { this.fig[wp[3]].zet(e.x, y, e.z, e.kijk, ...k, botten(paardHouding('dood', t), 12)); mx += Math.cos(e.kijk) * 0.62; mz -= Math.sin(e.kijk) * 0.62; }
-      const r = botten(mensHouding('dood', Math.min(1, t / 0.75), false, e.vrouw), BOTTEN); this.fig[L ? e.soort : e.vrouw ? 'vrouw' : 'man'].zet(mx, y, mz, e.kijk, ...k, r); if (L) this.fig[wp[0]].zet(mx, y, mz, e.kijk, ...k, r); }
+      const r = botten(mensHouding(['dood', 'dood2', 'dood3'][e.id % 3], Math.min(1, t / 0.8), false, e.vrouw), BOTTEN) + ((e.id * 0.618) % 1 - 0.5) * 0.8; this.fig[L ? e.soort : e.vrouw ? 'vrouw' : 'man'].zet(mx, y, mz, e.kijk, ...k, r); if (L) this.fig[wp[0]].zet(mx, y, mz, e.kijk, ...k, r); }
     for (const b of s.bronnen.values()) {
       if (!zicht(b.x, b.z, 1.2) || !s.ziet(0, b.x, b.z)) continue; const deel = Math.max(0, b.rest / BALANS.bronnen[b.soort].aantal);
       if (b.soort === 'schaap') { const x = b.px + (b.x - b.px) * alfa, z = b.pz + (b.z - b.pz) * alfa, h = schaapHouding(tijd + b.id, b.levend && b.loopt, !b.levend, b.levend && !b.loopt && Math.sin(tijd * 0.3 + b.id) > -0.2); this.fig.schaap.zet(x, this.y(x, z), z, b.draai, 1, 1, 1, botten(h, 6)); }
+      else if (b.soort === 'hert') { const x = b.px + (b.x - b.px) * alfa, z = b.pz + (b.z - b.pz) * alfa, d = b.levend ? null : Math.min(1, (s.tik - b.dood) / 16); this.fig.hert.zet(x, this.y(x, z), z, b.draai, 1, 1, 1, botten(paardHouding(!b.levend ? 'dood' : b.loopt ? 'loop' : Math.sin(tijd * 0.23 + b.id) > 0.1 ? 'graast' : 'stil', b.levend ? tijd + b.id * 0.7 : d, b.rent > 0 ? 1.15 : 0.55, HERTMAAT), 12)); }
       else if (b.soort === 'bes') this.bes.zet(b.x, this.y(b.x, b.z) - 0.04, b.z, b.draai, 1, 1, 1, 0.92 + (b.id % 5) * 0.05, 9, 1, 0, 0);
       else this[b.soort].zet(b.x, this.y(b.x, b.z) - 0.06 - (1 - deel) * 0.18, b.z, b.draai, 1, 1, 1, 0.82 + deel * 0.3, 9, 1, 0, 0);
     }
@@ -3291,8 +3377,10 @@ class Levend {
       if (heel < 0.62 && g.bouw >= 1 && s.ziet(0, g.x, g.z) === 2) this.vlammen(g, y, heel, dt, m); if (g.bouw < 1) this.steiger[g.maat]?.zet(g.x, y, g.z, 0, 1, 1, 1, 1, 9, 1, 0, 0);
       if (m.wieken && g.bouw >= 1) this.fig.wieken.zet(g.x + m.wieken[0], y + m.wieken[1], g.z + m.wieken[2], 0, 1, 1, 1, botten(wiekHouding(tijd * 0.75 + g.id), 1));
       if (m.paard && g.bouw >= 1) this.fig.paard.zet(g.x + m.paard[0], y, g.z + m.paard[1], 1.1 + Math.sin(tijd * 0.13 + g.id) * 0.5, ...k, botten(paardHouding('stil', tijd + g.id), 12));
+      if (g.bouw >= 1 && this.dichtbij && rij < RIJEN - 90) this.bedrijf(g, T, k, y, tijd, dt, botten);
       if (g.bouw >= 1) for (const [a, b, c] of m.rook) if (Math.random() < dt * 5) this.deeltjes.push({ x: g.x + a, y: y + b, z: g.z + c, vx: 0.13 + Math.random() * 0.06, vy: 0.42 + Math.random() * 0.12, vz: -0.03, m: 0.09, g: 0.14, t: 0, d: 4.2, k: [0.78, 0.77, 0.75], a: 0.34 });
     }
+    if (this.dichtbij) this.kleinLeven(tijd, dt, zicht, botten, () => rij < RIJEN - 20);
     this.instort = this.instort.filter((i) => (i.t += dt) < 40); for (const i of this.instort) { const g = i.g, m = this.gebouw(g.soort, this.tijdvan(g.speler)), q = Math.min(1, i.t / 1.3); if (!zicht(g.x, g.z, g.maat + 1)) continue; if (q < 1) m.zet(g.x, i.y - q * q * m.hoogte * 0.5, g.z, 0, ...KLEUREN[g.speler], 1, 1.02 - q * 0.75, m.hoogte, q * q * 0.12, 1); if (i.t > 0.5) this.puin[g.maat].zet(g.x, i.y - (1 - Math.min(1, (i.t - 0.5) * 1.6)) * 0.3 - Math.max(0, i.t - 32) * 0.06, g.z, 0, 1, 1, 1, 1, 9, 1, 0, 0); }
     for (const n of this.stronken) { const b = s.kaart.bomen[n]; if (zicht(b.x, b.z, 1)) this.stronk.zet(b.x, this.y(b.x, b.z), b.z, b.draai, 1, 1, 1, b.maat, 9, 1, 0, 0); }
     this.vallend = this.vallend.filter((v) => (v.t += dt) < 3.2);
@@ -3302,6 +3390,30 @@ class Levend {
     for (const q of [...Object.values(this.fig), ...this.vast, ...this.blad, ...(this.akkerM ? [this.akkerM] : []), this.graan, this.rookRij, this.balkRij]) q.stuur();
     const gl = this.gl; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.botT); if (rij) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, BOTTEN * 3, rij, gl.RGBA, gl.FLOAT, D);
   }
+  // Bedrijvigheid bij gebouwen: de smid smeedt, rekruten oefenen terwijl er getraind wordt, wachters kijken uit.
+  bedrijf(g, T, k, y, tijd, dt, botten) {
+    const L = BEDRIJF[g.soort]?.(T); if (!L) return; const t = tijd + g.id * 1.3, q0 = g.rij[0];
+    L.forEach((D, n) => {
+      let wie = D.wie, doe = D.doe, f = t + n * 2.1, tuig = null, wapen; if (wie === 'rij') { if (!q0?.soort || (n && g.rij.length < 2)) return; wie = q0.soort; tuig = WAPEN[wie]?.[0]; doe = WAPEN[wie]?.[1] || 'stil'; f = (t * 0.55 + n * 0.4) % 1; if (Math.abs(f - 0.5) < dt * 0.3) this.klank?.(doe === 'schiet' || doe === 'kruis' ? 'boog' : 'klap', g.x + D.x, g.z + D.z, 0.4); }
+      else if (doe === 'smeed') { const druk = q0 || Math.sin(t * 0.21) > -0.2; doe = druk ? 'bouw' : 'stil'; tuig = druk ? 'tuig-bouw' : null; if (druk) { const p = (f * 1.7) % 1; if (p > 0.66 && p < 0.66 + dt * 1.75) { if (q0 || Math.random() < 0.35) this.klank?.('aambeeld', g.x, g.z, q0 ? 0.5 : 0.25); for (let i = 0; i < 4; i++) this.deeltjes.push({ x: g.x + 0.14, y: y + 0.4, z: g.z + 0.76, vx: (Math.random() - 0.3) * 1.2, vy: 0.5 + Math.random() * 0.8, vz: (Math.random() - 0.3) * 1.2, m: 0.018, g: 0, t: 0, d: 0.35, k: [1, 0.72, 0.25], a: 1 }); } } }
+      else if (doe === 'bouw') { if (!q0) return; tuig = 'tuig-bouw'; } else if (doe === 'wacht') { tuig = WAPEN[wie][0]; wapen = WAPEN[wie][2]; }
+      const r = botten(mensHouding(doe, f, false, false, wapen), BOTTEN) + ((g.id * 0.37 + n * 0.29) % 1 - 0.5) * 0.8, a = [g.x + D.x, y + D.y, g.z + D.z, D.kijk]; if (!D.y) a[1] = Math.max(this.y(a[0], a[2]), y - 0.3); this.fig[wie].zet(...a, ...k, r); if (tuig) this.fig[tuig].zet(...a, ...k, r);
+    });
+  }
+  // Kippen op het erf, eenden op het water en af en toe een vlucht vogels.
+  kipBij(x, z, r) { const l = this.kippen.filter((k) => Math.hypot(k.x - x, k.z - z) < r); return l[Math.random() * l.length | 0]; }
+  kleinLeven(tijd, dt, zicht, botten, mag) {
+    const s = this.spel; this.kippen.length = 0;
+    for (const g of s.gebouwen.values()) { if (g.soort !== 'huis' || g.bouw < 1 || !zicht(g.x, g.z, 2) || (g.speler && s.ziet(0, g.x, g.z) !== 2) || !mag()) continue; const n = 1 + g.id % 3;
+      for (let i = 0; i < n; i++) { // stapt van plekje naar plekje rond het huis
+        const T = tijd / 3.4 + g.id * 0.77 + i * 0.41, b = Math.floor(T), f = T - b, P = (q) => { const h = Math.abs(Math.sin((q + g.id * 7 + i * 131) * 78.233) * 43758.54) % 1, o = 0.2 + h * 1.7; return h < 0.5 ? [g.x - 1 + o * 1.1, g.z + 1.02 + (h * 37 % 1) * 0.5] : [g.x + 1.0 + (h * 53 % 1) * 0.45, g.z - 1 + (o - 1) * 1.6]; }, a = P(b), c = P(b + 1), l = Math.min(1, f / 0.35), x = a[0] + (c[0] - a[0]) * l, z = a[1] + (c[1] - a[1]) * l; if (s.op[Math.floor(z) * s.N + Math.floor(x)] > 0) continue; this.kippen.push({ x, z });
+        this.fig[(g.id + i) % 2 ? 'kip' : 'kipbruin'].zet(x, this.y(x, z), z, Math.atan2(c[0] - a[0], c[1] - a[1]), 1, 1, 1, botten(kipHouding(l < 1 ? 'loop' : Math.sin(T * 9) > -0.2 ? 'pikt' : 'stil', tijd + i), 4)); } }
+    for (const e of this.eenden) if (zicht(e.x, e.z, 2) && mag() && s.ziet(0, e.x, e.z)) { const a = tijd * 0.16 + e.f; this.fig.eend.zet(e.x + Math.cos(a) * e.r, -0.1 + Math.sin(tijd * 2 + e.f) * 0.012, e.z + Math.sin(a) * e.r, -a, 1, 1, 1, botten(kipHouding('stil', tijd + e.f), 4)); }
+    if (this.vogels) { const V = this.vogels; V.t += dt; const x0 = V.x + V.vx * V.t, z0 = V.z + V.vz * V.t; if (V.t > 26) this.vogels = null; else V.l.forEach((q, n) => { if (mag()) this.fig.vogel.zet(x0 + q[0], 6.2 + q[2] + Math.sin(tijd + n) * 0.2, z0 + q[1], Math.atan2(V.vx, V.vz), 1, 1, 1, botten(vogelHouding(tijd + n * 0.37, Math.sin(tijd * 0.7 + n * 0.3) > 0.55), 3)); }); }
+    else if ((this.vogelT -= dt) <= 0) { this.vogelT = 14 + Math.random() * 26; const h = Math.random() * 6.28, v = 2.6, c = this.oog || { x: s.N / 2, z: s.N / 2 }; this.vogels = { t: 0, vx: Math.cos(h) * v, vz: Math.sin(h) * v, x: c.x - Math.cos(h) * v * 13 + (Math.random() - 0.5) * 8, z: c.z - Math.sin(h) * v * 13 + (Math.random() - 0.5) * 8, l: Array.from({ length: 5 + (Math.random() * 6 | 0) }, (_, i) => { const k = Math.ceil(i / 2), d = i % 2 ? 1 : -1; return [-Math.cos(h) * k * 0.7 - Math.sin(h) * k * d * 0.6 + Math.random() * 0.3, -Math.sin(h) * k * 0.7 + Math.cos(h) * k * d * 0.6 + Math.random() * 0.3, Math.random() * 0.4]; }) }; }
+  }
+  // Wie achter een boom of gebouw staat, schemert er in zijn eigen kleur doorheen.
+  silhouetten(cam) { const gl = this.gl, P = this.pSil; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, cam.vp); gl.uniform1i(P.u.uBot, 5); gl.depthFunc(gl.GREATER); gl.depthMask(false); for (const [n, q] of Object.entries(this.fig)) if (q.echt && !n.startsWith('last') && !n.startsWith('tuig')) { gl.bindVertexArray(q.vao); gl.drawElementsInstanced(gl.TRIANGLES, q.n, gl.UNSIGNED_SHORT, 0, q.echt); } gl.depthFunc(gl.LESS); gl.depthMask(true); }
   // Muren groeien aan elkaar: een knoop per vak en halve stukken naar elke buur. Hoeken en einden van een stadsmuur worden torens.
   muur(g, T, k, sch, heel, dt, tijd, balk) {
     const s = this.spel, y = this.y(g.x, g.z) - 0.02, poort = BALANS.gebouwen[g.soort].poort, knip = g.bouw >= 1 ? 9 : 0.1 + g.bouw * 0.9; if (g.bouw < 1 || heel < 0.995) balk(g.x, y + (poort ? 2.5 : 1.5), g.z, 0.4, g.bouw < 1 ? g.bouw : heel, g.speler);
@@ -3324,7 +3436,7 @@ class Levend {
     gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uSchVP, false, ver); gl.uniform3f(u.uZon, -0.35, 0.72, 0.6); gl.uniform1f(u.uTijd, 0); gl.uniform1f(u.uN, 99); gl.uniform1i(u.uSchaduw, 0); gl.uniform1f(u.uTexel, 0); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.w.witT); gl.uniform1i(u.uMist, 6); gl.uniform1i(u.uStof, 1); gl.uniform4f(u.uSpook, 0, 0, 0, 0);
     q.leeg(); const k = KLEUREN[0], stuurBot = () => gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, BOTTEN * 3, 1, gl.RGBA, gl.FLOAT, this.botData);
     if (ros) { gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.botT); gl.uniform1i(u.uBot, 5); gl.uniform1f(u.uBlad, 0); const p = this.fig[ros], h = paardHouding('stil', 0.4); for (let b = 0; b < 12; b++) this.botData.set(h[b], b * 12); stuurBot(); p.leeg(); p.zet(0, 0, 0, 0.3, ...k, 0); p.stuur(); p.teken(); p.leeg(); }
-    if (fig) { const h = beleg ? belegHouding(naam, false, 0, 0) : hoofd ? paardHouding('stil', 0.4) : mensHouding('stil', 0.3, false, naam === 'vrouw', krijger?.[2], ros ? ZADEL : 0); if (naam.startsWith('last')) for (let b = 0; b < BOTTEN; b++) this.botData.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], b * 12); else for (let b = 0; b < BOTTEN; b++) this.botData.set(h[b], b * 12); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.botT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, BOTTEN * 3, 1, gl.RGBA, gl.FLOAT, this.botData); gl.uniform1i(u.uBot, 5); gl.uniform1f(u.uBlad, 0); q.zet(0, 0, 0, naam === 'blijde' ? 1.9 : naam === 'stormram' ? 1.1 : 0.3, ...k, 0); }
+    if (fig) { const h = beleg ? belegHouding(naam, false, 0, 0) : hoofd ? paardHouding('stil', 0.4) : mensHouding('stil', 0.3, false, naam === 'vrouw', krijger?.[2], ros ? ZADEL : 0); if ((naam.startsWith('last') || naam === 'hert')) for (let b = 0; b < BOTTEN; b++) this.botData.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], b * 12); else for (let b = 0; b < BOTTEN; b++) this.botData.set(h[b], b * 12); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.botT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, BOTTEN * 3, 1, gl.RGBA, gl.FLOAT, this.botData); gl.uniform1i(u.uBot, 5); gl.uniform1f(u.uBlad, 0); q.zet(0, 0, 0, naam === 'blijde' ? 1.9 : naam === 'stormram' ? 1.1 : 0.3, ...k, 0); }
     else { gl.uniform1i(u.uHoogte, 3); gl.uniform1f(u.uVolg, 0); gl.uniform1f(u.uKnipZ, 0); gl.uniform1f(u.uTeam, naakt ? 0 : 1); gl.uniform1f(u.uBlad, naakt ? 1 : 0); q.zet(0, 0, 0, 0, ...(naakt ? WIT : k), 1, 9, 1, 0, 0); if (klein) { const h = this.gebouw('palissade', 0, 'recht'); h.leeg(); h.zet(0, 0, 0, 0, ...k, 1, 9, 1, 0, 0); h.zet(0, 0, 0, Math.PI, ...k, 1, 9, 1, 0, 0); h.stuur(); h.teken(); h.leeg(); } }
     q.stuur(); q.teken(); if (krijger) { const w = this.fig[krijger[0]]; w.leeg(); w.zet(0, 0, 0, 0.3, ...k, 0); w.stuur(); w.teken(); w.leeg(); } if (kaal === 'akker') { this.graan.leeg(); this.graan.zet(0, 0, 0, 0, 1, 1, 1, 1, 9, 1, 0, 0); this.graan.stuur(); gl.uniform1f(u.uBlad, 1); gl.uniform1f(u.uTeam, 0); this.graan.teken(); this.graan.leeg(); } q.leeg();
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.icFb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.icUit); gl.blitFramebuffer(0, 0, S, S, 0, 0, S, S, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, this.icUit);
@@ -3518,7 +3630,7 @@ class Wereld {
     const gl = this.gl, k = this.kaart;
     const vlakken = cam.zijvlakken();
     const zicht = (x, z, r) => vlakken.every((v) => v[0] * x + v[1] * 0.6 + v[2] * z + v[3] > -r);
-    this.kiesZichtbaar(zicht, cam.afstand); const ver = cam.afstand > 36, L = this.levend; L.vul(alfa, dt, tijd, zicht);
+    this.kiesZichtbaar(zicht, cam.afstand); const ver = cam.afstand > 36, L = this.levend; L.dichtbij = cam.afstand < 42; L.oog = cam; L.vul(alfa, dt, tijd, zicht);
 
     this.werkMist(L.spel, dt);
     // Schaduwkaart rond het beeld, vastgezet op hele texels tegen flikkeren.
@@ -3556,14 +3668,11 @@ class Wereld {
       if (u.uHoogte) { gl.uniform1i(u.uHoogte, 3); gl.uniform2f(u.uRandN, k.RAND + 0.5 / k.R, k.breed / k.R); } if (u.uVolg) { gl.uniform1f(u.uVolg, 0); gl.uniform1f(u.uKnipZ, 0); gl.uniform1f(u.uTeam, 0); gl.uniform4f(u.uSpook, 0, 0, 0, 0); }
       return u;
     };
-    // Modellen eerst: die dekken veel terrein af, dat scheelt rekenwerk per pixel.
-    let u = begin(this.pM); gl.uniform1i(u.uStof, 1);
-    gl.uniform1f(u.uBlad, 1); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    for (const s of this.soorten) if (s.blad && s.aantal) { gl.bindVertexArray(s.vao); gl.drawElementsInstanced(gl.TRIANGLES, ver ? s.deel(0.7) : s.n, gl.UNSIGNED_SHORT, 0, s.aantal); }
-    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1f(u.uBlad, 0);
+    // Bomen en gebouwen eerst: die dekken veel terrein af, dat scheelt rekenwerk per pixel. Daarna de silhouetten van wie erachter staat.
+    const loof = (kies) => { gl.uniform1i(u.uStof, 1); gl.uniform1f(u.uBlad, 1); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); for (const s of this.soorten) if (s.blad && s.aantal && kies(s)) { gl.bindVertexArray(s.vao); gl.drawElementsInstanced(gl.TRIANGLES, ver ? s.deel(0.7) : s.n, gl.UNSIGNED_SHORT, 0, s.aantal); } gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1f(u.uBlad, 0); };
+    let u = begin(this.pM); loof((s) => s.schaduw);
     for (const s of this.soorten) if (!s.blad && s.aantal) { gl.bindVertexArray(s.vao); gl.drawElementsInstanced(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, 0, s.aantal); }
-
-    L.modellen(u); L.figuren(begin);
+    L.modellen(u); L.silhouetten(cam); u = begin(this.pM); loof((s) => !s.schaduw); L.figuren(begin);
 
     u = begin(this.pT); gl.uniform1i(u.uGrond, 2);
     for (const s of zichtbaar) { gl.bindVertexArray(s.vao); gl.drawElements(gl.TRIANGLES, this.idxN, gl.UNSIGNED_SHORT, 0); }
@@ -3732,7 +3841,7 @@ const GOUD = [1, 0.86, 0.45], GROEN = [0.5, 1, 0.45], ROOD = [1, 0.25, 0.15];
 class Bediening {
   constructor(cam, wereld, kaderVak, meld) { Object.assign(this, { cam, wereld, kaderVak, meld }); this.spel = null; this.wis(); this.kaderModus = false; }
   wis() { this.wie = new Set(); this.gebouw = null; this.bron = null; this.plaats = null; this.puntModus = false; this.oprukModus = false; this.tab = 0; this.sloopZeker = false; this.versie = (this.versie || 0) + 1; }
-  kies({ wie, gebouw = null, bron = null }) { this.wis(); if (wie) this.wie = new Set(wie); this.gebouw = gebouw; this.bron = bron; }
+  kies({ wie, gebouw = null, bron = null }) { this.wis(); if (wie) this.wie = new Set(wie); this.gebouw = gebouw; this.bron = bron; const o = wie?.length ? this.soldaten()[0] || this.eenheden()[0] : gebouw && this.spel.gebouwen.get(gebouw); if (o) this.geluid?.kies(o); }
   y(x, z) { return Math.max(-0.2, hoogteOpKaart(this.spel.kaart, x, z)); }
   eenheden() { return [...this.wie].map((id) => this.spel.eenheden.get(id)).filter(Boolean); }
 
@@ -3760,7 +3869,7 @@ class Bediening {
   // ---------- Aanrakingen ----------
   tik(p) {
     const s = this.spel, grond = this.cam.prik(p.x, p.y); if (this.plaats) { if (grond) this.zetSpook(grond.x, grond.z); return; }
-    const mark = (x, z, kl) => { this.wereld.markering = { x, z, kl }; this.wereld.markT = 1; };
+    const mark = (x, z, kl) => { this.wereld.markering = { x, z, kl }; this.wereld.markT = 1; this.geluid?.speel(kl === ROOD ? 'aanval' : 'bevel'); };
     if (this.puntModus && this.gebouw) {
       const g = s.gebouwen.get(this.gebouw), ref = this.bronBij(p, grond); this.puntModus = false; this.versie++; if (!grond || !g) return; const b = ref != null && s.bron(ref);
       s.opdracht({ doe: 'punt', gebouw: g.id, x: b ? b.x : grond.x, z: b ? b.z : grond.z, doel: b ? ref : null }); mark(b ? b.x : grond.x, b ? b.z : grond.z, GROEN); return;
@@ -3835,7 +3944,7 @@ class Bediening {
     const s = this.spel, R = []; if (!s) return;
     for (const id of this.wie) { const e = s.eenheden.get(id); if (!e) { this.wie.delete(id); this.versie++; continue; } R.push({ x: e.px + (e.x - e.px) * alfa, z: e.pz + (e.z - e.pz) * alfa, r: { ruiter: 0.62, beleg: 0.95 }[BALANS.eenheden[e.soort].groep] || 0.4, vorm: 1, kl: GOUD }); }
     if (this.gebouw) { const g = s.gebouwen.get(this.gebouw); if (!g) this.wis(); else { R.push({ x: g.x, z: g.z, r: g.maat / 2 + 0.22, vorm: 2, kl: GOUD }); if (g.punt) R.push({ x: g.punt.x, z: g.punt.z, r: 0.5, vorm: 0, kl: GROEN }); } }
-    if (this.bron != null) { const b = s.bron(this.bron); if (!b) this.wis(); else R.push({ x: b.ding && b.soort === 'schaap' ? b.ding.x : b.x, z: b.ding && b.soort === 'schaap' ? b.ding.z : b.z, r: 0.62, vorm: 1, kl: GOUD }); }
+    if (this.bron != null) { const b = s.bron(this.bron); if (!b) this.wis(); else R.push({ x: b.ding && BALANS.bronnen[b.soort].dier ? b.ding.x : b.x, z: b.ding && BALANS.bronnen[b.soort].dier ? b.ding.z : b.z, r: 0.62, vorm: 1, kl: GOUD }); }
     if (this.plaats) { const P = this.plaats, m = BALANS.gebouwen[P.soort].maat; this.toetsSpook(); if (P.lijn) for (const q of P.lijn) { if (q.ok) R.push({ x: q.i + 0.5, z: q.j + 0.5, r: 0.5, vorm: 3, kl: GROEN }); } else P.tegels.forEach((ok, n) => R.push({ x: P.i + n % m + 0.5, z: P.j + ((n / m) | 0) + 0.5, r: 0.5, vorm: 3, kl: ok ? GROEN : ROOD })); }
     this.wereld.levend.gekozen = this.wie; this.wereld.ringen = R; this.wereld.levend.spook = this.plaats;
   }
@@ -3850,7 +3959,7 @@ const m22 = (() => {
 const { BALANS } = m1;
 
 const NAAM = { voedsel: 'voedsel', hout: 'hout', steen: 'steen', goud: 'goud' };
-const WERK = { boom: 'Hakt hout', bes: 'Plukt bessen', schaap: 'Slacht een schaap', steen: 'Hakt steen', goud: 'Delft goud', akker: 'Bewerkt de akker' };
+const WERK = { boom: 'Hakt hout', bes: 'Plukt bessen', schaap: 'Slacht een schaap', hert: 'Jaagt', steen: 'Hakt steen', goud: 'Delft goud', akker: 'Bewerkt de akker' };
 const ROM = ['I', 'II', 'III', 'IV'];
 const el = (t, k, tekst) => { const e = document.createElement(t); if (k) e.className = k; if (tekst != null) e.textContent = tekst; return e; };
 
@@ -3909,7 +4018,7 @@ class Paneel {
           if (g.soort !== 'hof') k.push(sloop()); uit.push(rooster(...k)); if (g.rij.length) { uit.push(this.balk()); const w = el('div', 'wachtrij'); g.rij.forEach((q, n) => { const b = el('button', 'wacht'); b.type = 'button'; b.setAttribute('aria-label', 'Annuleer ' + (q.onderzoek ? 'onderzoek ' : 'training ') + (n + 1)); b.append(this.beeld(q.onderzoek === 'tijdperk' ? 'hof@' + q.nr : q.onderzoek ? BALANS.onderzoek[q.onderzoek].icoon : q.soort === 'dorpeling' ? 'man' : q.soort)); b.onclick = () => { s.opdracht({ doe: 'annuleer', gebouw: g.id, plek: n }); }; w.append(b); }); uit.push(w); }
         } else { const r = el('div', 'rij'); r.append(el('p', 'tekst', D.uitleg), sloop()); uit.push(r); }
       }
-    } else if (B.bron != null) { const b = s.bron(B.bron), i = { boom: 'hout', schaap: 'schaap', bes: 'bes', steen: 'steen', goud: 'goud' }[b?.soort]; uit.push(this.kop(i, s.bronNaam(B.bron)), el('p', 'tekst', 'Kies eerst een dorpeling en tik daarna hierop om te verzamelen.')); }
+    } else if (B.bron != null) { const b = s.bron(B.bron), i = { boom: 'hout', schaap: 'schaap', hert: 'hert', bes: 'bes', steen: 'steen', goud: 'goud' }[b?.soort]; uit.push(this.kop(i, s.bronNaam(B.bron)), el('p', 'tekst', 'Kies eerst een dorpeling en tik daarna hierop om te verzamelen.')); }
     else uit.push(this.kop('hof', BALANS.tijdperken[s.spelers[0].tijdperk].naam, false), el('p', 'tekst', 'Tik op een dorpeling of op je Hof. Houd de kaart vast en sleep om een groep te kiezen.'));
     this.vak.replaceChildren(...uit);
   }
@@ -3983,8 +4092,336 @@ class Minikaart {
 return { Minikaart };
 })();
 
-// ===== src/ui/vonken.js =====
+// ===== src/geluid/golf.js =====
+const m25 = (() => {
+// Rekenwerk voor geluid: alles ontstaat uit ruis, trillende staven, snaren en golftabellen. Geen opnames.
+const { maakRng } = m4;
+
+const SR = 32000;
+const TAU = Math.PI * 2;
+const baan = (sec) => new Float32Array(Math.ceil(sec * SR));
+
+// Uitstervende tonen, zoals hout, steen of metaal klinkt als je erop slaat: [toonhoogte, sterkte, naklank in s].
+function slagtonen(o, t0, lijst, r, los = 0.02) {
+  const s0 = Math.round(t0 * SR); for (const [f0, a, d] of lijst) { const f = f0 * (1 + (r() - 0.5) * 2 * los), w = TAU * f / SR, p = r() * 0.6, k = Math.exp(-1 / (d * SR)), n = Math.min(o.length - s0, Math.round(d * 7 * SR)); let e = a; for (let i = 0; i < n; i++) { o[s0 + i] += Math.sin(w * i + p) * e * Math.min(1, i / 14); e *= k; } }
+}
+// Filter van de tweede orde: 'laag', 'hoog' of 'band'. f mag een functie van de tijd zijn.
+function zeef(x, soort, f, q = 0.7) {
+  let a = 0, b = 0, c = 0, d = 0, b0, b1, b2, a1, a2; const vast = typeof f !== 'function';
+  const reken = (hz) => { const w = TAU * Math.min(hz, SR * 0.45) / SR, s = Math.sin(w) / (2 * q), co = Math.cos(w), g = 1 / (1 + s); if (soort === 'laag') { b0 = b2 = (1 - co) / 2 * g; b1 = (1 - co) * g; } else if (soort === 'hoog') { b0 = b2 = (1 + co) / 2 * g; b1 = -(1 + co) * g; } else { b0 = s * g; b1 = 0; b2 = -s * g; } a1 = -2 * co * g; a2 = (1 - s) * g; };
+  if (vast) reken(f); for (let i = 0; i < x.length; i++) { if (!vast && i % 32 === 0) reken(f(i / SR)); const v = x[i], y = b0 * v + b1 * a + b2 * b - a1 * c - a2 * d; b = a; a = v; d = c; c = y; x[i] = y; } return x;
+}
+// Ruis met een verloop: omh(t) geeft de sterkte.
+function ruis(sec, r, omh, zeven = []) { const x = baan(sec); for (let i = 0; i < x.length; i++) x[i] = r() * 2 - 1; for (const z of zeven) zeef(x, ...z); for (let i = 0; i < x.length; i++) x[i] *= omh(i / SR); return x; }
+const erbij = (o, x, t0 = 0, g = 1) => { const s = Math.round(t0 * SR); for (let i = 0; i < x.length && s + i < o.length; i++) if (s + i >= 0) o[s + i] += x[i] * g; return o; };
+const val = (d, op = 0.002) => (t) => Math.min(1, t / op) * Math.exp(-t / d);
+function maat(x, piek = 0.9, uit = 0.012) { let m = 1e-9; for (const v of x) m = Math.max(m, Math.abs(v)); const n = Math.min(x.length, Math.round(uit * SR)); for (let i = 0; i < x.length; i++) x[i] *= piek / m * Math.min(1, (x.length - i) / n); return x; }
+const knijp = (x, h) => { for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * h) / Math.tanh(h); return x; };
+// Lus zonder naad: het einde loopt over in het begin.
+function lus(x, over = 0.5) { const n = Math.round(over * SR), L = x.length - n, u = new Float32Array(L); for (let i = 0; i < L; i++) { const f = i < n ? i / n : 1; u[i] = x[i] * Math.sqrt(f) + (i < n ? x[L + i] * Math.sqrt(1 - f) : 0); } return u; }
+
+// Getokkelde snaar: een ruisgolfje dat rondloopt en langzaam doffer wordt.
+function snaar(f, sec, { helder = 0.5, naklank = 0.996, r = maakRng(7), plek = 0.18 } = {}) {
+  const o = baan(sec), P = SR / f - 0.5, N = Math.floor(P), fr = P - N, C = (1 - fr) / (1 + fr), d = new Float32Array(N); let lp = 0; for (let i = 0; i < N; i++) { lp += (r() * 2 - 1 - lp) * helder; d[i] = lp; }
+  const k = Math.max(1, Math.round(N * plek)), e = d.map((v, i) => v - d[(i + k) % N]); let i = 0, vor = 0, ax = 0, ay = 0; for (let n = 0; n < o.length; n++) { const v = e[i], g = (v * 0.5 + vor * 0.5) * naklank; vor = v; const y = C * g + ax - C * ay; ax = g; ay = y; e[i] = y; o[n] = v; i = (i + 1) % N; } return o;
+}
+// Golftabel uit boventonen, en een aangehouden toon met trilling daarin.
+function tabel(boven) { const T = new Float32Array(2049); boven.forEach((a, n) => { if (a) for (let i = 0; i <= 2048; i++) T[i] += Math.sin(TAU * (n + 1) * i / 2048 + n * 0.7) * a; }); let m = 0; for (const v of T) m = Math.max(m, Math.abs(v)); return T.map((v) => v / m); }
+function toon(T, f, sec, { op = 0.05, tril = 0.004, tempo = 5.2, vanaf = 0.35, stemmen = [0], r = maakRng(3), adem = 0, omh = null } = {}) {
+  const o = baan(sec); for (const st of stemmen) { let p = r() * 2048, w = r() * 6; for (let i = 0; i < o.length; i++) { const t = i / SR, v = tril * Math.min(1, Math.max(0, (t - vanaf) / 0.5)); w += TAU * tempo / SR; p += f * (1 + st + Math.sin(w) * v) * 2048 / SR; while (p >= 2048) p -= 2048; const q = p | 0; o[i] += (T[q] + (T[q + 1] - T[q]) * (p - q)) / stemmen.length; } }
+  if (adem) erbij(o, ruis(sec, r, () => adem, [['band', Math.min(f * 2.5, 6000), 1.2]])); for (let i = 0; i < o.length; i++) { const t = i / SR; o[i] *= Math.min(1, t / op) ** 1.3 * (omh ? omh(t) : 1); } return o;
+}
+
+return { SR, TAU, baan, slagtonen, zeef, ruis, erbij, val, maat, knijp, lus, snaar, tabel, toon };
+})();
+
+// ===== src/geluid/effecten.js =====
+const m26 = (() => {
+// Alle geluidseffecten, elk uitgerekend door een klein recept. r is een eigen dobbelsteen, zodat elke variant iets anders klinkt.
+const { SR, TAU, baan, slagtonen, zeef, ruis, erbij, val, maat, knijp, lus, snaar, tabel, toon } = m25;
+const { maakRng } = m4;
+
+const ZAAG = tabel(Array.from({ length: 24 }, (_, n) => 1 / (n + 1)));
+// Stemachtig geluid: een zaagtand door de klanken van een keel en bek.
+function keel(sec, f, vormen, omh, r, hees = 0.1) { const o = baan(sec); let p = 0; for (let i = 0; i < o.length; i++) { p += f(i / SR) / SR; p -= p | 0; o[i] = (1 - 2 * p) * 0.6 + (r() * 2 - 1) * hees; } const u = baan(sec); for (const [hz, a, q] of vormen) erbij(u, zeef(Float32Array.from(o), 'band', hz, q || 6), 0, a); for (let i = 0; i < u.length; i++) u[i] *= omh(i / SR); return u; }
+const klopje = (o, t, f, a, r, d = 0.03) => { slagtonen(o, t, [[f, a, d], [f * 2.3, a * 0.5, d * 0.6], [f * 4.1, a * 0.25, d * 0.35]], r, 0.05); erbij(o, ruis(0.02, r, val(0.004)), t, a * 0.5); };
+const brokken = (o, r, van, tot, n, a) => { for (let i = 0; i < n; i++) { const t = van + (tot - van) * r() ** 1.4; klopje(o, t, 160 + r() * 700, a * (0.3 + r() * 0.7) * (1 - (t - van) / (tot - van) * 0.7), r, 0.015 + r() * 0.03); } };
+const bel = (o, t, f, a, d, r) => slagtonen(o, t, [[f * 0.5, a * 0.5, d * 1.3], [f, a, d], [f * 1.19, a * 0.5, d * 0.7], [f * 1.5, a * 0.35, d * 0.55], [f * 2, a * 0.6, d * 0.5], [f * 2.61, a * 0.25, d * 0.3], [f * 3.4, a * 0.16, d * 0.2]], r, 0.001);
+const metaal = (o, t, f, a, d, r) => { slagtonen(o, t, [1, 1.31, 1.47, 1.83, 2.09, 2.38, 2.56, 3.02, 3.39, 4.08, 4.71, 5.27, 6.13].flatMap((q, n) => [[f * q, a * 0.6 / (1 + n * 0.22), d / (1 + n * 0.3)], [f * q * 1.011, a * 0.45 / (1 + n * 0.22), d * 0.8 / (1 + n * 0.3)]]), r, 0.03); erbij(o, ruis(d * 2, r, val(d * 0.35), [['band', f * 2.4, 0.9]]), t, a * 0.8); };
+
+const R = {
+  // ---------- Werk ----------
+  hak: (r) => { const o = baan(0.4); slagtonen(o, 0, [[165, 0.9, 0.05], [390, 0.8, 0.035], [710, 0.5, 0.022], [1180, 0.35, 0.014]], r, 0.06); erbij(o, ruis(0.12, r, val(0.014), [['band', 2300, 0.8]]), 0, 1.5); brokken(o, r, 0.05, 0.3, 4, 0.12); return o; },
+  mijn: (r) => { const o = baan(0.5); slagtonen(o, 0, [[2050, 0.55, 0.05], [3350, 0.45, 0.04], [4900, 0.28, 0.03], [330, 0.6, 0.02]], r, 0.05); erbij(o, ruis(0.08, r, val(0.01), [['hoog', 2600]]), 0, 0.9); brokken(o, r, 0.06, 0.42, 7, 0.16); return o; },
+  bouw: (r) => { const o = baan(0.3); slagtonen(o, 0, [[250, 0.8, 0.03], [620, 0.7, 0.024], [1350, 0.5, 0.02], [2700, 0.35, 0.035]], r, 0.06); erbij(o, ruis(0.05, r, val(0.006), [['hoog', 1500]]), 0, 0.8); return o; },
+  zaai: (r) => ruis(0.42, r, (t) => Math.sin(Math.min(1, t / 0.42) * Math.PI) ** 2 * (0.7 + 0.3 * Math.sin(t * 90)), [['band', 1500, 0.7], ['laag', 3600]]),
+  pluk: (r) => { const o = baan(0.35); for (let i = 0; i < 5; i++) erbij(o, ruis(0.07, r, val(0.016, 0.006), [['band', 2600 + r() * 2200, 1]]), r() * 0.24, 0.5 + r() * 0.5); return o; },
+  slacht: (r) => { const o = baan(0.3); slagtonen(o, 0, [[120, 0.8, 0.05], [260, 0.4, 0.03]], r); erbij(o, ruis(0.14, r, val(0.035), [['laag', 900]]), 0, 0.9); return o; },
+  boomval: (r) => { const o = baan(2.3); let p = 0; const k = baan(0.9); for (let i = 0; i < k.length; i++) { const t = i / SR; p += (34 + 26 * Math.sin(t * 7) + t * 60) / SR; if (p > 1) { p -= 1; k[i] = 0.6 + r() * 0.4; } } zeef(k, 'band', 640, 3); erbij(o, k, 0, 5); erbij(o, ruis(1.4, r, (t) => Math.min(1, t / 0.5) ** 2 * Math.exp(-Math.max(0, t - 0.6) / 0.22), [['band', 2600, 0.5]]), 0.55, 0.7); slagtonen(o, 1.15, [[52, 1.5, 0.16], [96, 0.9, 0.1], [210, 0.5, 0.05]], r); erbij(o, ruis(0.7, r, val(0.15), [['laag', 700]]), 1.14, 1.6); brokken(o, r, 1.2, 2.1, 12, 0.24); return o; },
+  lever: (r) => { const o = baan(0.35); slagtonen(o, 0, [[95, 0.8, 0.05], [190, 0.4, 0.03]], r); erbij(o, ruis(0.16, r, val(0.04), [['laag', 1300]]), 0, 0.8); brokken(o, r, 0.03, 0.22, 4, 0.2); return o; },
+  // ---------- Gevecht ----------
+  zwaard: (r) => { const o = baan(0.8); metaal(o, 0, 1350 + r() * 500, 0.5, 0.14 + r() * 0.08, r); if (r() < 0.5) metaal(o, 0.05 + r() * 0.03, 1700 + r() * 500, 0.3, 0.1, r); erbij(o, ruis(0.05, r, val(0.007), [['hoog', 2600]]), 0, 0.8); return o; },
+  klap: (r) => { const o = baan(0.3); slagtonen(o, 0, [[115, 1, 0.045], [240, 0.7, 0.03], [520, 0.4, 0.018]], r, 0.08); erbij(o, ruis(0.08, r, val(0.012), [['band', 900, 0.7]]), 0, 1.3); return o; },
+  schild: (r) => { const o = baan(0.4); slagtonen(o, 0, [[180, 0.9, 0.05], [430, 0.7, 0.04], [880, 0.35, 0.03]], r, 0.06); metaal(o, 0, 2300, 0.13, 0.07, r); erbij(o, ruis(0.05, r, val(0.008), [['hoog', 1200]]), 0, 0.7); return o; },
+  boog: (r) => { const o = baan(0.45), f = 150 + r() * 25; erbij(o, snaar(f, 0.3, { helder: 0.7, naklank: 0.93, r }), 0, 1.4); erbij(o, ruis(0.28, r, (t) => Math.exp(-(((t - 0.09) / 0.055) ** 2)), [['band', (t) => 1500 + t * 5200, 1.4]]), 0, 0.7); return o; },
+  kruisboog: (r) => { const o = baan(0.5); slagtonen(o, 0, [[310, 0.9, 0.03], [820, 0.7, 0.022], [1900, 0.5, 0.018]], r, 0.05); erbij(o, snaar(105, 0.3, { helder: 0.9, naklank: 0.9, r }), 0.004, 1.5); erbij(o, ruis(0.25, r, (t) => Math.exp(-(((t - 0.07) / 0.04) ** 2)), [['band', 3200, 1.2]]), 0, 0.7); return o; },
+  pijlraak: (r) => { const o = baan(0.22); slagtonen(o, 0, [[290, 0.9, 0.025], [680, 0.5, 0.015]], r, 0.1); erbij(o, ruis(0.05, r, val(0.007), [['band', 1800, 0.8]]), 0, 0.9); return o; },
+  ram: (r) => { const o = baan(0.9); slagtonen(o, 0, [[62, 1.4, 0.14], [128, 1, 0.09], [265, 0.7, 0.05], [560, 0.4, 0.03]], r); erbij(o, ruis(0.3, r, val(0.05), [['laag', 900]]), 0, 1.4); brokken(o, r, 0.05, 0.7, 9, 0.3); return knijp(o, 1.3); },
+  blijde: (r) => { const o = baan(1.3), k = baan(0.35); let p = 0; for (let i = 0; i < k.length; i++) { p += (60 + 160 * i / k.length) / SR; if (p > 1) { p -= 1; k[i] = 0.8; } } zeef(k, 'band', 520, 2.5); erbij(o, k, 0, 3); erbij(o, ruis(0.6, r, (t) => Math.exp(-(((t - 0.22) / 0.11) ** 2)), [['band', (t) => 420 + t * 1500, 1.1]]), 0.12, 1.5); slagtonen(o, 0.36, [[85, 1.1, 0.12], [180, 0.8, 0.07], [390, 0.5, 0.04]], r); erbij(o, ruis(0.2, r, val(0.03), [['laag', 1200]]), 0.36, 0.8); return o; },
+  kanon: (r) => { const o = baan(2.6); let p = 0; for (let i = 0; i < SR * 0.9; i++) { const t = i / SR; p += (38 + 95 * Math.exp(-t / 0.05)) / SR; o[i] += Math.sin(TAU * p) * 1.6 * Math.exp(-t / 0.22); } erbij(o, ruis(2.5, r, (t) => Math.min(1, t / 0.001) * (Math.exp(-t / 0.09) + 0.16 * Math.exp(-t / 0.7)), [['laag', (t) => 240 + 5200 * Math.exp(-t / 0.09), 0.6]]), 0, 2.6); return knijp(o, 1.8); },
+  inslag: (r) => { const o = baan(1.2); slagtonen(o, 0, [[70, 1.2, 0.1], [150, 0.8, 0.06]], r); erbij(o, ruis(0.6, r, val(0.09), [['laag', 1900]]), 0, 1.6); brokken(o, r, 0.03, 1.0, 16, 0.34); return knijp(o, 1.2); },
+  instort: (r) => { const o = baan(3.2); erbij(o, ruis(3.1, r, (t) => Math.min(1, t / 0.12) * (0.75 + 0.35 * Math.sin(t * 23) * Math.sin(t * 9.1)) * Math.exp(-Math.max(0, t - 0.8) / 0.6), [['laag', 420, 0.6]]), 0, 3); for (const t of [0, 0.35, 0.8, 1.25]) slagtonen(o, t, [[48 + r() * 20, 1.1, 0.2], [105, 0.7, 0.1]], r); brokken(o, r, 0.05, 2.9, 60, 0.42); erbij(o, ruis(2, r, (t) => Math.exp(-t / 0.5) * 0.4, [['band', 2300, 0.5]]), 0.2, 0.6); return knijp(o, 1.4); },
+  val: (r) => { const o = baan(0.4); slagtonen(o, 0.02, [[78, 1, 0.07], [150, 0.5, 0.04]], r); erbij(o, ruis(0.25, r, val(0.05, 0.01), [['laag', 800]]), 0, 1); slagtonen(o, 0.12, [[1500, 0.12, 0.06], [2700, 0.08, 0.05]], r); return o; },
+  // ---------- Dieren ----------
+  schaap: (r) => { const f = 235 + r() * 90, d = 0.55 + r() * 0.3; return keel(d + 0.05, (t) => f * (1 + 0.06 * Math.sin(t * TAU * 7.5) - 0.12 * t), [[640, 1, 5], [1350, 0.8, 6], [2500, 0.35, 7]], (t) => Math.min(1, t / 0.05) * Math.max(0, 1 - t / d) ** 0.6 * (0.62 + 0.38 * Math.sin(t * TAU * 7.5)), r, 0.16); },
+  paard: (r) => { const d = 1.15; return keel(d, (t) => (780 - 420 * t) * (1 + 0.1 * Math.sin(t * TAU * 11)), [[950, 1, 4], [1900, 0.7, 5], [3100, 0.3, 6]], (t) => Math.min(1, t / 0.06) * Math.max(0, 1 - t / d) * (0.6 + 0.4 * Math.sin(t * TAU * 11)), r, 0.4); },
+  kip: (r) => { const o = baan(0.9), n = 2 + (r() * 3 | 0); for (let i = 0; i < n; i++) { const l = i === n - 1, f = 420 + r() * 80; erbij(o, keel(l ? 0.26 : 0.09, (t) => f * (l ? 1.35 - t * 1.4 : 1.1 - t * 2), [[1100, 1, 5], [2300, 0.5, 6]], (t) => Math.min(1, t / 0.01) * Math.exp(-t / (l ? 0.1 : 0.035)), r, 0.15), i * (0.14 + r() * 0.05), 0.8); } return o; },
+  eend: (r) => { const o = baan(0.8), n = 2 + (r() * 2 | 0), f = 260 + r() * 40; for (let i = 0; i < n; i++) erbij(o, keel(0.17, (t) => f * (1.15 - t * 1.6), [[1050, 1, 4], [2100, 0.8, 5], [3000, 0.4, 5]], (t) => Math.min(1, t / 0.012) * Math.exp(-t / 0.07), r, 0.25), i * 0.21, 1 - i * 0.2); return o; },
+  hert: (r) => keel(0.5, (t) => (185 - 70 * t) * (1 + 0.02 * Math.sin(t * 160)), [[420, 1, 4], [980, 0.6, 5], [2200, 0.2, 6]], (t) => Math.min(1, t / 0.03) * Math.exp(-t / 0.18), r, 0.4),
+  vogel: (r) => { const o = baan(1.2), soort = r() * 4 | 0, n = 3 + (r() * 5 | 0), b = 2600 + r() * 1700; let t0 = 0; for (let i = 0; i < n; i++) { const d = 0.05 + r() * 0.08, f0 = b * (soort === 2 ? 1 + (i % 2) * 0.25 : 1 + (r() - 0.5) * 0.35), f1 = f0 * (soort === 0 ? 1.3 : soort === 1 ? 0.75 : 1 + (r() - 0.5) * 0.3); let p = 0; const s = Math.round(t0 * SR), m = Math.round(d * SR); for (let k = 0; k < m && s + k < o.length; k++) { const q = k / m; p += (f0 + (f1 - f0) * q + (soort === 3 ? Math.sin(k / SR * TAU * 38) * 260 : 0)) / SR; o[s + k] += Math.sin(TAU * p) * Math.sin(q * Math.PI) ** 0.8 * (0.7 + 0.3 * r()); } t0 += d + 0.03 + r() * 0.07; } return o; },
+  koekoek: () => { const o = baan(0.75), T = tabel([1, 0.16, 0.06]); erbij(o, toon(T, 660, 0.17, { op: 0.02, omh: (t) => Math.max(0, 1 - t / 0.17) ** 0.4 })); erbij(o, toon(T, 524, 0.28, { op: 0.02, omh: (t) => Math.max(0, 1 - t / 0.28) ** 0.5 }), 0.3); return o; },
+  hoef: (r) => { const o = baan(0.42); [0, 0.085, 0.19, 0.27].forEach((t, i) => { slagtonen(o, t + r() * 0.012, [[140, i % 2 ? 0.5 : 0.8, 0.022], [330, 0.35, 0.014]], r, 0.12); erbij(o, ruis(0.04, r, val(0.01), [['laag', 1100]]), t, 0.5); }); return o; },
+  // ---------- Meldingen ----------
+  knop: (r) => { const o = baan(0.12); slagtonen(o, 0, [[540, 0.7, 0.018], [1150, 0.4, 0.01]], r, 0.01); return o; },
+  fout: (r) => { const o = baan(0.35); slagtonen(o, 0, [[150, 0.9, 0.05], [310, 0.5, 0.03]], r, 0.01); slagtonen(o, 0.13, [[126, 0.9, 0.06], [262, 0.5, 0.03]], r, 0.01); return o; },
+  kiesvolk: (r) => { const o = baan(0.8); erbij(o, snaar(293.7, 0.7, { r, naklank: 0.99 }), 0, 0.8); erbij(o, snaar(440, 0.6, { r, naklank: 0.988 }), 0.07, 0.7); return o; },
+  kiesleger: (r) => { const o = baan(0.6); slagtonen(o, 0, [[98, 1, 0.09], [165, 0.5, 0.05]], r, 0.01); erbij(o, ruis(0.08, r, val(0.012), [['band', 1500, 0.8]]), 0, 0.4); metaal(o, 0.09, 2100, 0.16, 0.12, r); return o; },
+  bevel: (r) => { const o = baan(0.5); erbij(o, snaar(440, 0.45, { r, naklank: 0.985 }), 0, 0.7); erbij(o, snaar(587.3, 0.4, { r, naklank: 0.984 }), 0.06, 0.6); return o; },
+  aanval: (r) => { const o = baan(0.6); slagtonen(o, 0, [[92, 1, 0.08], [150, 0.5, 0.05]], r, 0.01); slagtonen(o, 0.11, [[92, 1, 0.1], [150, 0.5, 0.05]], r, 0.01); metaal(o, 0.11, 1800, 0.2, 0.16, r); return o; },
+  klaar: (r) => { const o = baan(1.6); [[293.7, 0], [370, 0.09], [440, 0.18], [587.3, 0.3]].forEach(([f, t]) => erbij(o, snaar(f, 1.2, { r, naklank: 0.995 }), t, 0.6)); klopje(o, 0, 420, 0.5, r); klopje(o, 0.1, 420, 0.4, r); return o; },
+  geleerd: (r) => { const o = baan(2.2); [440, 523.3, 587.3, 698.5, 880].forEach((f, i) => { erbij(o, snaar(f, 1.6, { r, helder: 0.7, naklank: 0.997 }), i * 0.075, 0.45); }); bel(o, 0.38, 880, 0.2, 0.5, r); return o; },
+  getraind: (r) => { const o = baan(0.9); bel(o, 0, 740, 0.4, 0.22, r); bel(o, 0.12, 988, 0.35, 0.25, r); return o; },
+  getraindleger: (r) => { const o = baan(1.1); erbij(o, HOORN(294, 0.24), 0, 0.7); erbij(o, HOORN(440, 0.5), 0.2, 0.8); void r; return o; },
+  alarm: (r) => { const o = baan(1.9); erbij(o, HOORN(220, 0.55), 0, 1); erbij(o, HOORN(293.7, 1.1), 0.5, 1); slagtonen(o, 0, [[80, 0.6, 0.12]], r); slagtonen(o, 0.5, [[80, 0.6, 0.12]], r); return o; },
+  tijdperk: (r) => { const o = baan(5.6), T = [[293.7, 0, 0.3], [293.7, 0.32, 0.14], [293.7, 0.48, 0.14], [440, 0.64, 0.62], [392, 1.28, 0.3], [440, 1.6, 0.3], [587.3, 1.92, 2.2]]; for (const [f, t, d] of T) { erbij(o, HOORN(f, d), t, 0.7); erbij(o, HOORN(f * 2 / 3, d), t, 0.42); } erbij(o, HOORN(146.8, 2.2), 1.92, 0.6); erbij(o, HOORN(370, 2.1), 1.95, 0.4); for (const t of [0, 0.64, 1.28, 1.92, 2.4, 2.88]) { slagtonen(o, t, [[70, 1.1, 0.2], [118, 0.5, 0.1]], r, 0.01); } bel(o, 1.92, 587.3, 0.4, 1.3, r); bel(o, 2.6, 440, 0.3, 1.2, r); bel(o, 3.2, 587.3, 0.3, 1.3, r); return o; },
+  klok: (r) => { const o = baan(4); bel(o, 0, 196, 0.8, 1.3, r); bel(o, 1.5, 196, 0.6, 1.2, r); return o; },
+  aambeeld: (r) => { const o = baan(0.9); metaal(o, 0, 1950, 0.45, 0.22, r); metaal(o, 0.24, 1950, 0.2, 0.14, r); return o; },
+  poort: (r) => { const o = baan(0.9), k = baan(0.7); let p = 0; for (let i = 0; i < k.length; i++) { p += (17 + 5 * r()) / SR; if (p > 1) { p -= 1; k[i] = 1; } } zeef(k, 'band', 1500, 2); erbij(o, k, 0, 2.5); erbij(o, ruis(0.75, r, (t) => 0.2 * Math.sin(Math.min(1, t / 0.75) * Math.PI), [['band', 420, 1]]), 0, 1); klopje(o, 0.72, 190, 0.8, r, 0.05); return o; },
+};
+const KOPER = tabel([1, 0.85, 0.62, 0.5, 0.34, 0.24, 0.16, 0.1, 0.07, 0.05]);
+function HOORN(f, d) { return zeef(toon(KOPER, f, d + 0.16, { op: 0.045, tril: 0.003, stemmen: [0, 0.003, -0.0025], omh: (t) => (0.8 + 0.2 * Math.min(1, t / 0.15)) * Math.max(0, Math.min(1, (d + 0.16 - t) / 0.14)) }), 'laag', (t) => 700 + 2300 * Math.min(1, t / 0.12), 0.8); }
+
+// Doorlopende geluiden als naadloze lus.
+const LUS = {
+  wind: (r) => lus(ruis(7, r, (t) => 0.55 + 0.25 * Math.sin(t * TAU / 6.5 * 2) + 0.2 * Math.sin(t * TAU / 6.5 * 3 + 1), [['band', 420, 0.5], ['laag', 900]])),
+  water: (r) => { const o = ruis(5, r, () => 0.35, [['band', 760, 0.4]]); for (let i = 0; i < 130; i++) { const t = r() * 4.9, f = 380 + r() * 900, d = 0.03 + r() * 0.05; let p = 0; const s = Math.round(t * SR), n = Math.min(o.length - s, Math.round(d * SR)); for (let k = 0; k < n; k++) { p += f * (1 + k / n * 0.6) / SR; o[s + k] += Math.sin(TAU * p) * Math.sin(k / n * Math.PI) * 0.07 * (0.4 + r()); } } return lus(o); },
+  vuur: (r) => { const o = ruis(4.5, r, () => 0.25, [['laag', 340]]); for (let i = 0; i < 120; i++) erbij(o, ruis(0.03, r, val(0.003 + r() * 0.006), [['band', 1200 + r() * 3200, 0.8]]), r() * 4.4, 0.3 + r() * 0.9); return lus(o); },
+};
+const VARIANTEN = { vogel: 10, hak: 4, mijn: 4, bouw: 4, zwaard: 5, klap: 3, schild: 3, boog: 3, pijlraak: 3, schaap: 3, kip: 3, pluk: 3, zaai: 3, brokken: 2, eend: 2, inslag: 2, hoef: 2, val: 2 };
+const NAMEN = Object.keys(R), LUSSEN = Object.keys(LUS);
+function maakEffect(naam, n = 0) { const r = maakRng(naam.length * 7919 + naam.charCodeAt(0) * 131 + n * 977 + 5); return LUS[naam] ? maat(LUS[naam](r), 0.7, 0.0001) : maat(R[naam](r)); }
+
+return { VARIANTEN, NAMEN, maakEffect };
+})();
+
+// ===== src/geluid/muziek.js =====
+const m27 = (() => {
+// Muziek: eigen melodieën, geschreven als noten, en de instrumenten die ze spelen. Alles wordt in code berekend.
+const { SR, baan, slagtonen, zeef, ruis, erbij, val, maat, snaar, tabel, toon } = m25;
+const { maakRng } = m4;
+
+const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+const NOOT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const midi = (t) => { const [, n, k, o] = /^([A-G])([#b]?)(\d)$/.exec(t); return NOOT[n] + (k === '#' ? 1 : k === 'b' ? -1 : 0) + (+o + 1) * 12; };
+// 'D4/3 E4/1 -/2 | ...' : noot en lengte in achtsten; - is rust, | is alleen voor de leesbaarheid.
+function lees(s) { const uit = []; let t = 0; for (const w of s.split(/[\s|]+/)) { if (!w) continue; const [n, l] = w.split('/'); if (n !== '-') uit.push({ t, l: +l, m: midi(n) }); t += +l; } return { noten: uit, lang: t }; }
+
+// ---------- Instrumenten ----------
+const vorm = (n, f) => tabel(Array.from({ length: n }, (_, i) => f(i + 1)));
+const T = { fluit: vorm(6, (h) => [1, 0.32, 0.14, 0.05, 0.03, 0.01][h - 1]), schalmei: vorm(22, (h) => (h < 3 ? 0.5 : h < 8 ? 1 : 0.5) / h ** 0.55), vedel: vorm(26, (h) => (h % 2 ? 1 : 0.72) / h ** 1.05), hoorn: vorm(12, (h) => [1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.14, 0.09, 0.06, 0.04, 0.02, 0.01][h - 1]), lier: vorm(30, (h) => 1 / h ** 0.75), orgel: tabel([1, 0.7, 0.25, 0.5, 0, 0.18, 0, 0.3, 0, 0, 0, 0.08]) };
+const LANG = 4.2;
+const INSTRUMENT = { // gain = onderlinge balans, plek = links/rechts, los = uitsterven na de noot, van/tot = bereik
+  luit: { gain: 0.55, plek: -0.25, los: 0.5, van: 38, tot: 84, maak: (f, r) => snaar(f, 2.2, { r, helder: 0.55, naklank: 0.9965 }) },
+  harp: { gain: 0.5, plek: 0.3, los: 1.4, van: 38, tot: 88, maak: (f, r) => snaar(f, 3, { r, helder: 0.34, naklank: 0.9982, plek: 0.42 }) },
+  fluit: { gain: 0.34, plek: 0.12, los: 0.09, van: 60, tot: 90, maak: (f, r) => toon(T.fluit, f, LANG, { op: 0.06, tril: 0.007, tempo: 4.9, adem: 0.09, r }) },
+  schalmei: { gain: 0.2, plek: 0.15, los: 0.05, van: 55, tot: 84, maak: (f, r) => zeef(toon(T.schalmei, f, LANG, { op: 0.025, tril: 0.005, r }), 'laag', 3400) },
+  vedel: { gain: 0.26, plek: -0.12, los: 0.14, van: 38, tot: 84, maak: (f, r) => zeef(toon(T.vedel, f, LANG, { op: 0.11, tril: 0.006, stemmen: [0, 0.0035, -0.003], r }), 'laag', 2300) },
+  hoorn: { gain: 0.34, plek: 0.2, los: 0.12, van: 38, tot: 76, maak: (f, r) => zeef(toon(T.hoorn, f, LANG, { op: 0.07, tril: 0.003, stemmen: [0, 0.002], r }), 'laag', (t) => 600 + 1500 * Math.min(1, t / 0.25)) },
+  lier: { gain: 0.13, plek: 0, los: 0.3, van: 36, tot: 70, maak: (f, r) => { const x = zeef(toon(T.lier, f, LANG, { op: 0.2, tril: 0.002, stemmen: [0, 0.0015], r }), 'laag', 1500); for (let i = 0; i < x.length; i++) x[i] *= 0.86 + 0.14 * Math.sin(i / SR * 21); return x; } },
+  koor: { gain: 0.26, plek: 0, los: 0.5, van: 45, tot: 82, maak: (f, r) => { const b = toon(T.lier, f, LANG, { op: 0.35, tril: 0.008, tempo: 4.6, vanaf: 0.1, stemmen: [0, 0.006, -0.005, 0.0025], r }), o = baan(LANG); for (const [z, a, q] of [[620, 1, 4], [1050, 0.7, 5], [2600, 0.22, 6]]) erbij(o, zeef(Float32Array.from(b), 'band', z, q), 0, a); erbij(o, zeef(b, 'laag', 420), 0, 0.5); return o; } },
+  orgel: { gain: 0.17, plek: 0, los: 0.2, van: 36, tot: 88, maak: (f, r) => toon(T.orgel, f, LANG, { op: 0.05, tril: 0, stemmen: [0, 0.0012], r }) },
+  klok: { gain: 0.2, plek: 0.1, los: 2, van: 55, tot: 84, maak: (f, r) => { const o = baan(3.4); slagtonen(o, 0, [[f * 0.5, 0.5, 1.2], [f, 1, 0.95], [f * 1.19, 0.4, 0.6], [f * 1.5, 0.3, 0.45], [f * 2, 0.5, 0.45], [f * 2.6, 0.2, 0.25]], r, 0.0008); return o; } },
+};
+const SLAG = {
+  trom: (r) => { const o = baan(0.8); slagtonen(o, 0, [[74, 1, 0.16], [118, 0.6, 0.1], [186, 0.35, 0.06], [260, 0.2, 0.04]], r, 0.01); erbij(o, ruis(0.05, r, val(0.01), [['laag', 1800]]), 0, 0.4); return o; },
+  tik: (r) => { const o = baan(0.3); slagtonen(o, 0, [[210, 0.8, 0.05], [390, 0.5, 0.035], [640, 0.3, 0.02]], r, 0.02); erbij(o, ruis(0.05, r, val(0.008), [['band', 2200, 0.8]]), 0, 0.6); return o; },
+  bellen: (r) => { const o = baan(0.35); for (let i = 0; i < 5; i++) slagtonen(o, i * 0.012, [[4200 + r() * 2500, 0.3, 0.05], [6800 + r() * 2000, 0.2, 0.04]], r, 0.05); erbij(o, ruis(0.12, r, val(0.03), [['hoog', 5000]]), 0, 0.4); return o; },
+  pauk: (r) => { const o = baan(1.8); slagtonen(o, 0, [[73.4, 1, 0.42], [110, 0.6, 0.3], [147, 0.35, 0.2], [184, 0.2, 0.12]], r, 0.003); erbij(o, ruis(0.08, r, val(0.015), [['laag', 900]]), 0, 0.5); return o; },
+};
+const SLAGGAIN = { trom: 0.5, tik: 0.3, bellen: 0.13, pauk: 0.55 };
+const STAP = 4; // een berekende noot dient voor vier halve tonen
+const basisnoot = (naam, m) => { const I = INSTRUMENT[naam]; return Math.min(I.tot, Math.max(I.van, Math.round((m - I.van) / STAP) * STAP + I.van)); };
+function maakNoot(naam, m) { const r = maakRng(m * 71 + naam.length * 13); return SLAG[naam] ? maat(SLAG[naam](r)) : maat(INSTRUMENT[naam].maak(hz(m), r), 0.9, 0.05); }
+
+// ---------- Stukken ----------
+// akk: een akkoord per maat. slag: ritme per achtste. delen: welke melodie, en wie er dan meespeelt.
+const AKK = { Dm: [50, 57, 62, 65], D: [50, 57, 62, 66], C: [48, 55, 60, 64], F: [53, 57, 60, 65], Am: [45, 52, 57, 60], A: [45, 52, 57, 61], G: [43, 50, 55, 59], Gm: [43, 50, 55, 58], Em: [52, 55, 59, 64], Bb: [46, 53, 58, 62] };
+const STUKKEN = {
+  titel: { naam: 'Van riet tot troon', tel: 0.36, maat: 8, wijs: {
+    A: ['D4/3 E4/1 F4/2 A4/2 | G4/3 F4/1 E4/4 | F4/2 G4/2 A4/2 C5/2 | A4/6 -/2 | D5/3 C5/1 A4/2 G4/2 | F4/2 G4/2 A4/4 | G4/2 F4/1 E4/1 D4/2 C4/2 | D4/8', 'Dm C F Am Dm F C Dm'],
+    B: ['F4/2 A4/2 C5/3 B4/1 | A4/2 G4/2 A4/4 | D5/2 E5/2 F5/3 E5/1 | D5/2 C5/2 D5/4 | C5/3 B4/1 A4/2 G4/2 | A4/2 F4/2 G4/4 | F4/2 E4/2 D4/2 E4/2 | D4/8', 'F Am Dm Dm C F Dm Dm'] },
+    delen: [['A', { harp: 'golf' }], ['A', { fluit: 'wijs', harp: 'golf', vedel: 'lang' }], ['B', { vedel: 'wijs', harp: 'golf', koor: 'lang', pauk: 'x.......' }], ['A', { hoorn: 'wijs-12', vedel: 'lang', harp: 'golf', pauk: 'x...x...' }]] },
+  hoeve: { naam: 'Rook boven de hoeve', tel: 0.3, maat: 6, bourdon: [38, 45], wijs: {
+    A: ['A4/3 G4/1 A4/2 | C5/3 A4/3 | G4/3 E4/1 G4/2 | A4/6 | A4/3 G4/1 E4/2 | D4/3 E4/3 | G4/2 E4/1 D4/2 C4/1 | D4/6', 'Dm F C Am Am Dm C Dm'],
+    B: ['D5/3 C5/1 D5/2 | E5/3 C5/3 | D5/2 C5/1 A4/3 | G4/6 | A4/3 C5/1 A4/2 | G4/3 E4/3 | D4/2 E4/1 G4/2 E4/1 | D4/6', 'Dm C Dm G F C G Dm'],
+    C: ['D4/3 F4/3 | E4/3 C4/3 | D4/2 E4/1 F4/2 G4/1 | A4/6 | C5/2 A4/1 G4/3 | F4/2 G4/1 E4/3 | D4/3 C4/3 | D4/6', 'Dm C Dm Am F Dm G Dm'] },
+    delen: [['A', { luit: 'golf', lier: 'bourdon' }], ['A', { fluit: 'wijs', luit: 'golf' }], ['B', { fluit: 'wijs', luit: 'golf', trom: 'x..x..' }], ['C', { luit: 'wijs', lier: 'bourdon', trom: 'x..x.x' }], ['A', { fluit: 'wijs', luit: 'golf', vedel: 'lang', trom: 'x..x..' }], ['C', { luit: 'wijs', lier: 'bourdon' }]] },
+  burcht: { naam: 'De wacht op de muur', tel: 0.235, maat: 6, bourdon: [45, 52], wijs: {
+    A: ['A4/2 B4/1 C5/1 B4/2 | A4/2 E4/4 | G4/2 A4/1 B4/1 G4/2 | A4/6 | C5/2 D5/1 E5/1 D5/2 | C5/2 A4/4 | B4/2 G4/2 B4/2 | A4/6', 'Am Am G Am C F G Am'],
+    B: ['E5/3 D5/1 C5/2 | D5/3 C5/1 B4/2 | C5/3 B4/1 A4/2 | G4/2 E4/4 | A4/2 C5/2 E5/2 | D5/2 B4/2 G4/2 | A4/1 B4/1 C5/1 B4/1 G4/2 | A4/6', 'C G Am Em Am G F Am'],
+    C: ['E4/2 A4/2 A4/2 | G4/1 F4/1 E4/4 | D4/2 F4/2 A4/2 | G4/2 E4/4 | E4/2 A4/2 C5/2 | B4/1 A4/1 G4/4 | F4/2 D4/2 E4/2 | A4/6', 'Am C Dm Em Am G Dm Am'] },
+    delen: [['A', { luit: 'wijs', bellen: 'x.....' }], ['A', { luit: 'wijs', vedel: 'lang', tik: 'x.x.xx', bellen: 'x...x.' }], ['B', { vedel: 'wijs', luit: 'golf', trom: 'x...x.', tik: '..x..x' }], ['C', { luit: 'wijs', lier: 'bourdon' }], ['B', { fluit: 'wijs', vedel: 'wijs-12', luit: 'golf', trom: 'x.x.x.', bellen: '..x..x' }], ['A', { luit: 'wijs', vedel: 'lang' }]] },
+  steden: { naam: 'Marktdag onder de trapgevels', tel: 0.185, maat: 6, bourdon: [43, 50], wijs: {
+    A: ['G4/2 A4/1 B4/2 C5/1 | D5/2 B4/1 G4/3 | F4/2 G4/1 A4/2 B4/1 | C5/2 A4/1 F4/3 | G4/2 A4/1 B4/2 C5/1 | D5/2 E5/1 D5/3 | C5/2 B4/1 A4/2 F4/1 | G4/6', 'G G F F G G F G'],
+    B: ['D5/1 D5/1 D5/1 E5/2 D5/1 | C5/1 C5/1 C5/1 D5/2 C5/1 | B4/2 D5/1 C5/2 A4/1 | B4/3 G4/3 | D5/2 F5/1 E5/2 D5/1 | C5/2 E5/1 D5/2 C5/1 | B4/2 A4/1 G4/1 A4/1 F4/1 | G4/6', 'G C G G Dm C G G'],
+    C: ['B4/3 G4/3 | A4/3 F4/3 | G4/2 A4/1 B4/3 | C5/3 A4/3 | D5/3 B4/3 | C5/2 B4/1 A4/3 | G4/2 F4/1 A4/2 F4/1 | G4/6', 'G F G F G Am C G'] },
+    delen: [['A', { luit: 'wijs', lier: 'bourdon', tik: 'x.xx.x' }], ['A', { schalmei: 'wijs', luit: 'golf', trom: 'x..x..', tik: 'x.xx.x' }], ['B', { schalmei: 'wijs', lier: 'bourdon', trom: 'x..x.x', bellen: 'x.xx.x' }], ['C', { vedel: 'wijs', harp: 'golf' }], ['A', { fluit: 'wijs+12', luit: 'golf', tik: 'x.xx.x', bellen: '..x..x' }], ['B', { schalmei: 'wijs', vedel: 'lang', luit: 'golf', trom: 'x..x.x', bellen: 'x.xx.x' }], ['C', { harp: 'wijs', vedel: 'lang' }]] },
+  hertogen: { naam: 'Hof van de hertog', tel: 0.31, maat: 8, wijs: {
+    A: ['A4/4 D5/4 | C5/2 B4/2 A4/4 | G4/2 A4/2 B4/2 G4/2 | A4/8 | F4/4 A4/4 | G4/2 F4/2 E4/4 | F4/2 E4/2 D4/2 C4/2 | D4/8', 'Dm F G Am Dm C F Dm'],
+    B: ['D5/3 E5/1 F5/4 | E5/2 D5/2 C5/4 | D5/2 C5/2 B4/2 D5/2 | C5/4 A4/4 | A4/3 B4/1 C5/4 | B4/2 A4/2 G4/4 | A4/2 F4/2 E4/2 C4/2 | D4/8', 'Dm C G F Am G F Dm'],
+    C: ['D4/3 E4/1 F4/2 A4/2 | G4/3 F4/1 E4/4 | F4/2 G4/2 A4/2 C5/2 | A4/6 -/2 | D5/3 C5/1 A4/2 G4/2 | F4/2 G4/2 A4/4 | G4/2 F4/1 E4/1 D4/2 C4/2 | D4/8', 'Dm C F Am Dm F C Dm'] },
+    delen: [['A', { harp: 'golf', orgel: 'lang' }], ['A', { vedel: 'wijs', harp: 'golf', koor: 'lang' }], ['B', { hoorn: 'wijs-12', vedel: 'lang', harp: 'golf', pauk: 'x...x...', klok: 'eerst' }], ['C', { luit: 'wijs', harp: 'golf' }], ['B', { vedel: 'wijs', koor: 'lang', orgel: 'lang', harp: 'golf', pauk: 'x.......' }], ['C', { fluit: 'wijs', harp: 'golf', vedel: 'lang' }]] },
+  gevecht: { naam: 'Schildmuur', tel: 0.19, maat: 8, bourdon: [38, 45], wijs: {
+    A: ['D4/4 A4/4 | Bb4/4 A4/4 | G4/4 F4/2 G4/2 | A4/8 | D5/4 C5/4 | Bb4/4 A4/4 | G4/2 F4/2 E4/4 | D4/8', 'Dm Bb Gm Am Dm Gm C Dm'],
+    B: ['D4/2 D4/1 E4/1 F4/2 D4/2 | F4/2 F4/1 G4/1 A4/2 F4/2 | G4/2 G4/1 A4/1 Bb4/2 G4/2 | A4/2 G4/1 F4/1 E4/4 | D4/2 D4/1 E4/1 F4/2 A4/2 | Bb4/2 A4/1 G4/1 A4/4 | G4/1 F4/1 E4/2 F4/1 E4/1 C4/2 | D4/8', 'Dm F Gm Am Dm Gm C Dm'] },
+    delen: [['A', { lier: 'bourdon', trom: 'x..x..x.', pauk: 'x.......' }], ['A', { hoorn: 'wijs-12', lier: 'bourdon', trom: 'x..x..x.', tik: 'x.xxx.xx', pauk: 'x...x...' }], ['B', { vedel: 'wijs', luit: 'golf', trom: 'x..x..x.', tik: 'x.xxx.xx' }], ['A', { hoorn: 'wijs-12', koor: 'lang', trom: 'x.xx.xx.', pauk: 'x...x.x.' }], ['B', { vedel: 'wijs', schalmei: 'wijs', lier: 'bourdon', trom: 'x..x..x.', tik: 'x.xxx.xx', pauk: 'x.......' }]] },
+  winst: { naam: 'Overwinning', tel: 0.27, maat: 8, eenmaal: true, wijs: { A: ['D4/2 F4/1 A4/1 D5/4 | C5/2 D5/2 E5/2 C5/2 | F5/3 E5/1 D5/2 C5/2 | D5/8', 'Dm C F D'] }, delen: [['A', { hoorn: 'wijs-12', vedel: 'wijs', harp: 'golf', koor: 'lang', pauk: 'x.x.x...', klok: 'eerst' }]] },
+  verlies: { naam: 'Nederlaag', tel: 0.42, maat: 8, eenmaal: true, wijs: { A: ['A4/3 G4/1 F4/4 | E4/3 D4/1 C4/4 | F4/2 E4/2 D4/2 C4/2 | D4/8', 'Dm C Bb Dm'] }, delen: [['A', { vedel: 'wijs', koor: 'lang', harp: 'golf', pauk: 'x.......' }]] },
+};
+const TIJDPERKSTUK = ['hoeve', 'burcht', 'steden', 'hertogen'];
+
+// Zet een deel van een stuk om in losse noten: { t, l (seconden), i (instrument), m, v }.
+function speelDeel(stuk, nr, r) {
+  const S = STUKKEN[stuk], [w, wie] = S.delen[nr % S.delen.length], [tekst, akkT] = S.wijs[w], W = lees(tekst), akk = akkT.split(' ').map((a) => AKK[a]), M = S.maat, uit = [], q = S.tel;
+  const los = () => (r() - 0.5) * 0.014, zet = (t, l, i, m, v) => uit.push({ t: Math.max(0, t * q + los()), l: l * q, i, m, v: v * (0.9 + r() * 0.2) });
+  for (const [i, hoe] of Object.entries(wie)) {
+    if (hoe.startsWith('wijs')) { const op = +hoe.slice(4) || 0; for (const n of W.noten) { zet(n.t, n.l * 0.96, i, n.m + op, n.t % M === 0 ? 1 : 0.84); if ((i === 'luit' || i === 'fluit') && n.l >= 4 && r() < 0.35) zet(n.t - 0.28, 0.26, i, n.m + op + 2, 0.45); } }
+    else if (hoe === 'golf') akk.forEach((a, b) => { const P = M === 6 ? [0, 1, 2, 3, 2, 1] : [0, 1, 2, 3, 2, 1, 2, 1]; P.forEach((p, k) => zet(b * M + k, 2.6, i, a[p] + (i === 'harp' && k && p > 1 ? 12 : 0), k ? 0.42 : 0.62)); });
+    else if (hoe === 'lang') akk.forEach((a, b) => { zet(b * M, M * 0.99, i, a[0] < 45 ? a[0] + 12 : a[0], 0.5); zet(b * M, M * 0.99, i, a[2], 0.42); if (i === 'koor') zet(b * M, M * 0.99, i, a[3], 0.42); });
+    else if (hoe === 'bourdon') for (let b = 0; b < akk.length; b += 2) for (const m of S.bourdon) zet(b * M, M * 2, i, m, 0.8);
+    else if (hoe === 'eerst') { zet(0, 8, i, 62, 0.8); zet(4 * M, 8, i, 69, 0.6); }
+    else for (let b = 0; b < akk.length; b++) for (let k = 0; k < M; k++) if (hoe[k] === 'x') zet(b * M + k, 1, i, 60, k ? 0.62 + r() * 0.16 : 1);
+  }
+  return { noten: uit.sort((a, b) => a.t - b.t), lang: W.lang * q };
+}
+
+return { hz, midi, lees, INSTRUMENT, SLAGGAIN, basisnoot, maakNoot, STUKKEN, TIJDPERKSTUK, speelDeel };
+})();
+
+// ===== src/geluid/geluid.js =====
 const m24 = (() => {
+// Speelt alle geluid af: effecten op hun plek in het beeld, omgevingsgeluid en muziek die meegaat met tijdperk en strijd.
+const { SR } = m25;
+const { maakEffect, VARIANTEN } = m26;
+const { STUKKEN, TIJDPERKSTUK, INSTRUMENT, SLAGGAIN, speelDeel, maakNoot, basisnoot, hz } = m27;
+const { GROND } = m3;
+const { BALANS } = m1;
+
+const WERKCODE = "'use strict';\n(() => {\n// ===== src/kern/rng.js =====\nconst m3 = (() => {\n// Herhaalbare toevalsgetallen: dezelfde kiem geeft altijd dezelfde wereld.\nfunction maakRng(kiem) {\n  let s = kiem >>> 0;\n  return function () {\n    s = (s + 0x6D2B79F5) >>> 0;\n    let t = s;\n    t = Math.imul(t ^ (t >>> 15), t | 1);\n    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);\n    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;\n  };\n}\n\nfunction hash2(ix, iy, kiem) {\n  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(kiem, 1274126177);\n  h = Math.imul(h ^ (h >>> 13), 1274126177);\n  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;\n}\n\n// Vloeiende ruis tussen -1 en 1.\nfunction ruis2(x, y, kiem) {\n  const ix = Math.floor(x), iy = Math.floor(y);\n  const fx = x - ix, fy = y - iy;\n  const ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10), uy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);\n  const a = hash2(ix, iy, kiem), b = hash2(ix + 1, iy, kiem);\n  const c = hash2(ix, iy + 1, kiem), d = hash2(ix + 1, iy + 1, kiem);\n  return (a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy) * 2 - 1;\n}\n\nfunction fbm(x, y, kiem, octaven = 4) {\n  let s = 0, a = 0.5, f = 1;\n  for (let i = 0; i < octaven; i++) { s += a * ruis2(x * f, y * f, kiem + i * 17); a *= 0.5; f *= 2.03; }\n  return s;\n}\n\nconst klem = (v, a, b) => (v < a ? a : v > b ? b : v);\nconst meng = (a, b, t) => a + (b - a) * t;\nconst glad = (a, b, v) => { const t = klem((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };\n\nreturn { maakRng, ruis2, fbm, klem, meng, glad };\n})();\n\n// ===== src/geluid/golf.js =====\nconst m2 = (() => {\n// Rekenwerk voor geluid: alles ontstaat uit ruis, trillende staven, snaren en golftabellen. Geen opnames.\nconst { maakRng } = m3;\n\nconst SR = 32000;\nconst TAU = Math.PI * 2;\nconst baan = (sec) => new Float32Array(Math.ceil(sec * SR));\n\n// Uitstervende tonen, zoals hout, steen of metaal klinkt als je erop slaat: [toonhoogte, sterkte, naklank in s].\nfunction slagtonen(o, t0, lijst, r, los = 0.02) {\n  const s0 = Math.round(t0 * SR); for (const [f0, a, d] of lijst) { const f = f0 * (1 + (r() - 0.5) * 2 * los), w = TAU * f / SR, p = r() * 0.6, k = Math.exp(-1 / (d * SR)), n = Math.min(o.length - s0, Math.round(d * 7 * SR)); let e = a; for (let i = 0; i < n; i++) { o[s0 + i] += Math.sin(w * i + p) * e * Math.min(1, i / 14); e *= k; } }\n}\n// Filter van de tweede orde: 'laag', 'hoog' of 'band'. f mag een functie van de tijd zijn.\nfunction zeef(x, soort, f, q = 0.7) {\n  let a = 0, b = 0, c = 0, d = 0, b0, b1, b2, a1, a2; const vast = typeof f !== 'function';\n  const reken = (hz) => { const w = TAU * Math.min(hz, SR * 0.45) / SR, s = Math.sin(w) / (2 * q), co = Math.cos(w), g = 1 / (1 + s); if (soort === 'laag') { b0 = b2 = (1 - co) / 2 * g; b1 = (1 - co) * g; } else if (soort === 'hoog') { b0 = b2 = (1 + co) / 2 * g; b1 = -(1 + co) * g; } else { b0 = s * g; b1 = 0; b2 = -s * g; } a1 = -2 * co * g; a2 = (1 - s) * g; };\n  if (vast) reken(f); for (let i = 0; i < x.length; i++) { if (!vast && i % 32 === 0) reken(f(i / SR)); const v = x[i], y = b0 * v + b1 * a + b2 * b - a1 * c - a2 * d; b = a; a = v; d = c; c = y; x[i] = y; } return x;\n}\n// Ruis met een verloop: omh(t) geeft de sterkte.\nfunction ruis(sec, r, omh, zeven = []) { const x = baan(sec); for (let i = 0; i < x.length; i++) x[i] = r() * 2 - 1; for (const z of zeven) zeef(x, ...z); for (let i = 0; i < x.length; i++) x[i] *= omh(i / SR); return x; }\nconst erbij = (o, x, t0 = 0, g = 1) => { const s = Math.round(t0 * SR); for (let i = 0; i < x.length && s + i < o.length; i++) if (s + i >= 0) o[s + i] += x[i] * g; return o; };\nconst val = (d, op = 0.002) => (t) => Math.min(1, t / op) * Math.exp(-t / d);\nfunction maat(x, piek = 0.9, uit = 0.012) { let m = 1e-9; for (const v of x) m = Math.max(m, Math.abs(v)); const n = Math.min(x.length, Math.round(uit * SR)); for (let i = 0; i < x.length; i++) x[i] *= piek / m * Math.min(1, (x.length - i) / n); return x; }\nconst knijp = (x, h) => { for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * h) / Math.tanh(h); return x; };\n// Lus zonder naad: het einde loopt over in het begin.\nfunction lus(x, over = 0.5) { const n = Math.round(over * SR), L = x.length - n, u = new Float32Array(L); for (let i = 0; i < L; i++) { const f = i < n ? i / n : 1; u[i] = x[i] * Math.sqrt(f) + (i < n ? x[L + i] * Math.sqrt(1 - f) : 0); } return u; }\n\n// Getokkelde snaar: een ruisgolfje dat rondloopt en langzaam doffer wordt.\nfunction snaar(f, sec, { helder = 0.5, naklank = 0.996, r = maakRng(7), plek = 0.18 } = {}) {\n  const o = baan(sec), P = SR / f - 0.5, N = Math.floor(P), fr = P - N, C = (1 - fr) / (1 + fr), d = new Float32Array(N); let lp = 0; for (let i = 0; i < N; i++) { lp += (r() * 2 - 1 - lp) * helder; d[i] = lp; }\n  const k = Math.max(1, Math.round(N * plek)), e = d.map((v, i) => v - d[(i + k) % N]); let i = 0, vor = 0, ax = 0, ay = 0; for (let n = 0; n < o.length; n++) { const v = e[i], g = (v * 0.5 + vor * 0.5) * naklank; vor = v; const y = C * g + ax - C * ay; ax = g; ay = y; e[i] = y; o[n] = v; i = (i + 1) % N; } return o;\n}\n// Golftabel uit boventonen, en een aangehouden toon met trilling daarin.\nfunction tabel(boven) { const T = new Float32Array(2049); boven.forEach((a, n) => { if (a) for (let i = 0; i <= 2048; i++) T[i] += Math.sin(TAU * (n + 1) * i / 2048 + n * 0.7) * a; }); let m = 0; for (const v of T) m = Math.max(m, Math.abs(v)); return T.map((v) => v / m); }\nfunction toon(T, f, sec, { op = 0.05, tril = 0.004, tempo = 5.2, vanaf = 0.35, stemmen = [0], r = maakRng(3), adem = 0, omh = null } = {}) {\n  const o = baan(sec); for (const st of stemmen) { let p = r() * 2048, w = r() * 6; for (let i = 0; i < o.length; i++) { const t = i / SR, v = tril * Math.min(1, Math.max(0, (t - vanaf) / 0.5)); w += TAU * tempo / SR; p += f * (1 + st + Math.sin(w) * v) * 2048 / SR; while (p >= 2048) p -= 2048; const q = p | 0; o[i] += (T[q] + (T[q + 1] - T[q]) * (p - q)) / stemmen.length; } }\n  if (adem) erbij(o, ruis(sec, r, () => adem, [['band', Math.min(f * 2.5, 6000), 1.2]])); for (let i = 0; i < o.length; i++) { const t = i / SR; o[i] *= Math.min(1, t / op) ** 1.3 * (omh ? omh(t) : 1); } return o;\n}\n\nreturn { SR, TAU, baan, slagtonen, zeef, ruis, erbij, val, maat, knijp, lus, snaar, tabel, toon };\n})();\n\n// ===== src/geluid/effecten.js =====\nconst m1 = (() => {\n// Alle geluidseffecten, elk uitgerekend door een klein recept. r is een eigen dobbelsteen, zodat elke variant iets anders klinkt.\nconst { SR, TAU, baan, slagtonen, zeef, ruis, erbij, val, maat, knijp, lus, snaar, tabel, toon } = m2;\nconst { maakRng } = m3;\n\nconst ZAAG = tabel(Array.from({ length: 24 }, (_, n) => 1 / (n + 1)));\n// Stemachtig geluid: een zaagtand door de klanken van een keel en bek.\nfunction keel(sec, f, vormen, omh, r, hees = 0.1) { const o = baan(sec); let p = 0; for (let i = 0; i < o.length; i++) { p += f(i / SR) / SR; p -= p | 0; o[i] = (1 - 2 * p) * 0.6 + (r() * 2 - 1) * hees; } const u = baan(sec); for (const [hz, a, q] of vormen) erbij(u, zeef(Float32Array.from(o), 'band', hz, q || 6), 0, a); for (let i = 0; i < u.length; i++) u[i] *= omh(i / SR); return u; }\nconst klopje = (o, t, f, a, r, d = 0.03) => { slagtonen(o, t, [[f, a, d], [f * 2.3, a * 0.5, d * 0.6], [f * 4.1, a * 0.25, d * 0.35]], r, 0.05); erbij(o, ruis(0.02, r, val(0.004)), t, a * 0.5); };\nconst brokken = (o, r, van, tot, n, a) => { for (let i = 0; i < n; i++) { const t = van + (tot - van) * r() ** 1.4; klopje(o, t, 160 + r() * 700, a * (0.3 + r() * 0.7) * (1 - (t - van) / (tot - van) * 0.7), r, 0.015 + r() * 0.03); } };\nconst bel = (o, t, f, a, d, r) => slagtonen(o, t, [[f * 0.5, a * 0.5, d * 1.3], [f, a, d], [f * 1.19, a * 0.5, d * 0.7], [f * 1.5, a * 0.35, d * 0.55], [f * 2, a * 0.6, d * 0.5], [f * 2.61, a * 0.25, d * 0.3], [f * 3.4, a * 0.16, d * 0.2]], r, 0.001);\nconst metaal = (o, t, f, a, d, r) => { slagtonen(o, t, [1, 1.31, 1.47, 1.83, 2.09, 2.38, 2.56, 3.02, 3.39, 4.08, 4.71, 5.27, 6.13].flatMap((q, n) => [[f * q, a * 0.6 / (1 + n * 0.22), d / (1 + n * 0.3)], [f * q * 1.011, a * 0.45 / (1 + n * 0.22), d * 0.8 / (1 + n * 0.3)]]), r, 0.03); erbij(o, ruis(d * 2, r, val(d * 0.35), [['band', f * 2.4, 0.9]]), t, a * 0.8); };\n\nconst R = {\n  // ---------- Werk ----------\n  hak: (r) => { const o = baan(0.4); slagtonen(o, 0, [[165, 0.9, 0.05], [390, 0.8, 0.035], [710, 0.5, 0.022], [1180, 0.35, 0.014]], r, 0.06); erbij(o, ruis(0.12, r, val(0.014), [['band', 2300, 0.8]]), 0, 1.5); brokken(o, r, 0.05, 0.3, 4, 0.12); return o; },\n  mijn: (r) => { const o = baan(0.5); slagtonen(o, 0, [[2050, 0.55, 0.05], [3350, 0.45, 0.04], [4900, 0.28, 0.03], [330, 0.6, 0.02]], r, 0.05); erbij(o, ruis(0.08, r, val(0.01), [['hoog', 2600]]), 0, 0.9); brokken(o, r, 0.06, 0.42, 7, 0.16); return o; },\n  bouw: (r) => { const o = baan(0.3); slagtonen(o, 0, [[250, 0.8, 0.03], [620, 0.7, 0.024], [1350, 0.5, 0.02], [2700, 0.35, 0.035]], r, 0.06); erbij(o, ruis(0.05, r, val(0.006), [['hoog', 1500]]), 0, 0.8); return o; },\n  zaai: (r) => ruis(0.42, r, (t) => Math.sin(Math.min(1, t / 0.42) * Math.PI) ** 2 * (0.7 + 0.3 * Math.sin(t * 90)), [['band', 1500, 0.7], ['laag', 3600]]),\n  pluk: (r) => { const o = baan(0.35); for (let i = 0; i < 5; i++) erbij(o, ruis(0.07, r, val(0.016, 0.006), [['band', 2600 + r() * 2200, 1]]), r() * 0.24, 0.5 + r() * 0.5); return o; },\n  slacht: (r) => { const o = baan(0.3); slagtonen(o, 0, [[120, 0.8, 0.05], [260, 0.4, 0.03]], r); erbij(o, ruis(0.14, r, val(0.035), [['laag', 900]]), 0, 0.9); return o; },\n  boomval: (r) => { const o = baan(2.3); let p = 0; const k = baan(0.9); for (let i = 0; i < k.length; i++) { const t = i / SR; p += (34 + 26 * Math.sin(t * 7) + t * 60) / SR; if (p > 1) { p -= 1; k[i] = 0.6 + r() * 0.4; } } zeef(k, 'band', 640, 3); erbij(o, k, 0, 5); erbij(o, ruis(1.4, r, (t) => Math.min(1, t / 0.5) ** 2 * Math.exp(-Math.max(0, t - 0.6) / 0.22), [['band', 2600, 0.5]]), 0.55, 0.7); slagtonen(o, 1.15, [[52, 1.5, 0.16], [96, 0.9, 0.1], [210, 0.5, 0.05]], r); erbij(o, ruis(0.7, r, val(0.15), [['laag', 700]]), 1.14, 1.6); brokken(o, r, 1.2, 2.1, 12, 0.24); return o; },\n  lever: (r) => { const o = baan(0.35); slagtonen(o, 0, [[95, 0.8, 0.05], [190, 0.4, 0.03]], r); erbij(o, ruis(0.16, r, val(0.04), [['laag', 1300]]), 0, 0.8); brokken(o, r, 0.03, 0.22, 4, 0.2); return o; },\n  // ---------- Gevecht ----------\n  zwaard: (r) => { const o = baan(0.8); metaal(o, 0, 1350 + r() * 500, 0.5, 0.14 + r() * 0.08, r); if (r() < 0.5) metaal(o, 0.05 + r() * 0.03, 1700 + r() * 500, 0.3, 0.1, r); erbij(o, ruis(0.05, r, val(0.007), [['hoog', 2600]]), 0, 0.8); return o; },\n  klap: (r) => { const o = baan(0.3); slagtonen(o, 0, [[115, 1, 0.045], [240, 0.7, 0.03], [520, 0.4, 0.018]], r, 0.08); erbij(o, ruis(0.08, r, val(0.012), [['band', 900, 0.7]]), 0, 1.3); return o; },\n  schild: (r) => { const o = baan(0.4); slagtonen(o, 0, [[180, 0.9, 0.05], [430, 0.7, 0.04], [880, 0.35, 0.03]], r, 0.06); metaal(o, 0, 2300, 0.13, 0.07, r); erbij(o, ruis(0.05, r, val(0.008), [['hoog', 1200]]), 0, 0.7); return o; },\n  boog: (r) => { const o = baan(0.45), f = 150 + r() * 25; erbij(o, snaar(f, 0.3, { helder: 0.7, naklank: 0.93, r }), 0, 1.4); erbij(o, ruis(0.28, r, (t) => Math.exp(-(((t - 0.09) / 0.055) ** 2)), [['band', (t) => 1500 + t * 5200, 1.4]]), 0, 0.7); return o; },\n  kruisboog: (r) => { const o = baan(0.5); slagtonen(o, 0, [[310, 0.9, 0.03], [820, 0.7, 0.022], [1900, 0.5, 0.018]], r, 0.05); erbij(o, snaar(105, 0.3, { helder: 0.9, naklank: 0.9, r }), 0.004, 1.5); erbij(o, ruis(0.25, r, (t) => Math.exp(-(((t - 0.07) / 0.04) ** 2)), [['band', 3200, 1.2]]), 0, 0.7); return o; },\n  pijlraak: (r) => { const o = baan(0.22); slagtonen(o, 0, [[290, 0.9, 0.025], [680, 0.5, 0.015]], r, 0.1); erbij(o, ruis(0.05, r, val(0.007), [['band', 1800, 0.8]]), 0, 0.9); return o; },\n  ram: (r) => { const o = baan(0.9); slagtonen(o, 0, [[62, 1.4, 0.14], [128, 1, 0.09], [265, 0.7, 0.05], [560, 0.4, 0.03]], r); erbij(o, ruis(0.3, r, val(0.05), [['laag', 900]]), 0, 1.4); brokken(o, r, 0.05, 0.7, 9, 0.3); return knijp(o, 1.3); },\n  blijde: (r) => { const o = baan(1.3), k = baan(0.35); let p = 0; for (let i = 0; i < k.length; i++) { p += (60 + 160 * i / k.length) / SR; if (p > 1) { p -= 1; k[i] = 0.8; } } zeef(k, 'band', 520, 2.5); erbij(o, k, 0, 3); erbij(o, ruis(0.6, r, (t) => Math.exp(-(((t - 0.22) / 0.11) ** 2)), [['band', (t) => 420 + t * 1500, 1.1]]), 0.12, 1.5); slagtonen(o, 0.36, [[85, 1.1, 0.12], [180, 0.8, 0.07], [390, 0.5, 0.04]], r); erbij(o, ruis(0.2, r, val(0.03), [['laag', 1200]]), 0.36, 0.8); return o; },\n  kanon: (r) => { const o = baan(2.6); let p = 0; for (let i = 0; i < SR * 0.9; i++) { const t = i / SR; p += (38 + 95 * Math.exp(-t / 0.05)) / SR; o[i] += Math.sin(TAU * p) * 1.6 * Math.exp(-t / 0.22); } erbij(o, ruis(2.5, r, (t) => Math.min(1, t / 0.001) * (Math.exp(-t / 0.09) + 0.16 * Math.exp(-t / 0.7)), [['laag', (t) => 240 + 5200 * Math.exp(-t / 0.09), 0.6]]), 0, 2.6); return knijp(o, 1.8); },\n  inslag: (r) => { const o = baan(1.2); slagtonen(o, 0, [[70, 1.2, 0.1], [150, 0.8, 0.06]], r); erbij(o, ruis(0.6, r, val(0.09), [['laag', 1900]]), 0, 1.6); brokken(o, r, 0.03, 1.0, 16, 0.34); return knijp(o, 1.2); },\n  instort: (r) => { const o = baan(3.2); erbij(o, ruis(3.1, r, (t) => Math.min(1, t / 0.12) * (0.75 + 0.35 * Math.sin(t * 23) * Math.sin(t * 9.1)) * Math.exp(-Math.max(0, t - 0.8) / 0.6), [['laag', 420, 0.6]]), 0, 3); for (const t of [0, 0.35, 0.8, 1.25]) slagtonen(o, t, [[48 + r() * 20, 1.1, 0.2], [105, 0.7, 0.1]], r); brokken(o, r, 0.05, 2.9, 60, 0.42); erbij(o, ruis(2, r, (t) => Math.exp(-t / 0.5) * 0.4, [['band', 2300, 0.5]]), 0.2, 0.6); return knijp(o, 1.4); },\n  val: (r) => { const o = baan(0.4); slagtonen(o, 0.02, [[78, 1, 0.07], [150, 0.5, 0.04]], r); erbij(o, ruis(0.25, r, val(0.05, 0.01), [['laag', 800]]), 0, 1); slagtonen(o, 0.12, [[1500, 0.12, 0.06], [2700, 0.08, 0.05]], r); return o; },\n  // ---------- Dieren ----------\n  schaap: (r) => { const f = 235 + r() * 90, d = 0.55 + r() * 0.3; return keel(d + 0.05, (t) => f * (1 + 0.06 * Math.sin(t * TAU * 7.5) - 0.12 * t), [[640, 1, 5], [1350, 0.8, 6], [2500, 0.35, 7]], (t) => Math.min(1, t / 0.05) * Math.max(0, 1 - t / d) ** 0.6 * (0.62 + 0.38 * Math.sin(t * TAU * 7.5)), r, 0.16); },\n  paard: (r) => { const d = 1.15; return keel(d, (t) => (780 - 420 * t) * (1 + 0.1 * Math.sin(t * TAU * 11)), [[950, 1, 4], [1900, 0.7, 5], [3100, 0.3, 6]], (t) => Math.min(1, t / 0.06) * Math.max(0, 1 - t / d) * (0.6 + 0.4 * Math.sin(t * TAU * 11)), r, 0.4); },\n  kip: (r) => { const o = baan(0.9), n = 2 + (r() * 3 | 0); for (let i = 0; i < n; i++) { const l = i === n - 1, f = 420 + r() * 80; erbij(o, keel(l ? 0.26 : 0.09, (t) => f * (l ? 1.35 - t * 1.4 : 1.1 - t * 2), [[1100, 1, 5], [2300, 0.5, 6]], (t) => Math.min(1, t / 0.01) * Math.exp(-t / (l ? 0.1 : 0.035)), r, 0.15), i * (0.14 + r() * 0.05), 0.8); } return o; },\n  eend: (r) => { const o = baan(0.8), n = 2 + (r() * 2 | 0), f = 260 + r() * 40; for (let i = 0; i < n; i++) erbij(o, keel(0.17, (t) => f * (1.15 - t * 1.6), [[1050, 1, 4], [2100, 0.8, 5], [3000, 0.4, 5]], (t) => Math.min(1, t / 0.012) * Math.exp(-t / 0.07), r, 0.25), i * 0.21, 1 - i * 0.2); return o; },\n  hert: (r) => keel(0.5, (t) => (185 - 70 * t) * (1 + 0.02 * Math.sin(t * 160)), [[420, 1, 4], [980, 0.6, 5], [2200, 0.2, 6]], (t) => Math.min(1, t / 0.03) * Math.exp(-t / 0.18), r, 0.4),\n  vogel: (r) => { const o = baan(1.2), soort = r() * 4 | 0, n = 3 + (r() * 5 | 0), b = 2600 + r() * 1700; let t0 = 0; for (let i = 0; i < n; i++) { const d = 0.05 + r() * 0.08, f0 = b * (soort === 2 ? 1 + (i % 2) * 0.25 : 1 + (r() - 0.5) * 0.35), f1 = f0 * (soort === 0 ? 1.3 : soort === 1 ? 0.75 : 1 + (r() - 0.5) * 0.3); let p = 0; const s = Math.round(t0 * SR), m = Math.round(d * SR); for (let k = 0; k < m && s + k < o.length; k++) { const q = k / m; p += (f0 + (f1 - f0) * q + (soort === 3 ? Math.sin(k / SR * TAU * 38) * 260 : 0)) / SR; o[s + k] += Math.sin(TAU * p) * Math.sin(q * Math.PI) ** 0.8 * (0.7 + 0.3 * r()); } t0 += d + 0.03 + r() * 0.07; } return o; },\n  koekoek: () => { const o = baan(0.75), T = tabel([1, 0.16, 0.06]); erbij(o, toon(T, 660, 0.17, { op: 0.02, omh: (t) => Math.max(0, 1 - t / 0.17) ** 0.4 })); erbij(o, toon(T, 524, 0.28, { op: 0.02, omh: (t) => Math.max(0, 1 - t / 0.28) ** 0.5 }), 0.3); return o; },\n  hoef: (r) => { const o = baan(0.42); [0, 0.085, 0.19, 0.27].forEach((t, i) => { slagtonen(o, t + r() * 0.012, [[140, i % 2 ? 0.5 : 0.8, 0.022], [330, 0.35, 0.014]], r, 0.12); erbij(o, ruis(0.04, r, val(0.01), [['laag', 1100]]), t, 0.5); }); return o; },\n  // ---------- Meldingen ----------\n  knop: (r) => { const o = baan(0.12); slagtonen(o, 0, [[540, 0.7, 0.018], [1150, 0.4, 0.01]], r, 0.01); return o; },\n  fout: (r) => { const o = baan(0.35); slagtonen(o, 0, [[150, 0.9, 0.05], [310, 0.5, 0.03]], r, 0.01); slagtonen(o, 0.13, [[126, 0.9, 0.06], [262, 0.5, 0.03]], r, 0.01); return o; },\n  kiesvolk: (r) => { const o = baan(0.8); erbij(o, snaar(293.7, 0.7, { r, naklank: 0.99 }), 0, 0.8); erbij(o, snaar(440, 0.6, { r, naklank: 0.988 }), 0.07, 0.7); return o; },\n  kiesleger: (r) => { const o = baan(0.6); slagtonen(o, 0, [[98, 1, 0.09], [165, 0.5, 0.05]], r, 0.01); erbij(o, ruis(0.08, r, val(0.012), [['band', 1500, 0.8]]), 0, 0.4); metaal(o, 0.09, 2100, 0.16, 0.12, r); return o; },\n  bevel: (r) => { const o = baan(0.5); erbij(o, snaar(440, 0.45, { r, naklank: 0.985 }), 0, 0.7); erbij(o, snaar(587.3, 0.4, { r, naklank: 0.984 }), 0.06, 0.6); return o; },\n  aanval: (r) => { const o = baan(0.6); slagtonen(o, 0, [[92, 1, 0.08], [150, 0.5, 0.05]], r, 0.01); slagtonen(o, 0.11, [[92, 1, 0.1], [150, 0.5, 0.05]], r, 0.01); metaal(o, 0.11, 1800, 0.2, 0.16, r); return o; },\n  klaar: (r) => { const o = baan(1.6); [[293.7, 0], [370, 0.09], [440, 0.18], [587.3, 0.3]].forEach(([f, t]) => erbij(o, snaar(f, 1.2, { r, naklank: 0.995 }), t, 0.6)); klopje(o, 0, 420, 0.5, r); klopje(o, 0.1, 420, 0.4, r); return o; },\n  geleerd: (r) => { const o = baan(2.2); [440, 523.3, 587.3, 698.5, 880].forEach((f, i) => { erbij(o, snaar(f, 1.6, { r, helder: 0.7, naklank: 0.997 }), i * 0.075, 0.45); }); bel(o, 0.38, 880, 0.2, 0.5, r); return o; },\n  getraind: (r) => { const o = baan(0.9); bel(o, 0, 740, 0.4, 0.22, r); bel(o, 0.12, 988, 0.35, 0.25, r); return o; },\n  getraindleger: (r) => { const o = baan(1.1); erbij(o, HOORN(294, 0.24), 0, 0.7); erbij(o, HOORN(440, 0.5), 0.2, 0.8); void r; return o; },\n  alarm: (r) => { const o = baan(1.9); erbij(o, HOORN(220, 0.55), 0, 1); erbij(o, HOORN(293.7, 1.1), 0.5, 1); slagtonen(o, 0, [[80, 0.6, 0.12]], r); slagtonen(o, 0.5, [[80, 0.6, 0.12]], r); return o; },\n  tijdperk: (r) => { const o = baan(5.6), T = [[293.7, 0, 0.3], [293.7, 0.32, 0.14], [293.7, 0.48, 0.14], [440, 0.64, 0.62], [392, 1.28, 0.3], [440, 1.6, 0.3], [587.3, 1.92, 2.2]]; for (const [f, t, d] of T) { erbij(o, HOORN(f, d), t, 0.7); erbij(o, HOORN(f * 2 / 3, d), t, 0.42); } erbij(o, HOORN(146.8, 2.2), 1.92, 0.6); erbij(o, HOORN(370, 2.1), 1.95, 0.4); for (const t of [0, 0.64, 1.28, 1.92, 2.4, 2.88]) { slagtonen(o, t, [[70, 1.1, 0.2], [118, 0.5, 0.1]], r, 0.01); } bel(o, 1.92, 587.3, 0.4, 1.3, r); bel(o, 2.6, 440, 0.3, 1.2, r); bel(o, 3.2, 587.3, 0.3, 1.3, r); return o; },\n  klok: (r) => { const o = baan(4); bel(o, 0, 196, 0.8, 1.3, r); bel(o, 1.5, 196, 0.6, 1.2, r); return o; },\n  aambeeld: (r) => { const o = baan(0.9); metaal(o, 0, 1950, 0.45, 0.22, r); metaal(o, 0.24, 1950, 0.2, 0.14, r); return o; },\n  poort: (r) => { const o = baan(0.9), k = baan(0.7); let p = 0; for (let i = 0; i < k.length; i++) { p += (17 + 5 * r()) / SR; if (p > 1) { p -= 1; k[i] = 1; } } zeef(k, 'band', 1500, 2); erbij(o, k, 0, 2.5); erbij(o, ruis(0.75, r, (t) => 0.2 * Math.sin(Math.min(1, t / 0.75) * Math.PI), [['band', 420, 1]]), 0, 1); klopje(o, 0.72, 190, 0.8, r, 0.05); return o; },\n};\nconst KOPER = tabel([1, 0.85, 0.62, 0.5, 0.34, 0.24, 0.16, 0.1, 0.07, 0.05]);\nfunction HOORN(f, d) { return zeef(toon(KOPER, f, d + 0.16, { op: 0.045, tril: 0.003, stemmen: [0, 0.003, -0.0025], omh: (t) => (0.8 + 0.2 * Math.min(1, t / 0.15)) * Math.max(0, Math.min(1, (d + 0.16 - t) / 0.14)) }), 'laag', (t) => 700 + 2300 * Math.min(1, t / 0.12), 0.8); }\n\n// Doorlopende geluiden als naadloze lus.\nconst LUS = {\n  wind: (r) => lus(ruis(7, r, (t) => 0.55 + 0.25 * Math.sin(t * TAU / 6.5 * 2) + 0.2 * Math.sin(t * TAU / 6.5 * 3 + 1), [['band', 420, 0.5], ['laag', 900]])),\n  water: (r) => { const o = ruis(5, r, () => 0.35, [['band', 760, 0.4]]); for (let i = 0; i < 130; i++) { const t = r() * 4.9, f = 380 + r() * 900, d = 0.03 + r() * 0.05; let p = 0; const s = Math.round(t * SR), n = Math.min(o.length - s, Math.round(d * SR)); for (let k = 0; k < n; k++) { p += f * (1 + k / n * 0.6) / SR; o[s + k] += Math.sin(TAU * p) * Math.sin(k / n * Math.PI) * 0.07 * (0.4 + r()); } } return lus(o); },\n  vuur: (r) => { const o = ruis(4.5, r, () => 0.25, [['laag', 340]]); for (let i = 0; i < 120; i++) erbij(o, ruis(0.03, r, val(0.003 + r() * 0.006), [['band', 1200 + r() * 3200, 0.8]]), r() * 4.4, 0.3 + r() * 0.9); return lus(o); },\n};\nconst VARIANTEN = { vogel: 10, hak: 4, mijn: 4, bouw: 4, zwaard: 5, klap: 3, schild: 3, boog: 3, pijlraak: 3, schaap: 3, kip: 3, pluk: 3, zaai: 3, brokken: 2, eend: 2, inslag: 2, hoef: 2, val: 2 };\nconst NAMEN = Object.keys(R), LUSSEN = Object.keys(LUS);\nfunction maakEffect(naam, n = 0) { const r = maakRng(naam.length * 7919 + naam.charCodeAt(0) * 131 + n * 977 + 5); return LUS[naam] ? maat(LUS[naam](r), 0.7, 0.0001) : maat(R[naam](r)); }\n\nreturn { VARIANTEN, NAMEN, maakEffect };\n})();\n\n// ===== src/geluid/muziek.js =====\nconst m4 = (() => {\n// Muziek: eigen melodieën, geschreven als noten, en de instrumenten die ze spelen. Alles wordt in code berekend.\nconst { SR, baan, slagtonen, zeef, ruis, erbij, val, maat, snaar, tabel, toon } = m2;\nconst { maakRng } = m3;\n\nconst hz = (m) => 440 * 2 ** ((m - 69) / 12);\nconst NOOT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };\nconst midi = (t) => { const [, n, k, o] = /^([A-G])([#b]?)(\\d)$/.exec(t); return NOOT[n] + (k === '#' ? 1 : k === 'b' ? -1 : 0) + (+o + 1) * 12; };\n// 'D4/3 E4/1 -/2 | ...' : noot en lengte in achtsten; - is rust, | is alleen voor de leesbaarheid.\nfunction lees(s) { const uit = []; let t = 0; for (const w of s.split(/[\\s|]+/)) { if (!w) continue; const [n, l] = w.split('/'); if (n !== '-') uit.push({ t, l: +l, m: midi(n) }); t += +l; } return { noten: uit, lang: t }; }\n\n// ---------- Instrumenten ----------\nconst vorm = (n, f) => tabel(Array.from({ length: n }, (_, i) => f(i + 1)));\nconst T = { fluit: vorm(6, (h) => [1, 0.32, 0.14, 0.05, 0.03, 0.01][h - 1]), schalmei: vorm(22, (h) => (h < 3 ? 0.5 : h < 8 ? 1 : 0.5) / h ** 0.55), vedel: vorm(26, (h) => (h % 2 ? 1 : 0.72) / h ** 1.05), hoorn: vorm(12, (h) => [1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.14, 0.09, 0.06, 0.04, 0.02, 0.01][h - 1]), lier: vorm(30, (h) => 1 / h ** 0.75), orgel: tabel([1, 0.7, 0.25, 0.5, 0, 0.18, 0, 0.3, 0, 0, 0, 0.08]) };\nconst LANG = 4.2;\nconst INSTRUMENT = { // gain = onderlinge balans, plek = links/rechts, los = uitsterven na de noot, van/tot = bereik\n  luit: { gain: 0.55, plek: -0.25, los: 0.5, van: 38, tot: 84, maak: (f, r) => snaar(f, 2.2, { r, helder: 0.55, naklank: 0.9965 }) },\n  harp: { gain: 0.5, plek: 0.3, los: 1.4, van: 38, tot: 88, maak: (f, r) => snaar(f, 3, { r, helder: 0.34, naklank: 0.9982, plek: 0.42 }) },\n  fluit: { gain: 0.34, plek: 0.12, los: 0.09, van: 60, tot: 90, maak: (f, r) => toon(T.fluit, f, LANG, { op: 0.06, tril: 0.007, tempo: 4.9, adem: 0.09, r }) },\n  schalmei: { gain: 0.2, plek: 0.15, los: 0.05, van: 55, tot: 84, maak: (f, r) => zeef(toon(T.schalmei, f, LANG, { op: 0.025, tril: 0.005, r }), 'laag', 3400) },\n  vedel: { gain: 0.26, plek: -0.12, los: 0.14, van: 38, tot: 84, maak: (f, r) => zeef(toon(T.vedel, f, LANG, { op: 0.11, tril: 0.006, stemmen: [0, 0.0035, -0.003], r }), 'laag', 2300) },\n  hoorn: { gain: 0.34, plek: 0.2, los: 0.12, van: 38, tot: 76, maak: (f, r) => zeef(toon(T.hoorn, f, LANG, { op: 0.07, tril: 0.003, stemmen: [0, 0.002], r }), 'laag', (t) => 600 + 1500 * Math.min(1, t / 0.25)) },\n  lier: { gain: 0.13, plek: 0, los: 0.3, van: 36, tot: 70, maak: (f, r) => { const x = zeef(toon(T.lier, f, LANG, { op: 0.2, tril: 0.002, stemmen: [0, 0.0015], r }), 'laag', 1500); for (let i = 0; i < x.length; i++) x[i] *= 0.86 + 0.14 * Math.sin(i / SR * 21); return x; } },\n  koor: { gain: 0.26, plek: 0, los: 0.5, van: 45, tot: 82, maak: (f, r) => { const b = toon(T.lier, f, LANG, { op: 0.35, tril: 0.008, tempo: 4.6, vanaf: 0.1, stemmen: [0, 0.006, -0.005, 0.0025], r }), o = baan(LANG); for (const [z, a, q] of [[620, 1, 4], [1050, 0.7, 5], [2600, 0.22, 6]]) erbij(o, zeef(Float32Array.from(b), 'band', z, q), 0, a); erbij(o, zeef(b, 'laag', 420), 0, 0.5); return o; } },\n  orgel: { gain: 0.17, plek: 0, los: 0.2, van: 36, tot: 88, maak: (f, r) => toon(T.orgel, f, LANG, { op: 0.05, tril: 0, stemmen: [0, 0.0012], r }) },\n  klok: { gain: 0.2, plek: 0.1, los: 2, van: 55, tot: 84, maak: (f, r) => { const o = baan(3.4); slagtonen(o, 0, [[f * 0.5, 0.5, 1.2], [f, 1, 0.95], [f * 1.19, 0.4, 0.6], [f * 1.5, 0.3, 0.45], [f * 2, 0.5, 0.45], [f * 2.6, 0.2, 0.25]], r, 0.0008); return o; } },\n};\nconst SLAG = {\n  trom: (r) => { const o = baan(0.8); slagtonen(o, 0, [[74, 1, 0.16], [118, 0.6, 0.1], [186, 0.35, 0.06], [260, 0.2, 0.04]], r, 0.01); erbij(o, ruis(0.05, r, val(0.01), [['laag', 1800]]), 0, 0.4); return o; },\n  tik: (r) => { const o = baan(0.3); slagtonen(o, 0, [[210, 0.8, 0.05], [390, 0.5, 0.035], [640, 0.3, 0.02]], r, 0.02); erbij(o, ruis(0.05, r, val(0.008), [['band', 2200, 0.8]]), 0, 0.6); return o; },\n  bellen: (r) => { const o = baan(0.35); for (let i = 0; i < 5; i++) slagtonen(o, i * 0.012, [[4200 + r() * 2500, 0.3, 0.05], [6800 + r() * 2000, 0.2, 0.04]], r, 0.05); erbij(o, ruis(0.12, r, val(0.03), [['hoog', 5000]]), 0, 0.4); return o; },\n  pauk: (r) => { const o = baan(1.8); slagtonen(o, 0, [[73.4, 1, 0.42], [110, 0.6, 0.3], [147, 0.35, 0.2], [184, 0.2, 0.12]], r, 0.003); erbij(o, ruis(0.08, r, val(0.015), [['laag', 900]]), 0, 0.5); return o; },\n};\nconst SLAGGAIN = { trom: 0.5, tik: 0.3, bellen: 0.13, pauk: 0.55 };\nconst STAP = 4; // een berekende noot dient voor vier halve tonen\nconst basisnoot = (naam, m) => { const I = INSTRUMENT[naam]; return Math.min(I.tot, Math.max(I.van, Math.round((m - I.van) / STAP) * STAP + I.van)); };\nfunction maakNoot(naam, m) { const r = maakRng(m * 71 + naam.length * 13); return SLAG[naam] ? maat(SLAG[naam](r)) : maat(INSTRUMENT[naam].maak(hz(m), r), 0.9, 0.05); }\n\n// ---------- Stukken ----------\n// akk: een akkoord per maat. slag: ritme per achtste. delen: welke melodie, en wie er dan meespeelt.\nconst AKK = { Dm: [50, 57, 62, 65], D: [50, 57, 62, 66], C: [48, 55, 60, 64], F: [53, 57, 60, 65], Am: [45, 52, 57, 60], A: [45, 52, 57, 61], G: [43, 50, 55, 59], Gm: [43, 50, 55, 58], Em: [52, 55, 59, 64], Bb: [46, 53, 58, 62] };\nconst STUKKEN = {\n  titel: { naam: 'Van riet tot troon', tel: 0.36, maat: 8, wijs: {\n    A: ['D4/3 E4/1 F4/2 A4/2 | G4/3 F4/1 E4/4 | F4/2 G4/2 A4/2 C5/2 | A4/6 -/2 | D5/3 C5/1 A4/2 G4/2 | F4/2 G4/2 A4/4 | G4/2 F4/1 E4/1 D4/2 C4/2 | D4/8', 'Dm C F Am Dm F C Dm'],\n    B: ['F4/2 A4/2 C5/3 B4/1 | A4/2 G4/2 A4/4 | D5/2 E5/2 F5/3 E5/1 | D5/2 C5/2 D5/4 | C5/3 B4/1 A4/2 G4/2 | A4/2 F4/2 G4/4 | F4/2 E4/2 D4/2 E4/2 | D4/8', 'F Am Dm Dm C F Dm Dm'] },\n    delen: [['A', { harp: 'golf' }], ['A', { fluit: 'wijs', harp: 'golf', vedel: 'lang' }], ['B', { vedel: 'wijs', harp: 'golf', koor: 'lang', pauk: 'x.......' }], ['A', { hoorn: 'wijs-12', vedel: 'lang', harp: 'golf', pauk: 'x...x...' }]] },\n  hoeve: { naam: 'Rook boven de hoeve', tel: 0.3, maat: 6, bourdon: [38, 45], wijs: {\n    A: ['A4/3 G4/1 A4/2 | C5/3 A4/3 | G4/3 E4/1 G4/2 | A4/6 | A4/3 G4/1 E4/2 | D4/3 E4/3 | G4/2 E4/1 D4/2 C4/1 | D4/6', 'Dm F C Am Am Dm C Dm'],\n    B: ['D5/3 C5/1 D5/2 | E5/3 C5/3 | D5/2 C5/1 A4/3 | G4/6 | A4/3 C5/1 A4/2 | G4/3 E4/3 | D4/2 E4/1 G4/2 E4/1 | D4/6', 'Dm C Dm G F C G Dm'],\n    C: ['D4/3 F4/3 | E4/3 C4/3 | D4/2 E4/1 F4/2 G4/1 | A4/6 | C5/2 A4/1 G4/3 | F4/2 G4/1 E4/3 | D4/3 C4/3 | D4/6', 'Dm C Dm Am F Dm G Dm'] },\n    delen: [['A', { luit: 'golf', lier: 'bourdon' }], ['A', { fluit: 'wijs', luit: 'golf' }], ['B', { fluit: 'wijs', luit: 'golf', trom: 'x..x..' }], ['C', { luit: 'wijs', lier: 'bourdon', trom: 'x..x.x' }], ['A', { fluit: 'wijs', luit: 'golf', vedel: 'lang', trom: 'x..x..' }], ['C', { luit: 'wijs', lier: 'bourdon' }]] },\n  burcht: { naam: 'De wacht op de muur', tel: 0.235, maat: 6, bourdon: [45, 52], wijs: {\n    A: ['A4/2 B4/1 C5/1 B4/2 | A4/2 E4/4 | G4/2 A4/1 B4/1 G4/2 | A4/6 | C5/2 D5/1 E5/1 D5/2 | C5/2 A4/4 | B4/2 G4/2 B4/2 | A4/6', 'Am Am G Am C F G Am'],\n    B: ['E5/3 D5/1 C5/2 | D5/3 C5/1 B4/2 | C5/3 B4/1 A4/2 | G4/2 E4/4 | A4/2 C5/2 E5/2 | D5/2 B4/2 G4/2 | A4/1 B4/1 C5/1 B4/1 G4/2 | A4/6', 'C G Am Em Am G F Am'],\n    C: ['E4/2 A4/2 A4/2 | G4/1 F4/1 E4/4 | D4/2 F4/2 A4/2 | G4/2 E4/4 | E4/2 A4/2 C5/2 | B4/1 A4/1 G4/4 | F4/2 D4/2 E4/2 | A4/6', 'Am C Dm Em Am G Dm Am'] },\n    delen: [['A', { luit: 'wijs', bellen: 'x.....' }], ['A', { luit: 'wijs', vedel: 'lang', tik: 'x.x.xx', bellen: 'x...x.' }], ['B', { vedel: 'wijs', luit: 'golf', trom: 'x...x.', tik: '..x..x' }], ['C', { luit: 'wijs', lier: 'bourdon' }], ['B', { fluit: 'wijs', vedel: 'wijs-12', luit: 'golf', trom: 'x.x.x.', bellen: '..x..x' }], ['A', { luit: 'wijs', vedel: 'lang' }]] },\n  steden: { naam: 'Marktdag onder de trapgevels', tel: 0.185, maat: 6, bourdon: [43, 50], wijs: {\n    A: ['G4/2 A4/1 B4/2 C5/1 | D5/2 B4/1 G4/3 | F4/2 G4/1 A4/2 B4/1 | C5/2 A4/1 F4/3 | G4/2 A4/1 B4/2 C5/1 | D5/2 E5/1 D5/3 | C5/2 B4/1 A4/2 F4/1 | G4/6', 'G G F F G G F G'],\n    B: ['D5/1 D5/1 D5/1 E5/2 D5/1 | C5/1 C5/1 C5/1 D5/2 C5/1 | B4/2 D5/1 C5/2 A4/1 | B4/3 G4/3 | D5/2 F5/1 E5/2 D5/1 | C5/2 E5/1 D5/2 C5/1 | B4/2 A4/1 G4/1 A4/1 F4/1 | G4/6', 'G C G G Dm C G G'],\n    C: ['B4/3 G4/3 | A4/3 F4/3 | G4/2 A4/1 B4/3 | C5/3 A4/3 | D5/3 B4/3 | C5/2 B4/1 A4/3 | G4/2 F4/1 A4/2 F4/1 | G4/6', 'G F G F G Am C G'] },\n    delen: [['A', { luit: 'wijs', lier: 'bourdon', tik: 'x.xx.x' }], ['A', { schalmei: 'wijs', luit: 'golf', trom: 'x..x..', tik: 'x.xx.x' }], ['B', { schalmei: 'wijs', lier: 'bourdon', trom: 'x..x.x', bellen: 'x.xx.x' }], ['C', { vedel: 'wijs', harp: 'golf' }], ['A', { fluit: 'wijs+12', luit: 'golf', tik: 'x.xx.x', bellen: '..x..x' }], ['B', { schalmei: 'wijs', vedel: 'lang', luit: 'golf', trom: 'x..x.x', bellen: 'x.xx.x' }], ['C', { harp: 'wijs', vedel: 'lang' }]] },\n  hertogen: { naam: 'Hof van de hertog', tel: 0.31, maat: 8, wijs: {\n    A: ['A4/4 D5/4 | C5/2 B4/2 A4/4 | G4/2 A4/2 B4/2 G4/2 | A4/8 | F4/4 A4/4 | G4/2 F4/2 E4/4 | F4/2 E4/2 D4/2 C4/2 | D4/8', 'Dm F G Am Dm C F Dm'],\n    B: ['D5/3 E5/1 F5/4 | E5/2 D5/2 C5/4 | D5/2 C5/2 B4/2 D5/2 | C5/4 A4/4 | A4/3 B4/1 C5/4 | B4/2 A4/2 G4/4 | A4/2 F4/2 E4/2 C4/2 | D4/8', 'Dm C G F Am G F Dm'],\n    C: ['D4/3 E4/1 F4/2 A4/2 | G4/3 F4/1 E4/4 | F4/2 G4/2 A4/2 C5/2 | A4/6 -/2 | D5/3 C5/1 A4/2 G4/2 | F4/2 G4/2 A4/4 | G4/2 F4/1 E4/1 D4/2 C4/2 | D4/8', 'Dm C F Am Dm F C Dm'] },\n    delen: [['A', { harp: 'golf', orgel: 'lang' }], ['A', { vedel: 'wijs', harp: 'golf', koor: 'lang' }], ['B', { hoorn: 'wijs-12', vedel: 'lang', harp: 'golf', pauk: 'x...x...', klok: 'eerst' }], ['C', { luit: 'wijs', harp: 'golf' }], ['B', { vedel: 'wijs', koor: 'lang', orgel: 'lang', harp: 'golf', pauk: 'x.......' }], ['C', { fluit: 'wijs', harp: 'golf', vedel: 'lang' }]] },\n  gevecht: { naam: 'Schildmuur', tel: 0.19, maat: 8, bourdon: [38, 45], wijs: {\n    A: ['D4/4 A4/4 | Bb4/4 A4/4 | G4/4 F4/2 G4/2 | A4/8 | D5/4 C5/4 | Bb4/4 A4/4 | G4/2 F4/2 E4/4 | D4/8', 'Dm Bb Gm Am Dm Gm C Dm'],\n    B: ['D4/2 D4/1 E4/1 F4/2 D4/2 | F4/2 F4/1 G4/1 A4/2 F4/2 | G4/2 G4/1 A4/1 Bb4/2 G4/2 | A4/2 G4/1 F4/1 E4/4 | D4/2 D4/1 E4/1 F4/2 A4/2 | Bb4/2 A4/1 G4/1 A4/4 | G4/1 F4/1 E4/2 F4/1 E4/1 C4/2 | D4/8', 'Dm F Gm Am Dm Gm C Dm'] },\n    delen: [['A', { lier: 'bourdon', trom: 'x..x..x.', pauk: 'x.......' }], ['A', { hoorn: 'wijs-12', lier: 'bourdon', trom: 'x..x..x.', tik: 'x.xxx.xx', pauk: 'x...x...' }], ['B', { vedel: 'wijs', luit: 'golf', trom: 'x..x..x.', tik: 'x.xxx.xx' }], ['A', { hoorn: 'wijs-12', koor: 'lang', trom: 'x.xx.xx.', pauk: 'x...x.x.' }], ['B', { vedel: 'wijs', schalmei: 'wijs', lier: 'bourdon', trom: 'x..x..x.', tik: 'x.xxx.xx', pauk: 'x.......' }]] },\n  winst: { naam: 'Overwinning', tel: 0.27, maat: 8, eenmaal: true, wijs: { A: ['D4/2 F4/1 A4/1 D5/4 | C5/2 D5/2 E5/2 C5/2 | F5/3 E5/1 D5/2 C5/2 | D5/8', 'Dm C F D'] }, delen: [['A', { hoorn: 'wijs-12', vedel: 'wijs', harp: 'golf', koor: 'lang', pauk: 'x.x.x...', klok: 'eerst' }]] },\n  verlies: { naam: 'Nederlaag', tel: 0.42, maat: 8, eenmaal: true, wijs: { A: ['A4/3 G4/1 F4/4 | E4/3 D4/1 C4/4 | F4/2 E4/2 D4/2 C4/2 | D4/8', 'Dm C Bb Dm'] }, delen: [['A', { vedel: 'wijs', koor: 'lang', harp: 'golf', pauk: 'x.......' }]] },\n};\nconst TIJDPERKSTUK = ['hoeve', 'burcht', 'steden', 'hertogen'];\n\n// Zet een deel van een stuk om in losse noten: { t, l (seconden), i (instrument), m, v }.\nfunction speelDeel(stuk, nr, r) {\n  const S = STUKKEN[stuk], [w, wie] = S.delen[nr % S.delen.length], [tekst, akkT] = S.wijs[w], W = lees(tekst), akk = akkT.split(' ').map((a) => AKK[a]), M = S.maat, uit = [], q = S.tel;\n  const los = () => (r() - 0.5) * 0.014, zet = (t, l, i, m, v) => uit.push({ t: Math.max(0, t * q + los()), l: l * q, i, m, v: v * (0.9 + r() * 0.2) });\n  for (const [i, hoe] of Object.entries(wie)) {\n    if (hoe.startsWith('wijs')) { const op = +hoe.slice(4) || 0; for (const n of W.noten) { zet(n.t, n.l * 0.96, i, n.m + op, n.t % M === 0 ? 1 : 0.84); if ((i === 'luit' || i === 'fluit') && n.l >= 4 && r() < 0.35) zet(n.t - 0.28, 0.26, i, n.m + op + 2, 0.45); } }\n    else if (hoe === 'golf') akk.forEach((a, b) => { const P = M === 6 ? [0, 1, 2, 3, 2, 1] : [0, 1, 2, 3, 2, 1, 2, 1]; P.forEach((p, k) => zet(b * M + k, 2.6, i, a[p] + (i === 'harp' && k && p > 1 ? 12 : 0), k ? 0.42 : 0.62)); });\n    else if (hoe === 'lang') akk.forEach((a, b) => { zet(b * M, M * 0.99, i, a[0] < 45 ? a[0] + 12 : a[0], 0.5); zet(b * M, M * 0.99, i, a[2], 0.42); if (i === 'koor') zet(b * M, M * 0.99, i, a[3], 0.42); });\n    else if (hoe === 'bourdon') for (let b = 0; b < akk.length; b += 2) for (const m of S.bourdon) zet(b * M, M * 2, i, m, 0.8);\n    else if (hoe === 'eerst') { zet(0, 8, i, 62, 0.8); zet(4 * M, 8, i, 69, 0.6); }\n    else for (let b = 0; b < akk.length; b++) for (let k = 0; k < M; k++) if (hoe[k] === 'x') zet(b * M + k, 1, i, 60, k ? 0.62 + r() * 0.16 : 1);\n  }\n  return { noten: uit.sort((a, b) => a.t - b.t), lang: W.lang * q };\n}\n\nreturn { hz, midi, lees, INSTRUMENT, SLAGGAIN, basisnoot, maakNoot, STUKKEN, TIJDPERKSTUK, speelDeel };\n})();\n\n// ===== src/geluid/werker.js =====\nconst m0 = (() => {\n// Hulpprogramma dat geluiden uitrekent buiten het spel om.\nconst { maakEffect } = m1;\nconst { maakNoot } = m4;\n\nself.onmessage = (e) => { const { sl, soort, naam, n } = e.data, x = soort === 'noot' ? maakNoot(naam, n) : maakEffect(naam, n); self.postMessage({ sl, x }, [x.buffer]); };\n\nreturn {  };\n})();\n})();";
+const STERK = { knop: 0.3, bevel: 0.32, kiesvolk: 0.34, kiesleger: 0.45, aanval: 0.5, fout: 0.45, hak: 0.42, mijn: 0.34, bouw: 0.36, zaai: 0.2, pluk: 0.24, slacht: 0.35, lever: 0.3, hoef: 0.3, vogel: 0.11, koekoek: 0.13, schaap: 0.3, kip: 0.18, eend: 0.22, hert: 0.35, paard: 0.3, zwaard: 0.38, klap: 0.5, schild: 0.42, boog: 0.4, pijlraak: 0.42, kruisboog: 0.42, val: 0.5, poort: 0.35, tijdperk: 0.75, alarm: 0.6, klaar: 0.5, geleerd: 0.45, getraind: 0.35, getraindleger: 0.4, klok: 0.55, aambeeld: 0.35 };
+const STIL = { knop: 0.03, hak: 0.05, bouw: 0.05, zwaard: 0.07, klap: 0.06, schild: 0.07, boog: 0.06, pijlraak: 0.05, hoef: 0.16, alarm: 8, getraind: 0.4, getraindleger: 0.6, klaar: 0.5, val: 0.1 };
+const KIES = { smederij: 'aambeeld', kathedraal: 'klok', stal: 'paard', hof: 'poort', huis: 'poort', burcht: 'poort', poort: 'poort', stadspoort: 'poort', kazerne: 'kiesleger', schietbaan: 'boog', houtloods: 'hak', mijnhut: 'mijn', werkplaats: 'bouw', molen: 'lever', akker: 'zaai' };
+const METAAL = new Set(['zwaardvechter', 'keurling', 'ridder']), SCHUTTER = new Set(['boogschutter', 'kruisboogschutter']);
+
+class Geluid {
+  constructor(sterkte) { this.sterkte = sterkte; this.buf = new Map(); this.laatst = {}; this.actief = 0; this.oor = { x: 0, z: 0, a: 23 }; this.strijd = 0; this.stukNu = null; this.wil = null; this.lussen = {}; this.omgT = 0; this.beestT = 3; this.verslag = []; }
+
+  // Een browser laat pas geluid toe na een aanraking; dan begint alles.
+  begin() {
+    if (this.ctx) { if (this.ctx.state !== 'running' && !document.hidden) this.ctx.resume?.().catch(() => {}); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch { /* niet overal */ }
+    const c = this.ctx = new AC({ latencyHint: 'interactive' }); this.uit = c.createDynamicsCompressor(); Object.assign(this.uit.threshold, { value: -14 }); this.uit.ratio.value = 5; this.uit.attack.value = 0.004; this.uit.release.value = 0.2; this.uit.connect(c.destination);
+    const bus = () => { const g = c.createGain(); g.connect(this.uit); return g; }; this.fx = bus(); this.omg = bus(); this.mz = bus(); this.galm = this.maakGalm(); this.zetSterkte(this.sterkte);
+    try { this.werker = new Worker(URL.createObjectURL(new Blob([WERKCODE], { type: 'text/javascript' }))); this.werker.onmessage = (e) => this.klaar(e.data.sl, e.data.x); this.werker.onerror = () => { this.werker = null; for (const [sl, b] of this.buf) if (b.vraag) this.reken(sl, b.vraag); }; } catch { this.werker = null; }
+    c.resume?.(); for (const n of ['knop', 'bevel', 'kiesvolk', 'fout']) this.haal(n); this.klok = setInterval(() => this.plan(), 110);
+  }
+  maakGalm() { // zaal: uitstervende ruis, links en rechts verschillend
+    const c = this.ctx, n = c.createConvolver(), L = Math.round(c.sampleRate * 1.7), b = c.createBuffer(2, L, c.sampleRate); for (let k = 0; k < 2; k++) { const d = b.getChannelData(k); let l = 0; for (let i = 0; i < L; i++) { const t = i / L; l += (Math.random() * 2 - 1 - l) * (0.7 - 0.5 * t); d[i] = l * (1 - t) ** 3.2; } } n.buffer = b; const g = c.createGain(); g.gain.value = 0.55; n.connect(g); g.connect(this.uit); return n;
+  }
+  zetSterkte(s) { this.sterkte = s; if (!this.ctx) return; const t = this.ctx.currentTime; this.fx.gain.setTargetAtTime(s.effect ** 1.5 * 1.25, t, 0.05); this.omg.gain.setTargetAtTime(s.effect ** 1.5 * (this.dof ? 0.3 : 1), t, 0.3); this.mz.gain.setTargetAtTime(s.muziek ** 1.5 * 1.7, t, 0.05); }
+  rust(aan) { if (!this.ctx) return; if (aan) this.ctx.suspend?.().catch(() => {}); else this.ctx.resume?.().catch(() => {}); }
+  demp(aan) { if (this.dof !== aan) { this.dof = aan; this.zetSterkte(this.sterkte); } }
+
+  // ---------- Klanken uitrekenen ----------
+  haal(naam, n = 0, soort = 'effect') {
+    const sl = soort + naam + n, b = this.buf.get(sl); if (b) return b.duration ? b : null; const vraag = { sl, soort, naam, n }; this.buf.set(sl, { vraag }); if (this.werker) this.werker.postMessage(vraag); else setTimeout(() => this.reken(sl, vraag), 5); return null;
+  }
+  reken(sl, v) { this.klaar(sl, v.soort === 'noot' ? maakNoot(v.naam, v.n) : maakEffect(v.naam, v.n)); }
+  klaar(sl, x) { const b = this.ctx.createBuffer(1, x.length, SR); b.copyToChannel ? b.copyToChannel(x, 0) : b.getChannelData(0).set(x); this.buf.set(sl, b); }
+
+  // ---------- Effecten ----------
+  // Zonder plek klinkt het gewoon; met plek hangt het af van waar je kijkt en hoe ver je bent uitgezoomd.
+  speel(naam, { x, z, v = 1, snel = 1 } = {}) {
+    const c = this.ctx; this.verslag.push(naam); if (this.verslag.length > 60) this.verslag.shift(); if (!c || c.state !== 'running' || !this.sterkte.effect) return; const t = c.currentTime; let g = v * (STERK[naam] ?? 0.6), pan = 0;
+    if (x !== undefined) { const o = this.oor, dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz) / (o.a * 0.55); g *= 1 / (1 + d * d * 1.6) * Math.min(1.25, 26 / o.a) ** 0.8; if (d > 2.6 || g < 0.012) return; pan = Math.max(-0.75, Math.min(0.75, (dx - dz) * 0.707 / (o.a * 0.5))); }
+    if (t - (this.laatst[naam] ?? -99) < (STIL[naam] ?? 0.04) || (this.actief > 22 && g < 0.4)) return; const b = this.haal(naam, Math.random() * (VARIANTEN[naam] || 1) | 0); if (!b) return; this.laatst[naam] = t;
+    const s = c.createBufferSource(), k = c.createGain(); s.buffer = b; s.playbackRate.value = snel * (0.95 + Math.random() * 0.1 * (naam === 'tijdperk' || naam === 'alarm' || naam.startsWith('kies') ? 0.1 : 1)); k.gain.value = g; s.connect(k); let l = k; if (pan && c.createStereoPanner) { l = c.createStereoPanner(); l.pan.value = pan; k.connect(l); } l.connect(this.fx); if (['tijdperk', 'alarm', 'klok', 'geleerd', 'klaar', 'kanon', 'getraindleger'].includes(naam)) l.connect(this.galm); this.actief++; s.onended = () => { this.actief--; l.disconnect(); }; s.start();
+  }
+  kies(o) { if (o.maat !== undefined) this.speel(o.bouw < 1 ? 'bouw' : KIES[o.soort] || 'knop'); else this.speel(BALANS.eenheden[o.soort].groep === 'ruiter' ? 'paard' : BALANS.eenheden[o.soort].leger ? 'kiesleger' : 'kiesvolk'); }
+
+  gebeurtenis(v, spel) {
+    const ziet = (x, z) => spel.ziet(0, x, z) === 2, op = (n, o, vv = 1) => { if (ziet(o.x, o.z)) this.speel(n, { x: o.x, z: o.z, v: vv }); };
+    if (v.soort === 'raak') { const d = v.d, van = v.van; if (d.speler === 0 || v.speler === 0) this.strijd = Math.min(12, this.strijd + 1); if (v.schot) return; if (v.pijl) op('pijlraak', d); else if (van === 'stormram') op('ram', d); else if (van === 'knuppelaar' || van === 'dorpeling') op(d.maat ? 'hak' : 'klap', d); else op(d.maat ? 'schild' : METAAL.has(d.soort) || METAAL.has(van) ? (Math.random() < 0.75 ? 'zwaard' : 'schild') : Math.random() < 0.5 ? 'schild' : 'klap', d); }
+    else if (v.soort === 'schiet') op(v.van.soort === 'kruisboogschutter' ? 'kruisboog' : 'boog', v.van, SCHUTTER.has(v.van.soort) ? 1 : 0.8);
+    else if (v.soort === 'schot') op(v.p.V.schot === 'kogel' ? 'kanon' : 'blijde', v.van, 1.2);
+    else if (v.soort === 'inslag') op('inslag', v);
+    else if (v.soort === 'dood') { op('val', v.e); if (BALANS.eenheden[v.e.soort].groep === 'ruiter') op('paard', v.e); }
+    else if (v.soort === 'weg') { if (v.ingestort) op(v.g.maat === 1 ? 'inslag' : 'instort', v.g, v.g.maat > 2 ? 1.2 : 0.9); }
+    else if (v.soort === 'boomOm') { const b = spel.kaart.bomen[v.boom]; op('boomval', b); }
+    else if (v.soort === 'lever' && v.e.speler === 0) op('lever', v.e);
+    else if (v.soort === 'klaar' && v.g.speler === 0) { if (v.g.maat === 1 && v.g.soort !== 'poort') op('bouw', v.g); else if (v.g.soort === 'kathedraal') this.speel('klok'); else this.speel('klaar', { v: 0.9 }); }
+    else if (v.soort === 'getraind' && v.e.speler === 0) this.speel(BALANS.eenheden[v.e.soort].leger ? 'getraindleger' : 'getraind');
+    else if (v.soort === 'geleerd' && v.speler === 0) this.speel('geleerd'); else if (v.soort === 'tijdperk' && v.speler === 0) this.speel('tijdperk');
+  }
+
+  // ---------- Omgeving ----------
+  lus(naam, g) {
+    let l = this.lussen[naam]; if (!l) { if (g < 0.01) return; const b = this.haal(naam); if (!b) return; const s = this.ctx.createBufferSource(), k = this.ctx.createGain(); s.buffer = b; s.loop = true; k.gain.value = 0; s.connect(k); k.connect(this.omg); s.start(0, Math.random() * b.duration); l = this.lussen[naam] = { k, g: 0 }; }
+    if (Math.abs(l.g - g) > 0.004) { l.g = g; l.k.gain.setTargetAtTime(g, this.ctx.currentTime, 0.5); }
+  }
+  omgeving(dt, spel, levend) {
+    this.beestT -= dt; if ((this.omgT -= dt) <= 0) { // wat is er in de buurt?
+      this.omgT = 0.4; const K = spel.kaart, N = K.N, o = this.oor, R = Math.min(16, o.a * 0.5); let w = 0, n = 0, bos = 0; for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const p = Math.floor(o.x + i / 4 * R), q = Math.floor(o.z + j / 4 * R); if (p < 0 || q < 0 || p >= N || q >= N) continue; n++; const t = q * N + p; if (K.grond[t] === GROND.DIEP || K.grond[t] === GROND.ONDIEP) w++; if (K.boomOp[t] >= 0) bos++; }
+      let vuur = 0; for (const g of spel.gebouwen.values()) if (g.bouw >= 1 && g.leven < spel.eig(g).leven * 0.62 && Math.hypot(g.x - o.x, g.z - o.z) < R && spel.ziet(0, g.x, g.z) === 2) vuur++; this.bos = bos / Math.max(1, n); this.nat = w / Math.max(1, n); const ver = Math.min(1, o.a / 45); this.lus('wind', 0.07 + 0.13 * ver); this.lus('water', Math.min(0.24, this.nat * 0.7) * (1.15 - ver * 0.6)); this.lus('vuur', Math.min(0.4, vuur * 0.2) * (1.2 - ver * 0.7));
+    }
+    if (this.beestT <= 0) { this.beestT = 1.4 + Math.random() * 3.6; const o = this.oor, r = Math.random(), bij = () => ({ x: o.x + (Math.random() - 0.5) * o.a * 0.8, z: o.z + (Math.random() - 0.5) * o.a * 0.8 }), dier = (s) => { const l = [...spel.bronnen.values()].filter((b) => b.soort === s && b.levend && Math.hypot(b.x - o.x, b.z - o.z) < o.a * 0.5 && spel.ziet(0, b.x, b.z)); return l.length ? l[Math.random() * l.length | 0] : null; };
+      if (this.strijd > 3) return; if (r < 0.2) { const s = dier('schaap'); if (s) return this.speel('schaap', s); } else if (r < 0.26) { const s = dier('hert'); if (s) return this.speel('hert', s); } else if (r < 0.42) { const k = levend.kipBij?.(o.x, o.z, o.a * 0.4); if (k) return this.speel('kip', k); } else if (r < 0.5 && this.nat > 0.06) return this.speel('eend', bij()); if (this.bos > 0.03) { if (this.bos > 0.2 && Math.random() < 0.05) { const p = bij(); this.speel('koekoek', p); setTimeout(() => this.speel('koekoek', p), 1150); } else this.speel('vogel', { ...bij(), v: 0.5 + Math.random() * 0.5 }); } }
+  }
+
+  // Per beeld: waar kijkt de speler, en welke muziek hoort daarbij?
+  stap(dt, { toestand, cam, spel, levend, stil }) {
+    if (!this.ctx) return; this.demp(toestand !== 'spel' || stil); if (toestand === 'spel') { this.oor.x = cam.x; this.oor.z = cam.z; this.oor.a = cam.afstand; if (!stil) { this.strijd = Math.max(0, this.strijd - dt * 0.55); this.omgeving(dt, spel, levend); if (this.strijd > 6) this.vechtT = 11; else this.vechtT = Math.max(0, (this.vechtT || 0) - dt); } } else { for (const n of Object.keys(this.lussen)) this.lus(n, 0); this.strijd = this.vechtT = 0; }
+    this.kiesStuk(this.slotstuk || (toestand !== 'spel' ? 'titel' : this.vechtT > 0 && !spel.uitslag ? 'gevecht' : TIJDPERKSTUK[spel.spelers[0].tijdperk]));
+  }
+
+  // ---------- Muziek ----------
+  slot(gewonnen) { this.slotstuk = gewonnen ? 'winst' : 'verlies'; }
+  kiesStuk(naam) {
+    if (this.wil === naam) return; const c = this.ctx, t = c.currentTime; if (this.stukNu) { const g = this.stukNu.g; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, naam === 'gevecht' ? 0.35 : 0.9); const oud = this.stukNu; setTimeout(() => oud.g.disconnect(), 6000); }
+    this.wil = naam; const g = c.createGain(); g.gain.value = naam === 'gevecht' ? 0.62 : 1; g.connect(this.mz); const w = c.createGain(); w.gain.value = 0.42; g.connect(w); w.connect(this.galm2 ??= this.muziekGalm()); this.stukNu = { naam, g, deel: this.vorig === naam ? 1 : 0, t: t + (naam === 'gevecht' || STUKKEN[naam].eenmaal ? 0.25 : this.vorig ? 2.2 : 0.5), noten: [], n: 0, einde: false }; this.vorig = naam;
+    for (let d = 0; d < STUKKEN[naam].delen.length; d++) for (const q of speelDeel(naam, d, Math.random).noten) this.noot(q); // alvast laten uitrekenen
+  }
+  muziekGalm() { const g = this.ctx.createGain(); g.connect(this.galm); const v = () => { g.gain.value = Math.min(1, this.sterkte.muziek ** 1.5 * 1.7); }; v(); this.galmBij = v; return g; }
+  noot(q) { return INSTRUMENT[q.i] ? this.haal(q.i, basisnoot(q.i, q.m), 'noot') : this.haal(q.i, 0, 'noot'); }
+  plan() { // elke tiende seconde de noten voor het komende stukje klaarzetten
+    const c = this.ctx, S = this.stukNu; if (!S || c.state !== 'running') return; const nu = c.currentTime; this.galmBij?.();
+    if (S.n >= S.noten.length) {
+      if (S.einde) { this.slotstuk = null; return; } if (nu < S.t - 1.2) return; const X = STUKKEN[S.naam], D = speelDeel(S.naam, S.deel, Math.random); if (D.noten.some((q) => !this.noot(q))) { S.t = Math.max(S.t, nu + 0.3); return; }
+      const t0 = Math.max(S.t, nu + 0.08); S.noten = D.noten.map((q) => ({ ...q, t: t0 + q.t })); S.n = 0; S.t = t0 + D.lang; S.deel++; if (S.deel % X.delen.length === 0) { if (X.eenmaal) S.einde = true; else S.t += S.naam === 'gevecht' ? 0 : 9 + Math.random() * 14; } // even stilte na elk stuk
+    }
+    while (S.n < S.noten.length && S.noten[S.n].t < nu + 0.45) this.speelNoot(S.noten[S.n++], S.g);
+  }
+  speelNoot(q, naar) {
+    const c = this.ctx, I = INSTRUMENT[q.i], b = this.noot(q), t = Math.max(q.t, c.currentTime + 0.005); if (!b) return; const s = c.createBufferSource(), g = c.createGain(), v = (I ? I.gain : SLAGGAIN[q.i]) * q.v; s.buffer = b; if (I) s.playbackRate.value = hz(q.m) / hz(basisnoot(q.i, q.m)); g.gain.setValueAtTime(v, t);
+    s.connect(g); let u = g; if (c.createStereoPanner) { u = c.createStereoPanner(); u.pan.value = I ? I.plek : 0.08; g.connect(u); } u.connect(naar); s.start(t); if (I) { g.gain.setValueAtTime(v, t + q.l); g.gain.setTargetAtTime(0, t + q.l, I.los / 3); s.stop(t + q.l + I.los * 1.6); } s.onended = () => u.disconnect();
+  }
+}
+
+return { Geluid };
+})();
+
+// ===== src/ui/vonken.js =====
+const m28 = (() => {
 // Gloeiende vonkjes die over het beginscherm omhoog zweven.
 function maakVonken(c) {
   const x = c.getContext('2d'), rust = matchMedia('(prefers-reduced-motion:reduce)').matches, nieuw = (y) => ({ x: Math.random(), y: y ?? 1.03, v: 0.018 + Math.random() * 0.035, r: 0.7 + Math.random() * 1.5, f: Math.random() * 6.28, d: 0.35 + Math.random() * 0.65 }), v = Array.from({ length: 30 }, () => nieuw(Math.random())); let t = 0;
@@ -3998,7 +4435,7 @@ return { maakVonken };
 })();
 
 // ===== src/ui/embleem.js =====
-const m25 = (() => {
+const m29 = (() => {
 // Het embleem: een kroon op de nok van een rieten dak, van hoeve tot troon.
 // Dit is het app-icoon én het beeld op het laadscherm.
 const { maakRng } = m4;
@@ -4065,9 +4502,9 @@ return { tekenEmbleem };
 })();
 
 // ===== src/pwa.js =====
-const m26 = (() => {
+const m30 = (() => {
 // App-deel: installeren, offline en updates.
-const VERSIE = '0.4.0';
+const VERSIE = '0.5.0';
 const inApp = () => location.protocol.startsWith('http') && 'serviceWorker' in navigator && !!document.querySelector('link[rel=manifest]');
 
 const app = { status: 'Speelt in de browser', bijStatus() {}, bijUpdate() {}, bijInstalleer() {}, vraag: null };
@@ -4105,7 +4542,7 @@ return { VERSIE, app, startApp, kijkNaarUpdate };
 })();
 
 // ===== src/opslag.js =====
-const m27 = (() => {
+const m31 = (() => {
 // Lokale opslag op het toestel; het spel blijft werken als de browser dit weigert.
 const VOOR = 'thatch-to-throne/';
 function bewaard(naam, anders) { try { return JSON.parse(localStorage.getItem(VOOR + naam)) ?? anders; } catch { return anders; } }
@@ -4126,16 +4563,18 @@ const { maakInvoer } = m20;
 const { Bediening } = m21;
 const { Paneel } = m22;
 const { Minikaart } = m23;
-const { maakVonken } = m24;
-const { tekenEmbleem } = m25;
-const { app, startApp, kijkNaarUpdate, VERSIE } = m26;
-const { bewaard, bewaar } = m27;
+const { Geluid } = m24;
+const { maakVonken } = m28;
+const { tekenEmbleem } = m29;
+const { app, startApp, kijkNaarUpdate, VERSIE } = m30;
+const { bewaard, bewaar } = m31;
 
 const $ = (id) => document.getElementById(id);
 const KWALITEIT = [{ id: 'auto', naam: 'Automatisch' }, { id: 'mooi', naam: 'Mooi' }, { id: 'zuinig', naam: 'Zuinig' }];
 const TEGEN = [{ id: 'geen', naam: 'Geen' }, ...Object.entries(BALANS.niveaus).map(([id, n]) => ({ id, naam: n.naam }))];
 const TEGENTEKST = { geen: 'Alleen bouwen, zonder vijand.', makkelijk: 'Bouwt rustig op. De eerste aanval komt na ongeveer tien minuten.', gewoon: 'Bouwt stevig door en valt na ongeveer acht minuten met een echt leger aan.' };
-const inst = { grootte: 'klein', tegen: 'makkelijk', kwaliteit: 'auto', ...bewaard('instellingen', {}) };
+const inst = { grootte: 'klein', tegen: 'makkelijk', kwaliteit: 'auto', muziek: 0.55, effect: 0.75, ...bewaard('instellingen', {}) };
+const geluid = new Geluid({ muziek: inst.muziek, effect: inst.effect });
 const vonken = maakVonken($('vonken')), cam = new Camera(), canvas = $('wereld');
 // Knopiconen komen uit het spel zelf en worden gemaakt als ze voor het eerst nodig zijn; gebouwen in de stijl van je tijdperk.
 const ICOON = { voedsel: 'last-voedsel', hout: 'stapel', volk: 'man', puin: 'puin4' }, icoonDoos = {};
@@ -4148,6 +4587,8 @@ const kiem = () => (Math.random() * 1e9) | 0;
 let meldT = 0;
 function meld(t, groot = false) { if (!groot && $('melding').classList.contains('feest') && !$('melding').hidden) return; $('melding').textContent = t; $('melding').classList.toggle('feest', groot); $('melding').hidden = false; clearTimeout(meldT); meldT = setTimeout(() => { $('melding').hidden = true; }, groot ? 5200 : 2600); }
 
+const meldFout = (t) => { meld(t); geluid.speel('fout'); };
+
 function pasMaat() {
   const b = innerWidth, h = innerHeight, d = devicePixelRatio || 1;
   const max = inst.kwaliteit === 'mooi' ? Math.min(d, 2.5) : inst.kwaliteit === 'zuinig' ? Math.min(d, 1) : Math.min(d, 2) * schaal;
@@ -4155,7 +4596,7 @@ function pasMaat() {
 }
 
 function gebruik(s) {
-  spel = s; wereld.laad(s.kaart); wereld.levend.laad(s); mini.laad(s); bed.spel = s; bed.wis(); eindT = 0; cam.kaart = s.kaart; cam.y = undefined; rest = 0; wereld.markering = null;
+  spel = s; wereld.laad(s.kaart); wereld.levend.laad(s); mini.laad(s); bed.spel = s; bed.wis(); eindT = 0; wereld.levend.klank = (n, x, z, v = 1) => geluid.speel(n, { x, z, v }); geluid.slotstuk = null; cam.kaart = s.kaart; cam.y = undefined; rest = 0; wereld.markering = null;
   const h = [...s.gebouwen.values()].find((g) => g.speler === 0 && g.soort === 'hof') || s.kaart.starts[0]; cam.x = h.x + 0.6; cam.z = h.z + 1.6; cam.afstand = BALANS.camera.afstandStart; cam.werkBij();
 }
 // Een klein dorp om alvast alles warm te draaien tijdens het laden.
@@ -4174,7 +4615,7 @@ function toonEinde() {
   $('eindTitel').textContent = w ? 'Overwinning' : 'Verslagen'; $('eindBeeld').src = w ? iconen.hof : iconen.puin; const min = Math.floor(u.tik / 1200), sec = Math.floor(u.tik / 20) % 60;
   $('eindTekst').textContent = (u.reden === 'kathedraal' ? (w ? 'Je kathedraal hield tien minuten stand' : 'De kathedraal van je tegenstander hield stand') : u.reden === 'opgegeven' ? (w ? 'Je tegenstander gaf zich over' : 'Je gaf je over') : w ? 'De vijand heeft geen Hof en geen leger meer' : 'Je Hof en je leger zijn verloren') + `, na ${min}:${String(sec).padStart(2, '0')}.`;
   $('stand').tBodies[0].replaceChildren(...[['Tijdperk', ...[a, b].map((p) => ['I', 'II', 'III', 'IV'][p.tijdperk])], ['Grondstoffen', som(a), som(b)], ['Meeste inwoners', a.telling.top, b.telling.top], ['Getraind', a.telling.getraind, b.telling.getraind], ['Vijanden verslagen', a.telling.verslagen, b.telling.verslagen], ['Gebouwd', a.telling.gebouwd, b.telling.gebouwd], ['Gebouwen verwoest', a.telling.verwoest, b.telling.verwoest]].map(([n, x, y]) => { const r = document.createElement('tr'); for (const [t, k] of [[n, ''], [x, x > y ? 'meer' : ''], [y, y > x ? 'meer' : '']]) { const c = document.createElement('td'); c.textContent = typeof t === 'number' ? t.toLocaleString('nl-NL') : t; c.className = k; r.append(c); } return r; }));
-  $('einde').hidden = false;
+  $('einde').hidden = false; geluid.slot(w);
 }
 
 function toon(s) {
@@ -4213,10 +4654,11 @@ function beeld(nu) {
   if (inst.kwaliteit === 'auto' && ++telling > 50) { telling = 0; if (duur > 25 && schaal > 0.5) { schaal = Math.max(0.5, schaal * 0.85); duur = 18; pasMaat(); } }
 }
 function stap(dt) {
+  geluid.stap(dt, { toestand, cam, spel, levend: wereld.levend, stil: menuOpen });
   if (toestand !== 'spel') { vonken.stap(dt); return; } // achter het menu staat een schildering, dat spaart de accu
   const stil = menuOpen && toestand === 'spel'; if (!stil) { rest += dt; tijd += dt; let n = 0; while (rest >= DT && n++ < 6) { spel.stap(); rest -= DT; } if (rest > DT) rest = 0; }
-  for (const v of spel.gebeurtenissen) { wereld.levend.gebeurtenis(v); if (v.soort === 'einde') eindT = 2.2; if (v.soort === 'gebouw' || v.soort === 'weg' || v.soort === 'boomOm' || v.soort === 'bronOp') mini.oud = true; } spel.gebeurtenissen.length = 0;
-  for (const m of spel.meldingen) if (m.speler === 0 && toestand === 'spel') { meld(m.tekst, m.groot); if (m.alarm) { mini.alarm = { x: m.x, z: m.z, t: performance.now() }; navigator.vibrate?.(60); } } spel.meldingen.length = 0;
+  for (const v of spel.gebeurtenissen) { wereld.levend.gebeurtenis(v); geluid.gebeurtenis(v, spel); if (v.soort === 'einde') eindT = 2.2; if (v.soort === 'gebouw' || v.soort === 'weg' || v.soort === 'boomOm' || v.soort === 'bronOp') mini.oud = true; } spel.gebeurtenissen.length = 0;
+  for (const m of spel.meldingen) if (m.speler === 0 && toestand === 'spel') { meld(m.tekst, m.groot); if (m.alarm) { mini.alarm = { x: m.x, z: m.z, t: performance.now() }; navigator.vibrate?.(60); geluid.speel('alarm'); } } spel.meldingen.length = 0;
   if (eindT > 0 && toestand === 'spel') { eindT -= dt; if (eindT <= 0) toonEinde(); }
   if (!stil) invoer.stap(dt);
   cam.werkBij(); const alfa = Math.min(1, rest / DT); wereld.markT = Math.max(0, wereld.markT - dt * 0.9); bed.werkBij(alfa);
@@ -4229,16 +4671,19 @@ async function begin() {
   await voortgang('Verf mengen', 0.1); gl = maakGL(canvas);
   if (!gl || !gl.getExtension('EXT_color_buffer_float') && !gl.getExtension('OES_texture_float') && gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 2) { $('laadtekst').textContent = 'Deze browser kan geen 3D tonen (WebGL2 ontbreekt).'; return; }
   await voortgang('Hout zagen', 0.3); wereld = new Wereld(gl); mini = new Minikaart($('minikaart'), (x, z) => { invoer.stop(); cam.x = x; cam.z = z; });
-  bed = new Bediening(cam, wereld, $('kader'), meld);
+  bed = new Bediening(cam, wereld, $('kader'), meldFout); bed.geluid = geluid;
   await voortgang('Rivier graven', 0.65); pasMaat(); voorbeeldDorp(3); wereld.teken(cam, 0, 64, 64, 1, 0); await voortgang('Dorpelingen wekken', 0.85);
   for (const k of ['man', 'voedsel', 'hout', 'steen', 'goud', 'hof', 'huis', 'houtloods', 'molen', 'mijnhut', 'akker', 'knuppelaar']) void iconen[k];
-  paneel = new Paneel($('keuze'), $('uitleg'), bed, iconen, meld); $('werkloos').firstElementChild.src = iconen.man; $('legerknop').firstElementChild.src = iconen.knuppelaar; maakVoorraad();
+  paneel = new Paneel($('keuze'), $('uitleg'), bed, iconen, meldFout); $('werkloos').firstElementChild.src = iconen.man; $('legerknop').firstElementChild.src = iconen.knuppelaar; maakVoorraad();
   invoer = maakInvoer(canvas, cam, { tik: (p) => toestand === 'spel' && bed.tik(p), dubbel: (p) => toestand === 'spel' && bed.dubbel(p), grijp: (p) => (toestand === 'spel' ? bed.grijp(p) : null), lang: (p) => (toestand === 'spel' ? bed.lang(p) : null) });
   addEventListener('resize', pasMaat);
   // Raakt de telefoon het beeldgeheugen kwijt, dan bouwen we alles opnieuw op.
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); pauze = true; });
   canvas.addEventListener('webglcontextrestored', () => { wereld = new Wereld(gl); bed.wereld = wereld; wereld.laad(spel.kaart); wereld.levend.laad(spel); pauze = false; });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) slaOp(); }); addEventListener('pagehide', slaOp);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) slaOp(); geluid.rust(document.hidden); });
+  // Geluid mag pas na een aanraking; na een telefoongesprek zet een nieuwe aanraking het weer aan.
+  for (const t of ['pointerup', 'click', 'keydown']) document.addEventListener(t, () => geluid.begin(), true); document.addEventListener('click', (e) => { if (e.target.closest?.('button')) geluid.speel('knop'); }, true);
+  for (const [id, k] of [['muziek', 'muziek'], ['effect', 'effect']]) { const el = $(id); el.value = Math.round(inst[k] * 100); const vul = () => el.style.setProperty('--vol', el.value + '%'); vul(); el.oninput = () => { inst[k] = el.value / 100; vul(); geluid.zetSterkte({ muziek: inst.muziek, effect: inst.effect }); }; el.onchange = () => { bewaar('instellingen', inst); if (k === 'effect') geluid.speel('klaar'); }; } addEventListener('pagehide', slaOp);
 
   keuzes($('groottes'), BALANS.kaartgroottes, inst.grootte, (id) => { inst.grootte = id; bewaar('instellingen', inst); });
   keuzes($('kwaliteiten'), KWALITEIT, inst.kwaliteit, (id) => { inst.kwaliteit = id; schaal = 1; telling = 0; duur = 16; bewaar('instellingen', inst); pasMaat(); });
@@ -4260,7 +4705,7 @@ async function begin() {
 
   await voortgang('Klaar', 1); $('tik').onclick = () => toon('start'); $('start').addEventListener('click', () => { if (toestand === 'titel') toon('start'); }); toon('titel'); requestAnimationFrame(beeld); $('laden').style.opacity = 0; setTimeout(() => { $('laden').hidden = true; }, 500); startApp();
   // Aanknopingspunt voor de automatische tests.
-  window.__spel = { cam, stap, get wereld() { return wereld; }, get iconen() { return icoonDoos; }, icoon: (k) => iconen[k], gebruik: (s) => { gebruik(s); toon('spel'); }, Spel, get spel() { return spel; }, get kaart() { return spel.kaart; }, get toestand() { return toestand; }, get bed() { return bed; }, pauze(v) { pauze = v; }, begin: (k, t = 96, opt = {}) => { gebruik(new Spel({ kiem: k, tegels: t, ...opt })); toon('spel'); }, slaOp, versie: VERSIE, gl };
+  window.__spel = { cam, stap, geluid, get wereld() { return wereld; }, get iconen() { return icoonDoos; }, icoon: (k) => iconen[k], gebruik: (s) => { gebruik(s); toon('spel'); }, Spel, get spel() { return spel; }, get kaart() { return spel.kaart; }, get toestand() { return toestand; }, get bed() { return bed; }, pauze(v) { pauze = v; }, begin: (k, t = 96, opt = {}) => { gebruik(new Spel({ kiem: k, tegels: t, ...opt })); toon('spel'); }, slaOp, versie: VERSIE, gl };
 }
 begin().catch((e) => { $('laadtekst').textContent = 'Laden mislukt: ' + e.message; console.error(e); });
 

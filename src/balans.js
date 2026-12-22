@@ -32,7 +32,9 @@ export const BALANS = {
   bronnen: {
     boom: { naam: 'Boom', stof: 'hout', aantal: 100, tempo: 0.42, werk: 'hak' },
     bes: { naam: 'Bessenstruik', stof: 'voedsel', aantal: 125, tempo: 0.42, werk: 'pluk' },
-    schaap: { naam: 'Schaap', stof: 'voedsel', aantal: 100, tempo: 0.55, werk: 'slacht' },
+    schaap: { naam: 'Schaap', stof: 'voedsel', aantal: 100, tempo: 0.55, werk: 'slacht', dier: true },
+    // Wild vlucht. Een jager schiet van een afstandje; na zoveel treffers is het raak.
+    hert: { naam: 'Hert', stof: 'voedsel', aantal: 160, tempo: 0.62, werk: 'slacht', dier: true, taai: 3, schrik: 4.2, ren: 2.6, jachtbereik: 4.6, jachttempo: 1.5 },
     steen: { naam: 'Steengroeve', stof: 'steen', aantal: 350, tempo: 0.38, werk: 'mijn' },
     goud: { naam: 'Goudader', stof: 'goud', aantal: 400, tempo: 0.38, werk: 'mijn' },
     akker: { naam: 'Akker', stof: 'voedsel', aantal: 300, tempo: 0.4, werk: 'zaai' },
@@ -189,6 +191,7 @@ export const BALANS = {
     ['bes', 6, 7.5, 9], ['goud', 5, 9.5, 12], ['steen', 4, 10, 13], ['schaap', 6, 4.2, 5.5],
     ['bosje', 16, 9, 12], ['bosje', 16, 9, 13],
   ],
+  wild: { kudde: 4, perRonde: 2, afstand: 15 },   // herten: per gespiegeld paar kuddes
   verreBronnen: [['goud', 5], ['steen', 5], ['bes', 5], ['schaap', 3], ['goud', 4], ['schaap', 3]],
 
   // Kaarttype "Beekdal": een rivier door het midden, voorden als oversteek.

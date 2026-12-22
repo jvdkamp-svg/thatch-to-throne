@@ -9,6 +9,7 @@ function schijf(r) { if (!schijven[r]) { const u = []; for (let b = -r; b <= r; 
 
 export const gevecht = {
   doelwit(id) { return this.eenheden.get(id) || this.gebouwen.get(id) || null; },
+  wild(id) { const b = this.bronnen.get(id); return b?.levend !== undefined ? b : null; },
   isGebouw(d) { return d.maat !== undefined; },
   afstandTot(x, z, d) { if (!this.isGebouw(d)) return Math.max(0, Math.hypot(d.x - x, d.z - z) - 0.22); const a = klem(x, d.i, d.i + d.maat), b = klem(z, d.j, d.j + d.maat); return Math.hypot(a - x, b - z); },
   
@@ -104,12 +105,12 @@ export const gevecht = {
 
   // ---------- Schade ----------
   schiet(van, d, V) {
-    const h = this.isGebouw(van) ? ({ toren: 2.6, burcht: 3 }[van.soort] || 2.3) : V.schot === 'steen' ? 1.9 : V.schot ? 0.6 : BALANS.eenheden[van.soort].groep === 'ruiter' ? 1.2 : 0.75, af = Math.hypot(d.x - van.x, d.z - van.z), p = { x: van.x, z: van.z, h, nx: d.x, nz: d.z, nh: this.isGebouw(d) ? 0.7 : 0.45, doel: d.id, van: van.id, speler: van.speler, t: 0, duur: Math.max(0.12, af / (V.schot === 'steen' ? 6.5 : V.schot ? 15 : 9)), V: { schade: V.schade, pijl: !V.schot, bonus: V.bonus, beleg: V.beleg, vlek: V.vlek, schot: V.schot } }; if (V.schot) this.gebeurtenissen.push({ soort: 'schot', van, p }); this.pijlen.push(p);
+    const h = this.isGebouw(van) ? ({ toren: 2.6, burcht: 3 }[van.soort] || 2.3) : V.schot === 'steen' ? 1.9 : V.schot ? 0.6 : BALANS.eenheden[van.soort].groep === 'ruiter' ? 1.2 : 0.75, af = Math.hypot(d.x - van.x, d.z - van.z), p = { x: van.x, z: van.z, h, nx: d.x, nz: d.z, nh: this.isGebouw(d) ? 0.7 : 0.45, doel: d.id, van: van.id, speler: van.speler, t: 0, duur: Math.max(0.12, af / (V.schot === 'steen' ? 6.5 : V.schot ? 15 : 9)), V: { schade: V.schade, pijl: !V.schot, bonus: V.bonus, beleg: V.beleg, vlek: V.vlek, schot: V.schot, dier: V.dier } }; this.gebeurtenissen.push({ soort: V.schot ? 'schot' : 'schiet', van, p }); this.pijlen.push(p);
   },
-  pijlStap() { if (!this.pijlen.length) return; for (const p of this.pijlen) { p.t += DT; const d = p.V.schot ? null : this.eenheden.get(p.doel); if (d) { p.nx = d.x; p.nz = d.z; } if (p.t >= p.duur && p.V.vlek) this.slaIn(p); else if (p.t >= p.duur) { const q = this.doelwit(p.doel); if (q) this.raak(q, p.V, this.doelwit(p.van), p.speler); } } this.pijlen = this.pijlen.filter((p) => p.t < p.duur); },
+  pijlStap() { if (!this.pijlen.length) return; for (const p of this.pijlen) { p.t += DT; const d = p.V.schot ? null : this.eenheden.get(p.doel) || (p.V.dier && this.wild(p.doel)); if (d) { p.nx = d.x; p.nz = d.z; } if (p.t >= p.duur && p.V.vlek) this.slaIn(p); else if (p.t >= p.duur && p.V.dier) { const q = this.wild(p.doel); if (q) this.raakWild(q, this.eenheden.get(p.van)); } else if (p.t >= p.duur) { const q = this.doelwit(p.doel); if (q) this.raak(q, p.V, this.doelwit(p.van), p.speler); } } this.pijlen = this.pijlen.filter((p) => p.t < p.duur); },
   raak(d, V, van, speler = van?.speler) {
     const gb = this.isGebouw(d), B = (gb ? BALANS.gebouwen : BALANS.eenheden)[d.soort], P = this.eig(d).pantser, S = this.spelers[d.speler];
-    const n = Math.max(1, V.schade + (V.bonus[gb ? 'gebouw' : B.groep] || 0) - (V.beleg ? 0 : V.pijl ? P.pijl : P.slag)); d.leven -= n; d.geraakt = this.tik; this.gebeurtenissen.push({ soort: 'raak', d, pijl: V.pijl });
+    const n = Math.max(1, V.schade + (V.bonus[gb ? 'gebouw' : B.groep] || 0) - (V.beleg ? 0 : V.pijl ? P.pijl : P.slag)); d.leven -= n; d.geraakt = this.tik; this.gebeurtenissen.push({ soort: 'raak', d, pijl: V.pijl, schot: V.schot, van: van?.soort, speler });
     if (S.alarm === undefined || this.tik - S.alarm > 400) this.meldingen.push({ speler: d.speler, tekst: gb ? `Je ${B.naam} wordt aangevallen!` : B.leger ? 'Je soldaten vechten!' : 'Je dorpelingen worden aangevallen!', x: d.x, z: d.z, alarm: true }); S.alarm = this.tik;
     if (d.leven <= 0) { const T = this.spelers[speler]; if (gb) { if (T) T.telling.verwoest++; S.telling.kwijt++; this.haalWeg(d, true); } else { if (T) T.telling.verslagen++; S.telling.gevallen++; this.sterf(d); } return; }
     if (!gb && van && !this.isGebouw(van) && d.speler !== van.speler) {
