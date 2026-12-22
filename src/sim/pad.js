@@ -4,8 +4,11 @@ export class Padvinder {
     this.N = N; const n = N * N;
     this.g = new Float32Array(n); this.van = new Int32Array(n); this.ronde = new Uint32Array(n); this.dicht = new Uint32Array(n);
     this.r = 0; this.hoop = new Int32Array(n * 2); this.f = new Float32Array(n * 2); this.m = 0;
-    this.gebied = new Int32Array(n); this.gebiedOud = true;
+    this.kaarten = {}; this.duwNr = 0;
   }
+  // Gebieden per speler, want een poort is alleen vrij voor zijn eigenaar.
+  set gebiedOud(_) { this.duwNr++; }
+  gebiedVoor(wie, vrij) { const k = this.kaarten[wie] ??= { nr: -1, G: new Int32Array(this.N * this.N) }; if (k.nr !== this.duwNr) { this.bepaalGebieden(vrij, k.G); k.nr = this.duwNr; } return k.G; }
   duw(t, f) { let i = this.m++; const h = this.hoop, F = this.f; while (i) { const p = (i - 1) >> 1; if (F[p] <= f) break; h[i] = h[p]; F[i] = F[p]; i = p; } h[i] = t; F[i] = f; }
   pop() {
     const h = this.hoop, F = this.f, uit = h[0], t = h[--this.m], f = F[this.m]; let i = 0;
@@ -14,8 +17,8 @@ export class Padvinder {
   }
 
   // Aaneengesloten loopgebieden, zodat onbereikbare doelen direct afvallen.
-  bepaalGebieden(vrij) {
-    const N = this.N, G = this.gebied, rij = this.van; G.fill(0); let nr = 0;
+  bepaalGebieden(vrij, G) {
+    const N = this.N, rij = this.van; G.fill(0); let nr = 0;
     for (let s = 0; s < G.length; s++) {
       if (G[s] || !vrij(s)) continue; nr++; let a = 0, b = 0; rij[b++] = s; G[s] = nr;
       while (a < b) {
@@ -26,11 +29,10 @@ export class Padvinder {
         if (t < N * (N - 1) && !G[t + N] && vrij(t + N)) { G[t + N] = nr; rij[b++] = t + N; }
       }
     }
-    this.gebiedOud = false;
   }
 
   // Geeft tegels van begin tot doel, of tot de dichtstbijzijnde bereikbare tegel.
-  zoek(van, doel, vrij) {
+  zoek(van, doel, vrij, extra = null) {
     const N = this.N, r = ++this.r, dx = doel % N, dy = (doel / N) | 0;
     const h = (t) => { const a = Math.abs(t % N - dx), b = Math.abs(((t / N) | 0) - dy); return a > b ? a + 0.4142 * b : b + 0.4142 * a; };
     this.m = 0; this.g[van] = 0; this.van[van] = -1; this.ronde[van] = r; this.duw(van, h(van));
@@ -44,7 +46,7 @@ export class Padvinder {
         if (!a && !b) continue; const nx = x + a, ny = y + b; if (nx < 0 || ny < 0 || nx >= N || ny >= N) continue;
         const n = ny * N + nx; if (this.dicht[n] === r || !vrij(n)) continue;
         if (a && b && (!vrij(y * N + nx) || !vrij(ny * N + x))) continue; // niet langs hoeken schampen
-        const g = this.g[t] + (a && b ? 1.4142 : 1);
+        const g = this.g[t] + (a && b ? 1.4142 : 1) + (extra ? extra(n) : 0);
         if (this.ronde[n] !== r || g < this.g[n] - 1e-4) { this.g[n] = g; this.van[n] = t; this.ronde[n] = r; this.duw(n, g + h(n)); }
       }
     }

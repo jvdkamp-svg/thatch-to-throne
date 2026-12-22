@@ -4,11 +4,12 @@
 export const BALANS = {
   tikkenPerSeconde: 20,
 
+  // nodig: zoveel verschillende gebouwen uit de lijst moeten er staan voordat het volgende tijdperk kan beginnen.
   tijdperken: [
-    { id: 'hoeve', naam: 'Hoevetijd', jaar: 800 },
-    { id: 'burcht', naam: 'Burchttijd', jaar: 1000 },
-    { id: 'steden', naam: 'Stedentijd', jaar: 1200 },
-    { id: 'hertogen', naam: 'Hertogentijd', jaar: 1400 },
+    { id: 'hoeve', naam: 'Hoevetijd', jaar: 800, gebouw: 1 },
+    { id: 'burcht', naam: 'Burchttijd', jaar: 1000, gebouw: 1.15, kosten: { voedsel: 400 }, tijd: 60, nodig: { aantal: 2, uit: ['houtloods', 'molen', 'mijnhut', 'kazerne', 'schietbaan'] }, tekst: 'Ruiters, smederij, palissade en burcht.' },
+    { id: 'steden', naam: 'Stedentijd', jaar: 1200, gebouw: 1.3, kosten: { voedsel: 700, goud: 250 }, tijd: 80, nodig: { aantal: 2, uit: ['stal', 'smederij', 'burcht'] }, tekst: 'Ridders, kruisbogen, belegeringswapens en stadsmuren.' },
+    { id: 'hertogen', naam: 'Hertogentijd', jaar: 1400, gebouw: 1.5, kosten: { voedsel: 1000, goud: 600 }, tijd: 100, nodig: { aantal: 2, uit: ['werkplaats', 'burcht', 'smederij', 'stal'] }, tekst: 'Keurtroepen, bombarde en de kathedraal.' },
   ],
 
   grondstoffen: [
@@ -44,20 +45,66 @@ export const BALANS = {
       uitleg: 'Verzamelt grondstoffen en zet gebouwen neer.',
     },
     // val: schade per slag, bereik in tegels, tempo = seconden tussen twee slagen, bonus = extra schade tegen een groep.
+    // pantser telt af van elke klap (slag) of pijl. vlek = straal waarin een inslag ook anderen raakt. min = te dichtbij om te schieten.
     knuppelaar: {
       naam: 'Knuppelaar', meer: 'Knuppelaars', groep: 'zwaard', leger: true, kosten: { voedsel: 50, goud: 20 }, tijd: 18, leven: 45, snelheid: 1.4, zicht: 8, plaats: 1,
-      val: { schade: 5, bereik: 0.35, tempo: 1.5, bonus: { speer: 3, gebouw: 6 } }, pantser: { slag: 1, pijl: 1 },
-      uitleg: 'Sterk tegen speerdragers en gebouwen. Zwak tegen boogschutters.',
+      val: { schade: 5, bereik: 0.35, tempo: 1.5, bonus: { speer: 3, gebouw: 6, beleg: 4 } }, pantser: { slag: 1, pijl: 1 },
+      uitleg: 'Sterk tegen speervolk en gebouwen. Zwak tegen schutters.',
+    },
+    zwaardvechter: {
+      naam: 'Zwaardvechter', meer: 'Zwaardvechters', groep: 'zwaard', leger: true, kosten: { voedsel: 60, goud: 25 }, tijd: 18, leven: 65, snelheid: 1.4, zicht: 8, plaats: 1,
+      val: { schade: 8, bereik: 0.4, tempo: 1.5, bonus: { speer: 4, gebouw: 9, beleg: 6 } }, pantser: { slag: 2, pijl: 1 },
+      uitleg: 'Geharnast voetvolk. Sterk tegen speervolk en gebouwen, zwak tegen schutters.',
+    },
+    keurling: {
+      naam: 'Keurling', meer: 'Keurlingen', groep: 'zwaard', leger: true, kosten: { voedsel: 65, goud: 35 }, tijd: 18, leven: 90, snelheid: 1.4, zicht: 8, plaats: 1,
+      val: { schade: 12, bereik: 0.55, tempo: 1.6, bonus: { speer: 5, gebouw: 12, beleg: 8 } }, pantser: { slag: 3, pijl: 2 },
+      uitleg: 'Zwaar geharnast met een groot zwaard. Het beste voetvolk van het hertogdom.',
     },
     speerdrager: {
       naam: 'Speerdrager', meer: 'Speerdragers', groep: 'speer', leger: true, kosten: { voedsel: 35, hout: 25 }, tijd: 17, leven: 50, snelheid: 1.42, zicht: 8, plaats: 1,
       val: { schade: 4, bereik: 0.75, tempo: 1.7, bonus: { ruiter: 14, schutter: 2 } }, pantser: { slag: 0, pijl: 2 },
-      uitleg: 'Goedkoop, kost geen goud. Vangt pijlen goed op en houdt straks ruiters tegen.',
+      uitleg: 'Goedkoop, kost geen goud. Houdt ruiters tegen en vangt pijlen goed op.',
+    },
+    piekenier: {
+      naam: 'Piekenier', meer: 'Piekeniers', groep: 'speer', leger: true, kosten: { voedsel: 35, hout: 30 }, tijd: 16, leven: 62, snelheid: 1.42, zicht: 8, plaats: 1,
+      val: { schade: 5, bereik: 1.05, tempo: 1.7, bonus: { ruiter: 26, schutter: 3 } }, pantser: { slag: 0, pijl: 3 },
+      uitleg: 'Met een lange piek. Geen ruiter komt erlangs.',
     },
     boogschutter: {
       naam: 'Boogschutter', meer: 'Boogschutters', groep: 'schutter', leger: true, kosten: { hout: 30, goud: 40 }, tijd: 20, leven: 30, snelheid: 1.4, zicht: 9, plaats: 1,
-      val: { schade: 5, bereik: 5.5, tempo: 1.9, pijl: true, bonus: { zwaard: 2 } }, pantser: { slag: 0, pijl: 0 },
-      uitleg: 'Schiet van een afstand. Sterk tegen knuppelaars, kwetsbaar van dichtbij.',
+      val: { schade: 5, bereik: 5.5, tempo: 1.9, pijl: true, bonus: { zwaard: 5 } }, pantser: { slag: 0, pijl: 0 },
+      uitleg: 'Schiet van een afstand. Sterk tegen zwaardvolk, kwetsbaar van dichtbij.',
+    },
+    kruisboogschutter: {
+      naam: 'Kruisboogschutter', meer: 'Kruisboogschutters', groep: 'schutter', leger: true, tijdperk: 2, kosten: { hout: 40, goud: 55 }, tijd: 22, leven: 42, snelheid: 1.3, zicht: 9, plaats: 1,
+      val: { schade: 11, bereik: 5.5, tempo: 2.7, pijl: true, bonus: { zwaard: 11 } }, pantser: { slag: 1, pijl: 1 },
+      uitleg: 'Schiet traag, maar zijn bouten gaan door zwaar pantser. Sterk tegen zwaardvolk.',
+    },
+    ruiter: {
+      naam: 'Ruiter', meer: 'Ruiters', groep: 'ruiter', leger: true, tijdperk: 1, kosten: { voedsel: 90 }, tijd: 22, leven: 70, snelheid: 2.45, zicht: 11, plaats: 1, dik: 0.8,
+      val: { schade: 6, bereik: 0.6, tempo: 1.6, bonus: { schutter: 4, beleg: 14 } }, pantser: { slag: 0, pijl: 2 },
+      uitleg: 'Snel, ziet ver en kost geen goud. Haalt schutters en belegeringswapens onderuit. Pas op voor speervolk.',
+    },
+    ridder: {
+      naam: 'Ridder', meer: 'Ridders', groep: 'ruiter', leger: true, tijdperk: 2, kosten: { voedsel: 70, goud: 75 }, tijd: 26, leven: 125, snelheid: 2.15, zicht: 9, plaats: 1, dik: 0.8,
+      val: { schade: 10, bereik: 0.65, tempo: 1.6, bonus: { schutter: 4, zwaard: 5, beleg: 14 } }, pantser: { slag: 2, pijl: 2 },
+      uitleg: 'Zwaar geharnast te paard. Sterk tegen bijna alles, behalve speervolk.',
+    },
+    stormram: {
+      naam: 'Stormram', meer: 'Stormrammen', groep: 'beleg', leger: true, tijdperk: 2, kosten: { hout: 140, goud: 30 }, tijd: 32, leven: 180, snelheid: 1.05, zicht: 6, plaats: 2, dik: 1.3,
+      val: { schade: 6, bereik: 0.75, tempo: 2.8, alleenGebouw: true, beleg: true, bonus: { gebouw: 60 } }, pantser: { slag: 0, pijl: 9 },
+      uitleg: 'Beukt muren, poorten en gebouwen in. Pijlen doen hem weinig, zwaarden en ruiters wel. Valt geen mensen aan.',
+    },
+    blijde: {
+      naam: 'Blijde', meer: 'Blijden', groep: 'beleg', leger: true, tijdperk: 2, kosten: { hout: 160, goud: 100 }, tijd: 38, leven: 65, snelheid: 0.95, zicht: 11, plaats: 2, dik: 1.3,
+      val: { schade: 16, bereik: 9, min: 2.5, tempo: 5, schot: 'steen', beleg: true, vlek: 1.1, bonus: { gebouw: 34 } }, pantser: { slag: 0, pijl: 4 },
+      uitleg: 'Werpt stenen van ver op gebouwen en dichte groepen. Kan niet dichtbij schieten; bescherm hem tegen ruiters.',
+    },
+    bombarde: {
+      naam: 'Bombarde', meer: 'Bombardes', groep: 'beleg', leger: true, tijdperk: 3, kosten: { hout: 180, goud: 200 }, tijd: 42, leven: 90, snelheid: 0.9, zicht: 12, plaats: 2, dik: 1.3,
+      val: { schade: 34, bereik: 10.5, min: 2.5, tempo: 6.5, schot: 'kogel', beleg: true, vlek: 0.8, bonus: { gebouw: 110 } }, pantser: { slag: 1, pijl: 6 },
+      uitleg: 'Een vroeg kanon. Schiet verder dan een burcht en slaat grote gaten in elke muur.',
     },
   },
   gebouwPantser: { slag: 1, pijl: 4 },
@@ -77,9 +124,55 @@ export const BALANS = {
     kazerne: { naam: 'Kazerne', kosten: { hout: 150 }, tijd: 32, leven: 700, maat: 3, traint: ['knuppelaar', 'speerdrager'], uitleg: 'Traint knuppelaars en speerdragers.' },
     schietbaan: { naam: 'Schietbaan', kosten: { hout: 150 }, tijd: 32, leven: 650, maat: 3, traint: ['boogschutter'], uitleg: 'Traint boogschutters.' },
     toren: { naam: 'Wachttoren', kosten: { hout: 60, steen: 100 }, tijd: 40, leven: 550, maat: 2, zicht: 11, val: { schade: 6, bereik: 8, tempo: 1.5, pijl: true, bonus: {} }, uitleg: 'Schiet op vijanden en ziet ver.' },
+    stal: { naam: 'Stal', tijdperk: 1, kosten: { hout: 160 }, tijd: 34, leven: 700, maat: 3, traint: ['ruiter', 'ridder'], uitleg: 'Traint ruiters en ridders.' },
+    smederij: { naam: 'Smederij', tijdperk: 1, kosten: { hout: 130, steen: 30 }, tijd: 32, leven: 650, maat: 2, uitleg: 'Verbetert wapens, pijlen en pantser van je hele leger.' },
+    burcht: { naam: 'Burcht', tijdperk: 1, kosten: { hout: 150, steen: 450 }, tijd: 130, leven: 2200, maat: 4, plaatsen: 10, zicht: 12, val: { schade: 8, bereik: 9, tempo: 0.75, pijl: true, bonus: {} }, uitleg: 'Een zware vesting die snel achter elkaar schiet. Geeft ook woonruimte aan 10 inwoners.' },
+    palissade: { naam: 'Palissade', tijdperk: 1, kosten: { hout: 4 }, tijd: 5, leven: 170, maat: 1, muur: true, zicht: 3, uitleg: 'Een wal van palen. Sleep met je vinger een lijn.' },
+    poort: { naam: 'Poort', tijdperk: 1, kosten: { hout: 40 }, tijd: 12, leven: 420, maat: 1, muur: true, poort: true, zicht: 4, uitleg: 'Zet hem in je eigen muur. Gaat vanzelf open voor jouw mensen en blijft dicht voor vijanden.' },
+    stadsmuur: { naam: 'Stadsmuur', tijdperk: 2, kosten: { steen: 6 }, tijd: 8, leven: 700, maat: 1, muur: true, zicht: 3, vervangt: 'palissade', uitleg: 'Een stenen muur. Alleen belegeringswapens komen er snel doorheen. Kan ook over een palissade heen.' },
+    stadspoort: { naam: 'Stadspoort', tijdperk: 2, kosten: { hout: 40, steen: 40 }, tijd: 18, leven: 1100, maat: 1, muur: true, poort: true, zicht: 4, uitleg: 'Een stenen poort met valhek. Gaat vanzelf open voor jouw mensen.' },
+    werkplaats: { naam: 'Werkplaats', tijdperk: 2, kosten: { hout: 200, steen: 50 }, tijd: 42, leven: 700, maat: 3, traint: ['stormram', 'blijde', 'bombarde'], uitleg: 'Bouwt stormrammen, blijden en later bombardes.' },
+    kathedraal: { naam: 'Kathedraal', tijdperk: 3, kosten: { hout: 500, steen: 700, goud: 500 }, tijd: 200, leven: 2400, maat: 4, zicht: 10, uitleg: 'Blijft hij tien minuten staan, dan win je het spel. Iedereen ziet waar hij staat.' },
   },
-  bouwlijst: ['huis', 'houtloods', 'molen', 'mijnhut', 'akker', 'hof'],
-  krijgslijst: ['kazerne', 'schietbaan', 'toren'],
+  kathedraalTijd: 600,
+  bouwlijsten: [
+    { id: 'dorp', naam: 'Dorpsgebouwen', icoon: 'huis', lijst: ['huis', 'houtloods', 'molen', 'mijnhut', 'akker', 'hof'] },
+    { id: 'krijg', naam: 'Krijgsgebouwen', icoon: 'kazerne', lijst: ['kazerne', 'schietbaan', 'stal', 'smederij', 'werkplaats', 'burcht'] },
+    { id: 'vesting', naam: 'Muren en torens', icoon: 'toren', lijst: ['toren', 'palissade', 'stadsmuur', 'poort', 'kathedraal'] },
+  ],
+
+  // Onderzoek. na = eerst dat andere. effect: wie het treft en wat erbij komt (plus) of waarmee het vermenigvuldigt (maal).
+  onderzoek: {
+    linnen: { naam: 'Linnen wambuizen', gebouw: 'hof', tijdperk: 0, kosten: { goud: 50 }, tijd: 22, icoon: 'wambuis', uitleg: 'Dorpelingen krijgen 15 leven en 1 pantser erbij.', effect: [{ eenheid: ['burger'], plus: { leven: 15, slag: 1, pijl: 1 } }] },
+    kruiwagen: { naam: 'Kruiwagens', gebouw: 'hof', tijdperk: 1, na: 'linnen', kosten: { voedsel: 150, hout: 60 }, tijd: 45, icoon: 'kruiwagen', uitleg: 'Dorpelingen dragen 5 meer en lopen 10% sneller.', effect: [{ eenheid: ['burger'], plus: { draagt: 5 }, maal: { snelheid: 1.1 } }] },
+    handkar: { naam: 'Handkarren', gebouw: 'hof', tijdperk: 2, na: 'kruiwagen', kosten: { voedsel: 250, hout: 150 }, tijd: 55, icoon: 'handkar', uitleg: 'Dorpelingen dragen nog eens 7 meer en lopen 10% sneller.', effect: [{ eenheid: ['burger'], plus: { draagt: 7 }, maal: { snelheid: 1.1 } }] },
+    bijlen: { naam: 'IJzeren bijlen', gebouw: 'houtloods', tijdperk: 0, kosten: { voedsel: 80, hout: 50 }, tijd: 25, icoon: 'bijl', uitleg: 'Dorpelingen hakken 20% sneller hout.', effect: [{ werk: ['boom'], maal: 1.2 }] },
+    zagen: { naam: 'Trekzagen', gebouw: 'houtloods', tijdperk: 1, na: 'bijlen', kosten: { voedsel: 140, hout: 90 }, tijd: 35, icoon: 'zaag', uitleg: 'Dorpelingen hakken nog eens 20% sneller hout.', effect: [{ werk: ['boom'], maal: 1.2 }] },
+    ploeg: { naam: 'Keerploeg', gebouw: 'molen', tijdperk: 0, kosten: { voedsel: 60, hout: 70 }, tijd: 22, icoon: 'ploeg', uitleg: 'Een akker geeft 125 meer voedsel voordat hij opnieuw ingezaaid moet worden.', effect: [{ akker: 125 }] },
+    drieslag: { naam: 'Drieslagstelsel', gebouw: 'molen', tijdperk: 1, na: 'ploeg', kosten: { voedsel: 120, hout: 130 }, tijd: 38, icoon: 'garf', uitleg: 'Boeren werken 20% sneller en een akker geeft nog eens 125 meer.', effect: [{ akker: 125 }, { werk: ['akker'], maal: 1.2 }] },
+    houwelen: { naam: 'Stalen houwelen', gebouw: 'mijnhut', tijdperk: 1, kosten: { voedsel: 100, hout: 80 }, tijd: 30, icoon: 'houweel', uitleg: 'Dorpelingen delven steen en goud 20% sneller.', effect: [{ werk: ['steen', 'goud'], maal: 1.2 }] },
+    waterrad: { naam: 'Waterrad', gebouw: 'mijnhut', tijdperk: 2, na: 'houwelen', kosten: { voedsel: 180, hout: 150 }, tijd: 40, icoon: 'rad', uitleg: 'Houdt de mijnen droog: steen en goud nog eens 20% sneller.', effect: [{ werk: ['steen', 'goud'], maal: 1.2 }] },
+
+    klingen: { naam: 'Harde klingen', gebouw: 'smederij', tijdperk: 1, kosten: { voedsel: 120, goud: 40 }, tijd: 35, icoon: 'kling', uitleg: 'Voetvolk en ruiters doen 1 schade meer per slag.', effect: [{ eenheid: ['zwaard', 'speer', 'ruiter'], plus: { schade: 1 } }] },
+    staal: { naam: 'Stalen klingen', gebouw: 'smederij', tijdperk: 2, na: 'klingen', kosten: { voedsel: 200, goud: 110 }, tijd: 45, icoon: 'kling', uitleg: 'Voetvolk en ruiters doen nog 1 schade meer.', effect: [{ eenheid: ['zwaard', 'speer', 'ruiter'], plus: { schade: 1 } }] },
+    meester: { naam: 'Meesterklingen', gebouw: 'smederij', tijdperk: 3, na: 'staal', kosten: { voedsel: 260, goud: 200 }, tijd: 55, icoon: 'kling', uitleg: 'Voetvolk en ruiters doen nog 2 schade meer.', effect: [{ eenheid: ['zwaard', 'speer', 'ruiter'], plus: { schade: 2 } }] },
+    veren: { naam: 'Gevederde pijlen', gebouw: 'smederij', tijdperk: 1, kosten: { voedsel: 80, goud: 50 }, tijd: 32, icoon: 'pijlen', uitleg: 'Schutters, torens, burchten en je Hof doen 1 schade meer.', effect: [{ eenheid: ['schutter'], plus: { schade: 1 } }, { gebouw: ['toren', 'burcht', 'hof'], plus: { schade: 1 } }] },
+    punten: { naam: 'Stalen pijlpunten', gebouw: 'smederij', tijdperk: 2, na: 'veren', kosten: { voedsel: 160, goud: 130 }, tijd: 42, icoon: 'pijlen', uitleg: 'Schutters, torens, burchten en je Hof doen nog 2 schade meer.', effect: [{ eenheid: ['schutter'], plus: { schade: 2 } }, { gebouw: ['toren', 'burcht', 'hof'], plus: { schade: 2 } }] },
+    gambeson: { naam: 'Gewatteerde jakken', gebouw: 'smederij', tijdperk: 1, kosten: { voedsel: 110, goud: 30 }, tijd: 34, icoon: 'jak', uitleg: 'Al je soldaten vangen pijlen 1 punt beter op en krijgen 5 leven erbij.', effect: [{ eenheid: ['zwaard', 'speer', 'ruiter', 'schutter'], plus: { pijl: 1, leven: 5 } }] },
+    malien: { naam: 'Maliënkolders', gebouw: 'smederij', tijdperk: 2, na: 'gambeson', kosten: { voedsel: 180, goud: 120 }, tijd: 45, icoon: 'kolder', uitleg: 'Al je soldaten krijgen 1 pantser tegen slagen en pijlen.', effect: [{ eenheid: ['zwaard', 'speer', 'ruiter', 'schutter'], plus: { slag: 1, pijl: 1 } }] },
+    platen: { naam: 'Borstplaten', gebouw: 'smederij', tijdperk: 3, na: 'malien', kosten: { voedsel: 260, goud: 220 }, tijd: 55, icoon: 'borstplaat', uitleg: 'Al je soldaten krijgen 1 pantser tegen slagen en 2 tegen pijlen.', effect: [{ eenheid: ['zwaard', 'speer', 'ruiter', 'schutter'], plus: { slag: 1, pijl: 2 } }] },
+
+    zwaarden: { naam: 'Zwaardvechters', gebouw: 'kazerne', tijdperk: 1, kosten: { voedsel: 140, goud: 60 }, tijd: 40, icoon: 'zwaardvechter', uitleg: 'Al je knuppelaars worden zwaardvechters: meer leven, schade en pantser.', effect: [{ word: ['knuppelaar', 'zwaardvechter'] }] },
+    keur: { naam: 'Keurtroepen', gebouw: 'kazerne', tijdperk: 3, na: 'zwaarden', kosten: { voedsel: 350, goud: 250 }, tijd: 60, icoon: 'keurling', uitleg: 'Al je zwaardvechters worden keurlingen met een groot zwaard en zwaar harnas.', effect: [{ word: ['zwaardvechter', 'keurling'] }] },
+    pieken: { naam: 'Piekeniers', gebouw: 'kazerne', tijdperk: 2, kosten: { voedsel: 180, goud: 70 }, tijd: 42, icoon: 'piekenier', uitleg: 'Al je speerdragers worden piekeniers: meer leven en veel sterker tegen ruiters.', effect: [{ word: ['speerdrager', 'piekenier'] }] },
+    langbogen: { naam: 'Langbogen', gebouw: 'schietbaan', tijdperk: 1, kosten: { hout: 130, goud: 60 }, tijd: 36, icoon: 'langboog', uitleg: 'Boogschutters en kruisboogschutters schieten 1 vak verder.', effect: [{ eenheid: ['schutter'], plus: { bereik: 1, zicht: 1 } }] },
+    hoefijzers: { naam: 'Hoefijzers', gebouw: 'stal', tijdperk: 1, kosten: { voedsel: 130, goud: 30 }, tijd: 32, icoon: 'hoefijzer', uitleg: 'Ruiters en ridders lopen 12% sneller.', effect: [{ eenheid: ['ruiter'], maal: { snelheid: 1.12 } }] },
+    fokkerij: { naam: 'Paardenfokkerij', gebouw: 'stal', tijdperk: 2, na: 'hoefijzers', kosten: { voedsel: 220, goud: 80 }, tijd: 45, icoon: 'paardenhoofd', uitleg: 'Ruiters en ridders krijgen 25 leven erbij.', effect: [{ eenheid: ['ruiter'], plus: { leven: 25 } }] },
+    schietgaten: { naam: 'Schietgaten', gebouw: 'toren', tijdperk: 1, kosten: { hout: 80, steen: 60 }, tijd: 35, icoon: 'schietgat', uitleg: 'Torens, burchten en je Hof schieten 1 vak verder.', effect: [{ gebouw: ['toren', 'burcht', 'hof'], plus: { bereik: 1, zicht: 1 } }] },
+    metselwerk: { naam: 'Metselaarsgilde', gebouw: 'toren', tijdperk: 2, na: 'schietgaten', kosten: { voedsel: 150, steen: 130 }, tijd: 48, icoon: 'troffel', uitleg: 'Al je gebouwen en muren krijgen 25% meer leven.', effect: [{ gebouw: null, maal: { leven: 1.25 } }] },
+    dienstplicht: { naam: 'Dienstplicht', gebouw: 'burcht', tijdperk: 2, kosten: { voedsel: 250, goud: 120 }, tijd: 50, icoon: 'banier', uitleg: 'Soldaten zijn een derde sneller getraind.', effect: [{ training: 1.5 }] },
+    tegenwicht: { naam: 'Zwaar tegenwicht', gebouw: 'werkplaats', tijdperk: 3, kosten: { hout: 200, goud: 200 }, tijd: 50, icoon: 'katrol', uitleg: 'Blijden en bombardes schieten 1,5 vak verder en belegeringswapens krijgen 30 leven erbij.', effect: [{ eenheid: ['beleg'], plus: { bereikVer: 1.5, leven: 30 } }] },
+  },
   akkerHerzaai: { hout: 30 },
   extraBouwer: 0.6,            // elke volgende bouwer telt voor dit deel
   wachtrij: 5,
@@ -87,8 +180,8 @@ export const BALANS = {
 
   // De computer speelt met dezelfde regels en grondstoffen; alleen zijn tempo en plannen verschillen.
   niveaus: {
-    makkelijk: { naam: 'Makkelijk', denk: 3, dorpelingen: 18, eersteAanval: 600, golf: 5, groei: 2, pauze: 200, legerMax: 14, torens: 0, kazernes: 1 },
-    gewoon: { naam: 'Gewoon', denk: 1.5, dorpelingen: 34, eersteAanval: 480, golf: 13, groei: 5, pauze: 120, legerMax: 44, torens: 2, kazernes: 2 },
+    makkelijk: { naam: 'Makkelijk', denk: 3, dorpelingen: 18, eersteAanval: 600, golf: 5, groei: 2, pauze: 200, legerMax: 16, torens: 0, kazernes: 1, tijdperk: 2, groeiTijd: [0, 420, 960, 1e9], groeiVolk: [0, 14, 18, 99], onderzoekElke: 50, ruiters: 0.2, beleg: 1 },
+    gewoon: { naam: 'Gewoon', denk: 1.5, dorpelingen: 42, eersteAanval: 480, golf: 13, groei: 5, pauze: 120, legerMax: 56, torens: 2, kazernes: 2, tijdperk: 3, groeiTijd: [0, 330, 690, 1080], groeiVolk: [0, 16, 26, 34], onderzoekElke: 12, ruiters: 0.3, beleg: 3 },
   },
 
   // Startvoorraad rond elk hof: [soort, aantal, afstand van, tot]
