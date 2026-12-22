@@ -22,7 +22,7 @@ export class Minikaart {
       if (s) c = { goud: [250, 200, 70], steen: [196, 188, 172], bes: [206, 62, 70] }[s];
       for (let q = 0; q < 3; q++) d.data[t * 4 + q] = c[q] * (s ? 1 : f); d.data[t * 4 + 3] = 255;
     }
-    x.putImageData(d, 0, 0); this.gebN = 0; for (const g of spel.gebouwen.values()) { if (g.speler && !spel.zietDing(0, g)) continue; x.fillStyle = '#0c1a40'; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); x.fillStyle = g.speler ? '#f0503c' : g.soort === 'akker' ? '#d9b45a' : '#5f8cf0'; x.fillRect(g.i, g.j, g.maat, g.maat); }
+    x.putImageData(d, 0, 0); this.gebN = 0; for (const g of spel.gebouwen.values()) { if (g.speler && !spel.zietDing(0, g)) continue; if (g.maat > 1) { x.fillStyle = '#0c1a40'; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); } x.fillStyle = g.speler ? '#f0503c' : g.maat === 1 ? '#c3d3ff' : g.soort === 'akker' ? '#d9b45a' : '#5f8cf0'; x.fillRect(g.i, g.j, g.maat, g.maat); }
     this.beeld = b; this.oud = false; this.t = 0;
   }
   nevel(x, N) {

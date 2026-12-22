@@ -205,9 +205,10 @@ export function stofTexturen(m = 256) {
     doekstof(m, rng), rietdak(m, rng), planken(m, rng), leem(m, rng), breuksteen(m, rng), balk(m, rng), voren(m, rng),
     halmen(m, rng, [[206, 166, 84], [186, 144, 66], [222, 186, 106]], 54, 0.018, true, [226, 184, 96]),
     erts(m, rng), bessenblad(m, rng), vacht(m, rng), kopshout(m, rng), vlechtwerk(m, rng),
+    dakrijen(m, rng, 9, 8, [128, 104, 80], 0.42, 0), baksteen(m, rng), dakrijen(m, rng, 8, 9, [186, 88, 52], 0.26, 1), dakrijen(m, rng, 10, 9, [92, 104, 124], 0.3, 0.35), zandsteen(m, rng), malien(m, rng),
   ];
 }
-Object.assign(STOF, { GRASPOL: 10, DOEK: 11, RIET: 12, PLANK: 13, LEEM: 14, STEEN: 15, BALK: 16, VOREN: 17, GRAAN: 18, ERTS: 19, BES: 20, VACHT: 21, KOPS: 22, VLECHT: 23 });
+Object.assign(STOF, { GRASPOL: 10, DOEK: 11, RIET: 12, PLANK: 13, LEEM: 14, STEEN: 15, BALK: 16, VOREN: 17, GRAAN: 18, ERTS: 19, BES: 20, VACHT: 21, KOPS: 22, VLECHT: 23, SPAAN: 24, BAKSTEEN: 25, PAN: 26, LEI: 27, ZAND: 28, MALIEN: 29 });
 
 // ---------- Bouwstoffen ----------
 function doekstof(m, rng) {
@@ -286,6 +287,31 @@ function vlechtwerk(m, rng) {
   const x = doek(m), n = 12; x.fillStyle = kl(70, 48, 28); x.fillRect(0, 0, m, m);
   for (let j = 0; j < n; j++) for (let i = 0; i < 6; i++) { const f = ((i + j) % 2 ? 1.08 : 0.72) + rng() * 0.16; x.fillStyle = kl(158 * f, 118 * f, 70 * f); rond(x, i / 6 * m - 2, j / n * m + 1, m / 6 + 4, m / n - 2, m / 40); }
   return wolken(pixels(x, m), m, rng, 0.2, 0.05);
+}
+
+// Dakspanen, pannen of leien: rijen die over elkaar vallen; rondte = hoe bol een pan is.
+function dakrijen(m, rng, rijen, per, t, wissel, rondte) {
+  const x = doek(m), h = m / rijen, b = m / per; x.fillStyle = kl(t[0] * 0.5, t[1] * 0.5, t[2] * 0.5); x.fillRect(0, 0, m, m);
+  for (let r = -1; r <= rijen; r++) { const s = maakRng(700 + ((r + rijen) % rijen) * 31); x.fillStyle = kl(18, 12, 8, 0.5); x.fillRect(0, r * h - h * 0.16, m, h * 0.2);
+    for (let i = -1; i <= per; i++) { const q = maakRng(((r + rijen) % rijen) * 97 + ((i + per) % per) * 13 + t[0]), f = 1 - wissel / 2 + q() * wissel, px = (i + (r & 1 ? 0.5 : 0)) * b, zak = rondte > 0.9 ? 0 : (q() - 0.5) * h * 0.14, w = b * (rondte > 0.9 ? 1 : 0.94 + q() * 0.05);
+      const g = x.createLinearGradient(px, 0, px + w, 0), k = (z) => kl(Math.min(255, t[0] * f * z), Math.min(255, t[1] * f * z), Math.min(255, t[2] * f * z)); g.addColorStop(0, k(1 - 0.35 * rondte)); g.addColorStop(0.42, k(1.08 + 0.18 * rondte)); g.addColorStop(1, k(0.96 - 0.4 * rondte)); x.fillStyle = g;
+      x.beginPath(); if (rondte > 0.3) x.roundRect(px, r * h + zak, w, h * 1.3, [b * 0.34, b * 0.34, 0, 0]); else x.rect(px, r * h + zak, w, h * 1.3); x.fill(); x.fillStyle = kl(255, 240, 220, 0.16); x.fillRect(px + b * 0.1, r * h + zak + 1, w - b * 0.2, 1.6); } void s; }
+  return wolken(pixels(x, m), m, rng, 0.34, 0.06);
+}
+function malien(m, rng) { // geschakelde ringetjes
+  const x = doek(m), n = 18, s = m / n; x.fillStyle = kl(74, 78, 88); x.fillRect(0, 0, m, m); x.lineWidth = s * 0.24;
+  for (let j = 0; j < n; j++) for (let i = -1; i <= n; i++) { const px = (i + (j & 1 ? 0.5 : 0)) * s, py = (j + 0.5) * s; x.strokeStyle = kl(188, 194, 206); x.beginPath(); x.arc(px, py, s * 0.46, 0.2, 3.3); x.stroke(); x.strokeStyle = kl(118, 124, 138); x.beginPath(); x.arc(px, py, s * 0.46, 3.3, 6.4); x.stroke(); }
+  return wolken(pixels(x, m), m, rng, 0.2, 0.05);
+}
+function baksteen(m, rng) {
+  const x = doek(m), rijen = 16, per = 6, h = m / rijen, b = m / per; x.fillStyle = kl(188, 170, 144); x.fillRect(0, 0, m, m);
+  for (let r = 0; r < rijen; r++) for (let i = 0; i <= per; i++) { const q = maakRng(r * 51 + (i % per) * 7 + 3), f = 0.78 + q() * 0.4, w = q() < 0.18 ? [138, 70, 52] : [170, 84, 58], px = (i - (r & 1 ? 0.5 : 0)) * b; x.fillStyle = kl(w[0] * f, w[1] * f, w[2] * f); x.fillRect(px + 1, r * h + 1, b - 2.4, h - 2.4); x.fillStyle = kl(255, 225, 200, 0.13); x.fillRect(px + 1, r * h + h * 0.55, b - 2.4, h * 0.25); }
+  return wolken(pixels(x, m), m, rng, 0.32, 0.07);
+}
+function zandsteen(m, rng) { // grote gehouwen blokken
+  const x = doek(m), rijen = 7, per = 4, h = m / rijen, b = m / per; x.fillStyle = kl(150, 134, 104); x.fillRect(0, 0, m, m);
+  for (let r = 0; r < rijen; r++) for (let i = 0; i <= per; i++) { const q = maakRng(r * 61 + (i % per) * 17 + 9), f = 0.9 + q() * 0.17, px = (i - (r & 1 ? 0.5 : 0)) * b; x.fillStyle = kl(220 * f, 204 * f, 168 * f); x.fillRect(px + 1.4, r * h + 1.4, b - 2.8, h - 2.8); x.fillStyle = kl(255, 250, 232, 0.35); x.fillRect(px + 1.4, r * h + h - 4.4, b - 2.8, 2.6); x.fillStyle = kl(90, 74, 48, 0.2); x.fillRect(px + 1.4, r * h + 1.4, b - 2.8, 2.4); }
+  return wolken(pixels(x, m), m, rng, 0.24, 0.06);
 }
 
 export function golfTextuur(m = 256) {

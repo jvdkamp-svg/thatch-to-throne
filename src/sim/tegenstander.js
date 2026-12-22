@@ -32,7 +32,9 @@ export class Tegenstander {
     for (let r = van; r < max; r += 0.9) { const a0 = (s.tik % 97) / 97 * 6.283; for (let a = 0; a < 20; a++) {
       const h = a0 + a / 20 * 6.283, i = Math.round(x + Math.cos(h) * r - m / 2), j = Math.round(z + Math.sin(h) * r - m / 2); if (!s.toets(soort, i, j, this.nr).ok) continue; let ok = true;
       // Houd een vrije ring rond elk gebouw, zodat niemand wordt ingesloten. Inleverpunten mogen tegen bos of rots staan.
-      if (ruim) { let dicht = 0; for (let b = -1; b <= m; b++) for (let c = -1; c <= m; c++) { const q = (j + b) * s.N + i + c; if (b < 0 || c < 0 || b === m || c === m) { if (s.gebouwen.has(s.op[q])) dicht += 9; else if (!s.vrij(q)) dicht++; } } ok = dicht <= (BALANS.gebouwen[soort].werkt ? 4 : 0); } if (ok) return { i, j };
+      if (ruim) { let dicht = 0; for (let b = -1; b <= m; b++) for (let c = -1; c <= m; c++) { const q = (j + b) * s.N + i + c; if (b < 0 || c < 0 || b === m || c === m) { if (s.gebouwen.has(s.op[q])) dicht += 9; else if (!s.vrij(q)) dicht++; } } ok = dicht <= (BALANS.gebouwen[soort].werkt ? 4 : 0); }
+      // En er moet iemand kunnen komen: de rand ligt in hetzelfde loopgebied als het Hof.
+      if (ok && this.thuis) { ok = false; for (let b = -1; b <= m && !ok; b++) for (let c = -1; c <= m && !ok; c++) if ((b < 0 || c < 0 || b === m || c === m) && s.gebiedVan((j + b) * s.N + i + c) === this.thuis) ok = true; } if (ok) return { i, j };
     } } return null;
   }
   bouw(soort, x, z, van, wie, max) { if (!this.spel.kanBetalen(this.nr, BALANS.gebouwen[soort].kosten)) return false; const p = this.plek(soort, x, z, van, max); return !!p && !this.doe({ doe: 'plaats', gebouw: soort, ...p, wie }).fout; }
@@ -42,18 +44,20 @@ export class Tegenstander {
     if (!dorp.length) return; const s = this.spel, B = this.B, tel = (q) => geb.filter((g) => g.soort === q).length, v = P.voorraad, soort = { bes: 'voedsel', schaap: 'voedsel', akker: 'voedsel', boom: 'hout', goud: 'goud', steen: 'steen' };
     const nu = { voedsel: 0, hout: 0, goud: 0, steen: 0 }; for (const e of dorp) if (e.taak?.soort === 'verzamel') nu[soort[e.taak.bij]]++;
     // Ingesloten geraakt? Dan gaat het dichtstbijzijnde huis tegen de vlakte.
-    const opgesloten = dorp.filter((e) => !e.taak && e.stil > 25); if (opgesloten.length > 1) { const e = opgesloten[0], h = geb.filter((g) => g.soort !== 'hof' && g.soort !== 'akker').sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z))[0]; if (h && Math.hypot(h.x - e.x, h.z - e.z) < 6) { this.doe({ doe: 'sloop', gebouw: h.id }); return; } }
+    const gebied = (e) => s.gebiedVan(s.tegelVanEenheid(e)), telG = {}; for (const e of dorp) { const q = gebied(e); telG[q] = (telG[q] || 0) + 1; } this.thuis = +Object.keys(telG).sort((a, b) => telG[b] - telG[a])[0];
+    const opgesloten = dorp.filter((e) => !e.taak && e.stil > 25 && gebied(e) !== this.thuis); if (opgesloten.length) { const e = opgesloten[0], h = geb.filter((g) => g.soort !== 'hof' && g.soort !== 'akker').sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z))[0]; if (h && Math.hypot(h.x - e.x, h.z - e.z) < 6) { this.doe({ doe: 'sloop', gebouw: h.id }); return; } }
     const doel = tijd < 150 ? { voedsel: 0.55, hout: 0.45, goud: 0, steen: 0 } : P.tijdperk < 1 ? { voedsel: 0.46, hout: 0.32, goud: 0.17, steen: B.torens ? 0.05 : 0.02 } : { voedsel: 0.4, hout: 0.32, goud: 0.21, steen: B.torens ? 0.07 : 0.03 };
     for (const k of Object.keys(doel)) if (v[k] > 450) doel[k] *= 0.4; // genoeg op voorraad: liever iets anders halen
     const nood = () => Object.keys(doel).filter((k) => doel[k]).sort((a, b) => nu[a] / doel[a] - nu[b] / doel[b])[0];
     // Onaf werk eerst: wat begonnen is, wordt afgebouwd of hersteld.
     const vrij = dorp.filter((e) => !e.taak), dichtbij = (x, z) => [...dorp].filter((e) => e.taak?.soort !== 'bouw' && e.taak?.soort !== 'val').sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
-    const bezig = geb.filter((g) => g.bouw < 1); for (const g of [...bezig, ...geb.filter((q) => q.bouw >= 1 && q.leven < s.eig(q).leven * 0.7 && s.tik - (q.geraakt || 0) > 200)]) if (!dorp.some((e) => e.taak?.soort === 'bouw' && e.taak.doel === g.id)) { const e = dichtbij(g.x, g.z)[0]; if (e) this.doe({ doe: 'bouw', wie: [e.id], doel: g.id }); }
+    const bezig = geb.filter((g) => g.bouw < 1); for (const g of [...bezig, ...geb.filter((q) => q.bouw >= 1 && q.leven < s.eig(q).leven * 0.7 && s.tik - (q.geraakt || 0) > 200)]) if (!dorp.some((e) => e.taak?.soort === 'bouw' && e.taak.doel === g.id)) { const n = this.g.geduld[g.id] = (this.g.geduld[g.id] || 0) + 1; if (n > 14 && g.bouw < 1) { delete this.g.geduld[g.id]; this.doe({ doe: 'sloop', gebouw: g.id }); return; } // lukt het niet, dan een ander sturen en het anders opgeven
+      const l = dichtbij(g.x, g.z).filter((q) => gebied(q) === this.thuis), e = l[(n - 1) % Math.min(5, l.length || 1)]; if (e) this.doe({ doe: 'bouw', wie: [e.id], doel: g.id }); }
     const w = (x, z, n = 1) => dichtbij(x, z).slice(0, n).map((e) => e.id);
     if (!bezig.length) {
       const kz = tel('kazerne'), sb = tel('schietbaan'), n = dorp.length;
       if (!tel('hof')) { if (this.bouw('hof', hof.x, hof.z, 0, w(hof.x, hof.z, 4))) return; }
-      if (P.ruimte - P.bevolking < 4 + kz * 2 && P.ruimte < BALANS.begin.maxBevolking && this.bouw('huis', hof.x, hof.z, 5, w(hof.x, hof.z))) return;
+      if (P.ruimte - P.bevolking < 4 + kz * 2 && P.ruimte < BALANS.begin.maxBevolking && (this.bouw('huis', hof.x, hof.z, 5, w(hof.x, hof.z)) || this.bouw('huis', hof.x, hof.z, 16, w(hof.x, hof.z), 34))) return;
       const bij = (g, k, r) => { const e = dichtbij(hof.x, hof.z)[0]; if (!e) return false; const ref = this.bron(e, k, hof.x, hof.z, r), b = ref != null && s.bron(ref); if (!b || geb.some((q) => (q.soort === g || q.soort === 'hof') && Math.hypot(q.x - b.x, q.z - b.z) < 6)) return false; return this.bouw(g, b.x, b.z, 1.5, w(b.x, b.z), 5); };
       if (n >= 6 && tel('houtloods') < 1 + n / 16 && bij('houtloods', ['boom'], 26)) return;
       if (n >= 9 && tijd > 140 && tel('mijnhut') < 2 && bij('mijnhut', ['goud'], 26)) return;

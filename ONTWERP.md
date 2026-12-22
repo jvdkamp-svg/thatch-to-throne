@@ -7,9 +7,19 @@
 | Tijdperk | Rond | Zo ziet je dorp eruit | Wat erbij komt |
 |---|---|---|---|
 | Hoevetijd | 800 | hout, leem, rieten daken | dorpelingen, knuppelaars, speerdragers, boogschutters, wachttoren |
-| Burchttijd | 1000 | vakwerk, eerste natuursteen | ruiters, betere boogschutters, palissade en poort |
-| Stedentijd | 1200 | baksteen, rode dakpannen, trapgevels | zwaardvechters, kruisboog, ridders, blijde, stadsmuur |
-| Hertogentijd | 1400 | lichte zandsteen, leien daken, gotiek | keurtroepen, bombarde, kathedraal |
+| Burchttijd | 1000 | vakwerk, natuursteen, houten dakspanen | ruiters, zwaardvechters, smederij, palissade en poort, burcht |
+| Stedentijd | 1200 | baksteen, rode dakpannen, trapgevels | piekeniers, kruisboog, ridders, stormram, blijde, stadsmuur |
+| Hertogentijd | 1400 | lichte zandsteen, leien daken, gotiek | keurlingen, bombarde, kathedraal |
+
+Een nieuw tijdperk onderzoek je in het Hof. Het kost voedsel en goud en vraagt twee verschillende gebouwen uit een korte lijst. Alle gebouwen veranderen dan van uiterlijk en krijgen meer leven.
+
+## Onderzoek
+
+Er zijn 27 onderzoeken, verdeeld over Hof, houtloods, molen, mijnhut, smederij, kazerne, schietbaan, stal, toren, burcht en werkplaats. Per reeks zie je alleen de eerstvolgende stap. Drie ervan zijn promoties: knuppelaar wordt zwaardvechter en daarna keurling, speerdrager wordt piekenier.
+
+## Muren
+
+Een muur trek je met één vinger als een lijn. Een poort zet je in je eigen muur; hij gaat vanzelf open voor eigen mensen en blijft dicht voor vijanden. Wie ergens niet bij kan, breekt eerst door de muur.
 
 ## Vier grondstoffen
 
@@ -49,6 +59,6 @@ Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathed
 
 ## Stand van zaken
 
-Versie 0.3.0 (fase 2): Hoevetijd met dorpelingen, knuppelaars, speerdragers en boogschutters, negen gebouwen, nevel en een computertegenstander op twee niveaus. Ruiterij, muren, jacht en visserij volgen later.
+Versie 0.4.0 (fase 3): vier tijdperken, onderzoek, ruiterij, belegeringswapens, muren, poorten en de kathedraal. De computer gaat zelf door de tijdperken, maar bouwt nog geen muren. Geluid, jacht, visserij, schepen, handel en volken volgen later.
 
 Dit zijn startkeuzes. Namen, getallen en aantallen kunnen per fase nog schuiven.

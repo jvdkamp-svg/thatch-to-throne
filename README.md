@@ -11,6 +11,7 @@ Middeleeuws realtime strategiespel voor de telefoon. Installeerbare webapp, voll
 | `npm run bouw` | bouwt de app |
 | `npm test` | spelregels, aanraking, offline en updates |
 | `npm run beelden` | schermafbeeldingen op telefoon- en tabletformaat |
+| `npm run galerij` | alle modellen per tijdperk: af, in aanbouw en beschadigd |
 | `npm run iconen` | tekent de app-iconen opnieuw |
 
 De tests en iconen gebruiken Playwright; het spel zelf niet.

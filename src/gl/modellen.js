@@ -15,13 +15,13 @@ export class Bouwer {
   vlak(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
 
   // Taps toelopende buis tussen twee punten (stam, tak, paal).
-  buis(a, b, ra, rb, zijden, stof, k, { ao0 = 1, ao1 = 1, zwaai = 0, uvh = 1 } = {}) {
+  buis(a, b, ra, rb, zijden, stof, k, { ao0 = 1, ao1 = 1, zwaai = 0, uvh = 1, uvr = 1 } = {}) {
     const as = V3.norm(V3.min(b, a)), h = Math.abs(as[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
     const x = V3.norm(V3.kruis(h, as)), y = V3.kruis(as, x), s = this.n;
     for (let j = 0; j <= zijden; j++) {
       const t = j / zijden * Math.PI * 2, n = V3.plus(V3.maal(x, Math.cos(t)), V3.maal(y, Math.sin(t)));
-      this.punt(V3.plus(a, V3.maal(n, ra)), n, j / zijden, 0, stof, zwaai * a[1], k, ao0);
-      this.punt(V3.plus(b, V3.maal(n, rb)), n, j / zijden, uvh, stof, zwaai * b[1], k, ao1);
+      this.punt(V3.plus(a, V3.maal(n, ra)), n, j / zijden * uvr, 0, stof, zwaai * a[1], k, ao0);
+      this.punt(V3.plus(b, V3.maal(n, rb)), n, j / zijden * uvr, uvh, stof, zwaai * b[1], k, ao1);
     }
     for (let j = 0; j < zijden; j++) { const q = s + j * 2; this.vlak(q, q + 2, q + 3, q + 1); }
   }
