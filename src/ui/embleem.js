@@ -5,7 +5,7 @@ import { maakRng } from '../kern/rng.js';
 export function tekenEmbleem(x, S, { veilig = 1 } = {}) {
   const r = maakRng(12), g = (a, b, c, d, st) => { const v = x.createLinearGradient(a, b, c, d); st.forEach(([p, k]) => v.addColorStop(p, k)); return v; };
   x.save(); x.scale(S / 512, S / 512);
-  x.fillStyle = g(0, 0, 0, 330, [[0, '#0f2350'], [0.55, '#27508f'], [0.86, '#c98a4c'], [1, '#f3c878']]); x.fillRect(0, 0, 512, 512);
+  x.fillStyle = g(0, 0, 0, 330, [[0, '#1d1216'], [0.42, '#6b2f1c'], [0.8, '#d0762c'], [1, '#f6c36a']]); x.fillRect(0, 0, 512, 512);
   // Stralen achter de kroon.
   x.save(); x.translate(256, 322);
   for (let i = 0; i < 25; i++) { const a = -Math.PI + (i + 0.5) / 25 * Math.PI; x.fillStyle = `rgba(255,214,130,${i % 2 ? 0.05 : 0.17})`; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 420, a - 0.063, a + 0.063); x.fill(); }

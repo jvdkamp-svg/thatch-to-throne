@@ -8,26 +8,26 @@
  "scope": "./",
  "display": "fullscreen",
  "orientation": "any",
- "background_color": "#0d1a33",
- "theme_color": "#0d1a33",
+ "background_color": "#0b0907",
+ "theme_color": "#0b0907",
  "categories": [
   "games"
  ],
  "icons": [
   {
-   "src": "icoon-192-v0.3.0.png",
+   "src": "icoon-192-v0.3.1.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icoon-512-v0.3.0.png",
+   "src": "icoon-512-v0.3.1.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any"
   },
   {
-   "src": "icoon-maskeer-512-v0.3.0.png",
+   "src": "icoon-maskeer-512-v0.3.1.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

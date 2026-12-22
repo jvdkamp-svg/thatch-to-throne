@@ -1,6 +1,6 @@
 # Thatch to Throne: ontwerpkeuzes
 
-**Setting.** West- en Midden-Europa tussen 800 en 1400. Je begint met een hoeve en een handvol dorpelingen en groeit uit tot een hertogdom. Alles is vernoemd naar gewone middeleeuwse woorden. De stijl van menu's en knoppen is die van een verlucht handschrift: lapisblauw, vermiljoen en bladgoud.
+**Setting.** West- en Midden-Europa tussen 800 en 1400. Je begint met een hoeve en een handvol dorpelingen en groeit uit tot een hertogdom. Alles is vernoemd naar gewone middeleeuwse woorden. Menu’s en knoppen zijn van donker eiken met gouden lijsten, bij het licht van een zonsopkomst.
 
 ## Vier tijdperken
 
@@ -43,7 +43,7 @@ Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathed
 
 - Echte 3D met schaduwen in een eigen WebGL2-motor, zonder externe bibliotheken.
 - Vaste kijkrichting, zodat je gebouwen altijd van dezelfde kant ziet en herkent. Schuiven en zoomen kan vrij.
-- Elke textuur wordt op de telefoon zelf geschilderd bij het starten. Er zitten geen foto's of gedownloade bestanden in, ook geen lettertype; de titelletters zijn met een getekende ganzenveer geschreven.
+- Elke textuur wordt op de telefoon zelf geschilderd bij het starten. Er zitten geen foto's of gedownloade bestanden in, ook geen lettertype; de titel en het tafereel op het beginscherm zijn vooraf geschilderd door eigen code (`gereedschap/schilder.js`).
 - Kaarten worden om het middelpunt gespiegeld. Beide spelers krijgen dus precies hetzelfde land.
 - De spelregels staan los van het beeld, zodat ze automatisch te testen zijn. Alle getallen staan in `src/balans.js`.
 

@@ -21,7 +21,9 @@ function module_(f) {
 module_('src/main.js');
 code = `'use strict';\n(() => {${code}})();`.replaceAll('__VERSIE__', versie).replaceAll('</script', '<\\/script');
 
-const pagina = (kop) => lees('src/pagina.html').replace('<!--APP-->', () => kop).replace('/*STIJL*/', () => lees('src/ui/stijl.css')).replace('/*CODE*/', () => code);
+// Menubeelden zijn losse bestanden; hun naam hangt af van de inhoud, zodat een nieuw beeld altijd vers binnenkomt.
+const beelden = Object.fromEntries(['tafereel-staand', 'tafereel-liggend', 'titel'].map((n) => { const d = fs.readFileSync(path.join(hier, 'assets', n + '.webp')); let h = 2166136261; for (const b of d) h = Math.imul(h ^ b, 16777619) >>> 0; return [n, `${n}-${h.toString(36)}.webp`]; }));
+const pagina = (kop) => lees('src/pagina.html').replace('<!--APP-->', () => kop).replace('/*STIJL*/', () => lees('src/ui/stijl.css')).replace(/@@([\w-]+)@@/g, (_, n) => beelden[n]).replace('/*CODE*/', () => code);
 // Iconen krijgen het versienummer in de bestandsnaam, zodat een nieuw icoon nooit uit een oude opslag komt.
 const icoon = (n) => `${n}-v${versie}.png`;
 const KOP = `<link rel="manifest" href="manifest.webmanifest?v=${versie}">
@@ -35,13 +37,14 @@ const KOP = `<link rel="manifest" href="manifest.webmanifest?v=${versie}">
 fs.rmSync(uit, { recursive: true, force: true }); fs.mkdirSync(uit, { recursive: true });
 const zet = (f, d) => fs.writeFileSync(path.join(uit, f), d);
 zet('index.html', pagina(KOP)); zet('.nojekyll', ''); zet('versie.json', JSON.stringify({ versie }));
+const zetBeelden = (map) => { for (const [n, f] of Object.entries(beelden)) fs.copyFileSync(path.join(hier, 'assets', n + '.webp'), path.join(map, f)); }; zetBeelden(uit);
 const iconen = ['icoon-180', 'icoon-192', 'icoon-512', 'icoon-maskeer-512'];
 for (const i of iconen) fs.copyFileSync(path.join(hier, 'assets', i + '.png'), path.join(uit, icoon(i)));
 zet('manifest.webmanifest', JSON.stringify({
   id: './', name: 'Thatch to Throne', short_name: 'Thatch to Throne', description: 'Middeleeuws strategiespel voor de telefoon', lang: 'nl', start_url: './', scope: './',
-  display: 'fullscreen', orientation: 'any', background_color: '#0d1a33', theme_color: '#0d1a33', categories: ['games'],
+  display: 'fullscreen', orientation: 'any', background_color: '#0b0907', theme_color: '#0b0907', categories: ['games'],
   icons: [['icoon-192', 192, 'any'], ['icoon-512', 512, 'any'], ['icoon-maskeer-512', 512, 'maskable']].map(([n, m, p]) => ({ src: icoon(n), sizes: `${m}x${m}`, type: 'image/png', purpose: p })),
 }, null, 1));
-zet('sw.js', lees('src/sw.js').replaceAll('__VERSIE__', versie).replace('__BESTANDEN__', JSON.stringify(['./', `manifest.webmanifest?v=${versie}`, ...iconen.map(icoon)])));
-if (!process.argv.includes('--uit')) { fs.mkdirSync(path.join(hier, 'los'), { recursive: true }); fs.writeFileSync(path.join(hier, 'los/index.html'), pagina('')); }
+zet('sw.js', lees('src/sw.js').replaceAll('__VERSIE__', versie).replace('__BESTANDEN__', JSON.stringify(['./', `manifest.webmanifest?v=${versie}`, ...iconen.map(icoon), ...Object.values(beelden)])));
+if (!process.argv.includes('--uit')) { fs.rmSync(path.join(hier, 'los'), { recursive: true, force: true }); fs.mkdirSync(path.join(hier, 'los'), { recursive: true }); zetBeelden(path.join(hier, 'los')); fs.writeFileSync(path.join(hier, 'los/index.html'), pagina('')); }
 console.log(`Thatch to Throne ${versie}: ${klaar.size} modules, ${(fs.statSync(path.join(uit, 'index.html')).size / 1024).toFixed(0)} kB`);

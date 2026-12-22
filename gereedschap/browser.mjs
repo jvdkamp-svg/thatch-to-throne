@@ -7,7 +7,7 @@ const req = createRequire(import.meta.url);
 let pw; for (const p of ['playwright', '/opt/npm-tools/node_modules/playwright']) { try { pw = req(p); break; } catch { /* volgende */ } }
 if (!pw) throw new Error('Playwright ontbreekt: npm i -D playwright');
 export const start = () => pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png' };
+const T = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp' };
 // Kleine server die, net als GitHub Pages, bestanden tien minuten laat bewaren.
 export function server(map) {
   const s = http.createServer((q, a) => {

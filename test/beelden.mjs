@@ -16,7 +16,7 @@ for (const [naam, [w, h]] of Object.entries(FORMATEN)) {
   const sim = (sec) => p.evaluate((n) => { for (let i = 0; i < n * 20; i++) __spel.spel.stap(); }, sec);
   const plek = (x, z, y = 0.5) => p.evaluate(([x, z, y]) => { const s = __spel; s.cam.werkBij(); return s.cam.naarScherm(x, s.bed.y(x, z) + y, z); }, [x, z, y]);
   const kijk = (x, z, a) => p.evaluate(([x, z, a]) => { const c = __spel.cam; c.x = x; c.z = z; c.afstand = a; c.y = undefined; c.werkBij(); }, [x, z, a]);
-  await foto('1-start');
+  await foto('0-titel'); await p.tap('#tik'); await foto('1-start');
   await p.tap('#nieuw'); await foto('1b-nieuwspel'); await p.tap('#terug'); await p.evaluate(() => __spel.begin(7)); await foto('2-nieuw');
   // Dorpeling aantikken, dan een huis laten bouwen.
   const e = await p.evaluate(() => { const q = [...__spel.spel.eenheden.values()][1]; return [q.x, q.z]; }); let t = await plek(...e); await p.touchscreen.tap(t.x, t.y); await foto('3-dorpeling');

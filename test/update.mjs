@@ -10,7 +10,7 @@ const bouw = (v) => { const d = path.join(tmp, v); execFileSync('node', [path.jo
 const A = bouw('9.0.0'), B = bouw('9.0.1');
 const s = await server(A), b = await start(), c = await b.newContext({ viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true }), p = await c.newPage();
 const fouten = []; p.on('pageerror', (e) => fouten.push(e.message));
-const op = () => p.waitForFunction(() => window.__spel?.toestand === 'start', null, { timeout: 120000 });
+const op = async () => { await p.waitForFunction(() => window.__spel?.toestand === 'titel', null, { timeout: 120000 }); await p.waitForTimeout(700); await p.tap('#tik'); await p.waitForFunction(() => __spel.toestand === 'start'); };
 const versie = () => p.evaluate(() => [__spel.versie, document.querySelector('.versie').textContent]);
 const offlineKlaar = () => p.waitForFunction(() => document.querySelector('#status').textContent === 'Offline klaar', null, { timeout: 60000 });
 const ok = (t) => console.log('ok  ' + t);
@@ -54,4 +54,4 @@ await p.waitForSelector('#update:not([hidden])'); await p.tap('#vernieuw'); awai
 await offlineKlaar(); await p.evaluate(async () => { for (const k of await caches.keys()) await caches.delete(k); await caches.open('ander-spel'); });
 await p.reload(); await op(); await offlineKlaar(); s.uit = true; await p.reload(); await op(); ok('offline-opslag herstelt zich na wissen door een ander spel');
 assert.ok(await p.evaluate(() => caches.has('ander-spel'))); ok('opslag van andere spellen blijft staan');
-assert.deepEqual(fouten, []); await b.close(); s.close(); fs.rmSync(tmp, { recursive: true }); console.log('apptests geslaagd');
+assert.ok(await p.evaluate(() => document.querySelector('#titel').naturalWidth > 0), 'titelbeeld ontbreekt offline'); assert.deepEqual(fouten, []); await b.close(); s.close(); fs.rmSync(tmp, { recursive: true }); console.log('apptests geslaagd');

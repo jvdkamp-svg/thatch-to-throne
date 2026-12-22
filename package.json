@@ -1,12 +1,13 @@
 {
   "name": "thatch-to-throne",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "type": "module",
   "description": "Middeleeuws realtime strategiespel voor de telefoon",
   "scripts": {
     "bouw": "node bouw.mjs",
     "iconen": "node gereedschap/iconen.mjs",
+    "menubeelden": "node gereedschap/menubeelden.mjs",
     "test": "node bouw.mjs && node test/regels.mjs && node test/update.mjs",
     "beelden": "node bouw.mjs && node test/beelden.mjs"
   }
