@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Kroon en Akker</title>
+<meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Een 3D-landschap met rivier, bos, heuvels en minikaart dat je met de vinger verkent: slepen, knijpen en tikken. In de geest van klassieke RTS-spellen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1a33">
+<link rel="manifest" href="manifest.webmanifest?v=0.1.0">
+<link rel="icon" href="icoon-192-v0.1.0.png">
+<link rel="apple-touch-icon" href="icoon-180-v0.1.0.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kroon en Akker">
+<style>/* Sfeer: een verlucht handschrift. Lapisblauw, vermiljoen en bladgoud op perkamenttinten. */
+:root{--lapis:#14264c;--lapis-diep:#0b1630;--lapis-licht:#24407a;--goud:#d9a441;--goud-licht:#f6dc97;--rood:#a3271a;--rood-licht:#c8402a;--perkament:#f3e6c6;--dof:#c3bca6;
+--v-b:env(safe-area-inset-top,0px);--v-o:env(safe-area-inset-bottom,0px);--v-l:env(safe-area-inset-left,0px);--v-r:env(safe-area-inset-right,0px);
+--schrift:"Palatino Linotype",Palatino,"Book Antiqua","Noto Serif","Droid Serif",Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0f16;color:var(--perkament);font:16px/1.4 var(--schrift);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+[hidden]{display:none!important}
+#wereld{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,p,fieldset{margin:0;padding:0;border:0}
+h2{font-size:20px;line-height:1.2;color:var(--goud-licht);font-weight:700}
+legend{padding:0;font-size:15px;color:var(--dof);margin-bottom:6px}
+
+/* Paneel: dubbele goudlijst met ruitjes op de hoeken. */
+.paneel{position:relative;background:radial-gradient(120% 140% at 50% 0,var(--lapis-licht),var(--lapis) 45%,var(--lapis-diep));border:2px solid #7c5414;box-shadow:inset 0 0 0 2px var(--goud),inset 0 0 0 4px #0a142b,inset 0 0 0 5px rgba(217,164,65,.5),0 6px 22px rgba(0,0,0,.5);border-radius:4px}
+.startpaneel::before,.startpaneel::after,.venster::before,.venster::after{content:"";position:absolute;width:13px;height:13px;top:-6px;background:linear-gradient(135deg,var(--goud-licht),#a9701d);border:2px solid #5a3a0c;transform:rotate(45deg)}
+.startpaneel::before,.venster::before{left:-6px}.startpaneel::after,.venster::after{right:-6px}
+
+button{font:700 17px/1.15 var(--schrift);color:var(--perkament);min-height:48px;padding:10px 16px;width:100%;border:1.5px solid #8b631f;border-radius:4px;background:linear-gradient(#2c4a88,#192f5e);box-shadow:inset 0 1px 0 rgba(255,235,180,.28),0 2px 0 #060c1c;touch-action:manipulation;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button:focus-visible{outline:3px solid var(--goud-licht);outline-offset:2px}
+button.hoofd{background:linear-gradient(var(--rood-licht),var(--rood));border-color:var(--goud);color:#fff3d6}
+.keuzes{display:flex;gap:6px}
+.keuzes button{flex:1;min-width:0;padding:8px 2px;font-size:15px;font-weight:400}
+.keuzes button[aria-pressed=true]{background:linear-gradient(#f0cd7c,#c98f2e);color:#2b1604;border-color:#fff0c0;font-weight:700}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;display:block;margin:auto}
+
+#laden{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 42%,#1c3566,#0a1328 75%);z-index:20;transition:opacity .5s}
+#laden canvas{width:148px;height:148px;border-radius:30px;box-shadow:0 0 0 3px var(--goud),0 0 0 6px #0a142b,0 10px 34px rgba(0,0,0,.6)}
+.balk{width:190px;height:8px;border-radius:4px;background:#060c1c;box-shadow:0 0 0 1px #8b631f;overflow:hidden}.balk i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b97a22,var(--goud-licht));transition:width .2s}
+
+#start{position:fixed;inset:0;padding:calc(var(--v-b) + 7vh) calc(var(--v-r) + 18px) calc(var(--v-o) + 20px) calc(var(--v-l) + 18px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(rgba(8,15,32,.5),transparent 34%,transparent 52%,rgba(8,15,32,.72))}
+.startpaneel{width:min(100%,400px);padding:18px 18px 14px;display:grid;gap:11px}
+.voet{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dof)}.voet b{color:var(--perkament);font-weight:400}
+
+#boven{position:fixed;top:calc(var(--v-b) + 10px);right:calc(var(--v-r) + 10px)}
+.rond{width:50px;height:50px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(217,164,65,.6),0 3px 10px rgba(0,0,0,.5)}
+#onder{position:fixed;left:calc(var(--v-l) + 6px);right:calc(var(--v-r) + 6px);bottom:calc(var(--v-o) + 6px);display:flex;align-items:center;gap:12px;padding:10px 12px}
+.mini{flex:none;width:124px;height:124px}.mini canvas{width:100%;height:100%;display:block;touch-action:none;filter:drop-shadow(0 0 1px var(--goud)) drop-shadow(0 0 1px var(--goud))}
+#info{flex:1;min-width:0}#info p{margin-top:4px;font-size:15px;line-height:1.35}
+.zoom{flex:none;display:grid;gap:8px}.zoom button{width:50px;height:50px;padding:0}
+
+.overlay{position:fixed;inset:0;background:rgba(5,9,20,.62);display:flex;align-items:center;justify-content:center;padding:calc(var(--v-b) + 14px) calc(var(--v-r) + 16px) calc(var(--v-o) + 14px) calc(var(--v-l) + 16px);z-index:10}
+.venster{width:min(100%,400px);padding:20px 18px 16px;display:grid;gap:12px;max-height:100%}
+.venster h2{text-align:center;font-size:24px}#menuKnoppen{display:grid;gap:10px}
+#update{position:fixed;z-index:15;left:50%;transform:translateX(-50%);top:calc(var(--v-b) + 10px);width:min(calc(100% - 24px),380px);display:flex;align-items:center;gap:12px;padding:12px 14px}#update p{flex:1}#update button{width:auto}
+
+@media (orientation:landscape) and (max-height:560px){
+  #start{flex-direction:row;padding-top:calc(var(--v-b) + 14px);padding-bottom:calc(var(--v-o) + 14px);gap:22px;align-items:center;background:linear-gradient(90deg,rgba(8,15,32,.45),rgba(8,15,32,.12) 50%,rgba(8,15,32,.55))}
+  #start h1{flex:1;display:flex;justify-content:center;align-self:flex-start}
+  .startpaneel{width:330px;flex:none}
+  #onder{right:auto;width:min(480px,62vw);padding:8px 10px}.mini{width:104px;height:104px}.zoom button{height:46px}
+  .venster{width:min(100%,600px);grid-template-columns:1fr 1fr;align-items:start;gap:10px 16px;padding:14px 18px}.venster h2,.venster .voet{grid-column:1/-1}.venster h2{font-size:20px}
+  #menuKnoppen{grid-row:span 3;gap:8px}.venster:not(.metknoppen) fieldset{grid-row:span 2}
+}
+@media (min-width:700px) and (min-height:561px){#onder{right:auto;width:560px;left:calc(var(--v-l) + 12px);bottom:calc(var(--v-o) + 12px)}}
+@media (max-width:345px){.keuzes button{font-size:13px}.mini{width:104px;height:104px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="wereld" aria-label="Spelwereld"></canvas>
+
+<section id="laden"><canvas id="embleem" width="320" height="320"></canvas><p id="laadtekst">Verf mengen</p><div class="balk"><i id="laadbalk"></i></div></section>
+
+<section id="start" hidden>
+  <h1 aria-label="Kroon en Akker"><canvas id="titel"></canvas></h1>
+  <div class="paneel startpaneel">
+    <fieldset><legend>Kaartgrootte</legend><div class="keuzes" id="groottes"></div></fieldset>
+    <button class="hoofd" id="verken">Verken de wereld</button>
+    <button id="naarInstellingen">Instellingen</button>
+    <button id="installeer" hidden>Zet op het beginscherm</button>
+    <p class="voet"><span>Versie <b class="versie"></b></span><span id="status"></span></p>
+  </div>
+</section>
+
+<section id="spel" hidden>
+  <div id="boven"><button id="menuknop" class="rond" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
+  <div id="onder" class="paneel">
+    <div class="mini"><canvas id="minikaart" aria-label="Minikaart"></canvas></div>
+    <div id="info"><h2 id="infoNaam">Beekdal</h2><p id="infoTekst">Tik op het land om te zien wat er ligt.</p></div>
+    <div class="zoom"><button id="dichter" aria-label="Dichterbij"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="verder" aria-label="Verder weg"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+  </div>
+</section>
+
+<section id="menu" class="overlay" hidden>
+  <div class="paneel venster" role="dialog" aria-label="Menu">
+    <h2 id="menuTitel">Menu</h2>
+    <div id="menuKnoppen">
+      <button class="hoofd" id="verder2">Terug naar het land</button>
+      <button id="nieuweKaart">Nieuwe kaart</button>
+      <button id="naarStart">Naar het startscherm</button>
+    </div>
+    <fieldset><legend>Beeldkwaliteit</legend><div class="keuzes" id="kwaliteiten"></div></fieldset>
+    <button id="zoekUpdate">Zoek naar een nieuwe versie</button>
+    <button id="sluitMenu" class="hoofd" hidden>Klaar</button>
+    <p class="voet"><span>Versie <b class="versie"></b></span><span id="meting"></span></p>
+  </div>
+</section>
+
+<div id="update" class="paneel" role="status" hidden><p>Versie <b id="nieuweVersie"></b> staat klaar.</p><button class="hoofd" id="vernieuw">Vernieuw</button></div>
+<script>'use strict';
+(() => {
+// ===== src/balans.js =====
+const m1 = (() => {
+// Het centrale balansbestand: alle getallen van het spel staan hier.
+// Afstanden in tegels, tijden in seconden, tenzij anders vermeld.
+
+const BALANS = {
+  tikkenPerSeconde: 20,
+
+  tijdperken: [
+    { id: 'hoeve', naam: 'Hoevetijd', jaar: 800 },
+    { id: 'burcht', naam: 'Burchttijd', jaar: 1000 },
+    { id: 'steden', naam: 'Stedentijd', jaar: 1200 },
+    { id: 'hertogen', naam: 'Hertogentijd', jaar: 1400 },
+  ],
+
+  grondstoffen: [
+    { id: 'voedsel', naam: 'Voedsel' },
+    { id: 'hout', naam: 'Hout' },
+    { id: 'steen', naam: 'Steen' },
+    { id: 'zilver', naam: 'Zilver' },
+  ],
+
+  kaartgroottes: [
+    { id: 'klein', naam: 'Klein', tegels: 96 },
+    { id: 'middel', naam: 'Middel', tegels: 128 },
+    { id: 'groot', naam: 'Groot', tegels: 160 },
+    { id: 'enorm', naam: 'Enorm', tegels: 192 },
+  ],
+
+  // Kaarttype "Beekdal": een rivier door het midden, voorden als oversteek.
+  beekdal: {
+    heuvelHoogte: 2.6,
+    basisHoogte: 0.55,
+    rivierBreedte: 3.4,        // halve breedte van het water
+    oeverBreedte: 4.5,
+    rivierDiepte: 1.15,
+    rivierSlinger: 0.085,      // uitslag als deel van de kaartgrootte
+    voorden: [0, 0.27],        // plaats langs de rivier (deel van halve kaart, gespiegeld)
+    voordeBreedte: 3.2,
+    voordeDiepte: 0.1,
+    startAfstand: 0.31,        // afstand start tot midden, als deel van de kaart
+    startVlak: 9,              // straal van het vlakke, open startterrein
+    startRand: 7,
+    bosDrempel: 0.1,           // hoger = minder bos
+    bosDichtheid: 0.86,
+    losseBomen: 0.012,
+    rotsen: 0.006,
+    maxHelling: 0.62,          // steiler dan dit is onbegaanbaar
+  },
+
+  waterDiep: 0.32,             // dieper water is onbegaanbaar voor voetvolk
+
+  camera: {
+    afstandMin: 13, afstandMax: 52, afstandStart: 27,
+    kijkhoek: 30, hellingDichtbij: 47, hellingVer: 57,
+  },
+};
+
+return { BALANS };
+})();
+
+// ===== src/kern/rng.js =====
+const m3 = (() => {
+// Herhaalbare toevalsgetallen: dezelfde kiem geeft altijd dezelfde wereld.
+function maakRng(kiem) {
+  let s = kiem >>> 0;
+  return function () {
+    s = (s + 0x6D2B79F5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hash2(ix, iy, kiem) {
+  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(kiem, 1274126177);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// Vloeiende ruis tussen -1 en 1.
+function ruis2(x, y, kiem) {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * fx * (fx * (fx * 6 - 15) + 10), uy = fy * fy * fy * (fy * (fy * 6 - 15) + 10);
+  const a = hash2(ix, iy, kiem), b = hash2(ix + 1, iy, kiem);
+  const c = hash2(ix, iy + 1, kiem), d = hash2(ix + 1, iy + 1, kiem);
+  return (a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy) * 2 - 1;
+}
+
+function fbm(x, y, kiem, octaven = 4) {
+  let s = 0, a = 0.5, f = 1;
+  for (let i = 0; i < octaven; i++) { s += a * ruis2(x * f, y * f, kiem + i * 17); a *= 0.5; f *= 2.03; }
+  return s;
+}
+
+const klem = (v, a, b) => (v < a ? a : v > b ? b : v);
+const meng = (a, b, t) => a + (b - a) * t;
+const glad = (a, b, v) => { const t = klem((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+return { maakRng, ruis2, fbm, klem, meng, glad };
+})();
+
+// ===== src/sim/kaart.js =====
+const m2 = (() => {
+// Wereldgenerator. Kent geen beeld of browser, zodat de regels los te testen zijn.
+const { BALANS } = m1;
+const { maakRng, ruis2, fbm, klem, meng, glad } = m3;
+
+const GROND = { GRAS: 0, BOS: 1, OEVER: 2, ONDIEP: 3, DIEP: 4, ROTS: 5, WEG: 6 };
+const GRONDNAAM = ['Grasland', 'Bos', 'Oever', 'Doorwaadbaar water', 'Diep water', 'Rotsgrond', 'Zandweg'];
+const BOOM = { EIK: 0, BEUK: 1, SPAR: 2, BERK: 3, WILG: 4 };
+const BOOMNAAM = ['Eik', 'Beuk', 'Spar', 'Berk', 'Wilg'];
+const RAND = 14; // extra terrein buiten de kaart, alleen voor het beeld
+
+function maakKaart({ kiem = 1, tegels = 96 } = {}) {
+  const B = BALANS.beekdal, N = tegels, H = N / 2, rng = maakRng(kiem);
+  // Alles wordt over het middelpunt gespiegeld: beide startplaatsen zijn dus precies gelijk.
+  const hoekR = Math.PI / 4 + (rng() - 0.5) * 0.5;
+  const ux = Math.cos(hoekR), uz = Math.sin(hoekR), vx = -uz, vz = ux;
+  const golf1 = 2.2 + rng() * 1.2, golf2 = 5 + rng() * 2, teken = rng() < 0.5 ? -1 : 1;
+  const paar = (x, z, f, k, o) => (fbm(x * f, z * f, k, o) + fbm(-x * f, -z * f, k, o)) * 0.72;
+
+  const loop = (u) => teken * N * B.rivierSlinger * (Math.sin(u / N * Math.PI * golf1) + 0.35 * Math.sin(u / N * Math.PI * golf2));
+  const rivierAfstand = (x, z) => {
+    const u = x * ux + z * uz, v = x * vx + z * vz;
+    const helling = (loop(u + 0.5) - loop(u - 0.5));
+    return Math.abs(v - loop(u)) / Math.sqrt(1 + helling * helling);
+  };
+  const voordeU = [];
+  for (const f of B.voorden) { voordeU.push(f * H * 1.3); if (f) voordeU.push(-f * H * 1.3); }
+  const voordeSterkte = (x, z) => {
+    const u = x * ux + z * uz; let s = 0;
+    for (const f of voordeU) s = Math.max(s, 1 - glad(B.voordeBreedte * 0.55, B.voordeBreedte * 1.5, Math.abs(u - f)));
+    return s;
+  };
+
+  const sa = N * B.startAfstand;
+  const starts = [
+    { x: H + vx * sa, z: H + vz * sa },
+    { x: H - vx * sa, z: H - vz * sa },
+  ];
+  const startAfstand = (x, z) => Math.min(Math.hypot(x - vx * sa, z - vz * sa), Math.hypot(x + vx * sa, z + vz * sa));
+
+  // De weg slingert van beide hoven naar de middelste voorde.
+  const wegAfstand = (x, z) => {
+    let u = x * ux + z * uz, v = x * vx + z * vz;
+    if (v < 0) { v = -v; u = -u; }
+    if (v > sa) return Math.hypot(u, v - sa);
+    return Math.abs(u - Math.sin(v / sa * Math.PI) * 3.2 * Math.sin(v * 0.21 + golf1));
+  };
+
+  const hoogteOp = (x, z) => {
+    let h = paar(x, z, 0.034, kiem, 4) * B.heuvelHoogte;
+    h = h > 0 ? h : h * 0.35;
+    h += B.basisHoogte + paar(x, z, 0.16, kiem + 91, 2) * 0.16;
+    const ds = startAfstand(x, z);
+    h = meng(B.basisHoogte + 0.35, h, glad(B.startVlak, B.startVlak + B.startRand, ds));
+    const dw = wegAfstand(x, z);
+    h = meng(meng(h, B.basisHoogte + 0.15, 0.45), h, glad(0.8, 3.5, dw));
+    const dr = rivierAfstand(x, z) + ruis2(x * 0.3, z * 0.3, kiem) * 0.35 + ruis2(-x * 0.3, -z * 0.3, kiem) * 0.35;
+    const oever = glad(B.rivierBreedte, B.rivierBreedte + B.oeverBreedte, dr);
+    h = meng(0.1, h, oever);
+    const kom = 1 - glad(B.rivierBreedte * 0.35, B.rivierBreedte * 1.15, dr);
+    const diep = meng(B.rivierDiepte, B.voordeDiepte, voordeSterkte(x, z));
+    return h - kom * (diep + 0.1);
+  };
+
+  // Hoogterooster: twee punten per tegel, inclusief de rand buiten de kaart.
+  const R = 2, breed = (N + RAND * 2) * R + 1;
+  const hoogte = new Float32Array(breed * breed);
+  for (let j = 0; j < breed; j++) for (let i = 0; i < breed; i++) {
+    hoogte[j * breed + i] = hoogteOp(i / R - RAND - H, j / R - RAND - H);
+  }
+
+  const kaart = {
+    kiem, N, R, RAND, breed, hoogte, starts,
+    grond: new Uint8Array(N * N), vrij: new Uint8Array(N * N),
+    boomOp: new Int32Array(N * N).fill(-1),
+    bomen: [], rotsen: [], riet: [], bloemen: [],
+    splat: new Uint8Array(breed * breed * 4), // aarde, zand, rots, bosgrond
+  };
+
+  const bosWaarde = (x, z) => paar(x, z, 0.062, kiem + 401, 3) + 0.22 * paar(x, z, 0.21, kiem + 77, 2);
+  const mag = (x, z) => {
+    const ds = startAfstand(x, z);
+    return ds > B.startVlak + 1.5 && wegAfstand(x, z) > 2.0 && rivierAfstand(x, z) > B.rivierBreedte + 1.6;
+  };
+
+  // Grondsoort per tegel; de helft wordt berekend, de andere helft is het spiegelbeeld.
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = i + 0.5 - H, z = j + 0.5 - H, h = hoogteOpKaart(kaart, i + 0.5, j + 0.5), t = j * N + i;
+    const dr = rivierAfstand(x, z), helling = hellingOp(kaart, i + 0.5, j + 0.5);
+    let g = GROND.GRAS;
+    if (h < -BALANS.waterDiep) g = GROND.DIEP;
+    else if (h < -0.02) g = GROND.ONDIEP;
+    else if (dr < B.rivierBreedte + 1.6) g = GROND.OEVER;
+    else if (helling > B.maxHelling) g = GROND.ROTS;
+    else if (wegAfstand(x, z) < 0.9) g = GROND.WEG;
+    else if (mag(x, z) && bosWaarde(x, z) > B.bosDrempel) g = GROND.BOS;
+    kaart.grond[t] = g;
+    kaart.vrij[t] = g === GROND.DIEP || g === GROND.ROTS ? 0 : 1;
+  }
+
+  const helft = N * N / 2;
+  const zet = (lijst, o) => { // plaats een voorwerp en zijn spiegelbeeld
+    lijst.push(o, { ...o, x: N - o.x, z: N - o.z, draai: o.draai + Math.PI });
+  };
+  for (let t = 0; t < helft; t++) {
+    const i = t % N, j = (t / N) | 0, g = kaart.grond[t];
+    const x = i + 0.5 - H, z = j + 0.5 - H;
+    const px = i + 0.5 + (rng() - 0.5) * 0.62, pz = j + 0.5 + (rng() - 0.5) * 0.62;
+    const draai = rng() * Math.PI * 2, r = rng(), r2 = rng(), r3 = rng();
+    if (g === GROND.BOS && r < B.bosDichtheid) {
+      const s = paar(x, z, 0.045, kiem + 733, 2) + (r2 - 0.5) * 0.25;
+      const soort = s > 0.12 ? BOOM.SPAR : s > -0.16 ? (r2 < 0.55 ? BOOM.EIK : BOOM.BEUK) : (r2 < 0.45 ? BOOM.BERK : BOOM.BEUK);
+      zet(kaart.bomen, { x: px, z: pz, soort, draai, maat: 0.8 + r3 * 0.42 });
+    } else if (g === GROND.GRAS && r < B.losseBomen && startAfstand(x, z) > B.startVlak && wegAfstand(x, z) > 1.8) {
+      zet(kaart.bomen, { x: px, z: pz, soort: r2 < 0.5 ? BOOM.EIK : r2 < 0.75 ? BOOM.BERK : BOOM.BEUK, draai, maat: 0.95 + r3 * 0.35 });
+    } else if (g === GROND.OEVER && r < 0.035 && voordeSterkte(x, z) < 0.05) {
+      zet(kaart.bomen, { x: px, z: pz, soort: BOOM.WILG, draai, maat: 0.9 + r3 * 0.3 });
+    } else if ((g === GROND.GRAS || g === GROND.OEVER) && r < B.rotsen * 3 && r > B.rotsen * 2 && startAfstand(x, z) > B.startVlak) {
+      zet(kaart.rotsen, { x: px, z: pz, soort: r2 < 0.5 ? 0 : 1, draai, maat: 0.45 + r3 * 0.75 });
+    }
+    if (g === GROND.ONDIEP && voordeSterkte(x, z) > 0.3 && r3 < 0.3) {
+      zet(kaart.rotsen, { x: px, z: pz, soort: 1, draai, maat: 0.25 + r2 * 0.3 });
+    }
+    // Riet staat precies op de waterlijn.
+    if ((g === GROND.OEVER || g === GROND.ONDIEP) && voordeSterkte(x, z) < 0.15 && ruis2(x * 0.17, z * 0.17, kiem + 5) + ruis2(-x * 0.17, -z * 0.17, kiem + 5) > -0.15) {
+      for (let k = 0; k < 4; k++) {
+        const rx = i + rng(), rz = j + rng(), rh = hoogteOpKaart(kaart, rx, rz);
+        const d = rng() * 6.28, m = 0.75 + rng() * 0.5;
+        if (rh > -0.22 && rh < 0.1) zet(kaart.riet, { x: rx, z: rz, soort: 0, draai: d, maat: m });
+      }
+    }
+    if (g === GROND.GRAS) {
+      const weide = paar(x, z, 0.11, kiem + 55, 2);
+      const aantal = weide > 0.12 ? 3 : r < 0.5 ? 1 : 0;
+      for (let k = 0; k < aantal; k++) {
+        zet(kaart.bloemen, { x: i + rng(), z: j + rng(), soort: weide > 0.12 && rng() < 0.6 ? 1 + ((rng() * 3) | 0) : 0, draai: rng() * 6.28, maat: 0.7 + rng() * 0.6 });
+      }
+    } else if (g === GROND.BOS && r2 < 0.45) {
+      zet(kaart.bloemen, { x: i + rng(), z: j + rng(), soort: 4, draai: rng() * 6.28, maat: 0.7 + rng() * 0.6 });
+    }
+  }
+  kaart.bomen.forEach((b, n) => {
+    const t = tegelVan(kaart, b.x, b.z);
+    if (t >= 0) { kaart.boomOp[t] = n; kaart.vrij[t] = 0; }
+  });
+  for (const r of kaart.rotsen) {
+    const t = tegelVan(kaart, r.x, r.z);
+    if (t >= 0 && r.maat > 0.7) kaart.vrij[t] = 0;
+  }
+
+  // Verfkaart voor het terrein: hoeveel aarde, zand, rots en bosgrond op elk punt.
+  for (let j = 0; j < breed; j++) for (let i = 0; i < breed; i++) {
+    const wx = i / R - RAND, wz = j / R - RAND, x = wx - H, z = wz - H, k = (j * breed + i) * 4;
+    const dr = rivierAfstand(x, z), h = hoogte[j * breed + i], n = ruis2(x * 0.9, z * 0.9, kiem + 9) * 0.5;
+    const ds = startAfstand(x, z);
+    let aarde = (1 - glad(0.35, 1.25, wegAfstand(x, z) + n * 0.5)) * 0.95;
+    aarde = Math.max(aarde, (1 - glad(1.2, 4.8, ds + n * 2.2)) * 0.8, glad(0.3, 0.62, fbm(x * 0.2, z * 0.2, kiem + 31, 3)) * 0.5);
+    const zand = Math.max(1 - glad(0.02, 0.3, h + n * 0.1), (1 - glad(B.rivierBreedte + 0.2, B.rivierBreedte + 1.7, dr + n)) * 0.85);
+    const rots = glad(0.42, 0.75, hellingOp(kaart, wx, wz) + n * 0.12);
+    const bos = mag(x, z) ? glad(B.bosDrempel - 0.12, B.bosDrempel + 0.06, bosWaarde(x, z) + n * 0.06) : 0;
+    kaart.splat[k] = klem(aarde, 0, 1) * 255; kaart.splat[k + 1] = klem(zand, 0, 1) * 255;
+    kaart.splat[k + 2] = klem(rots, 0, 1) * 255; kaart.splat[k + 3] = klem(bos, 0, 1) * 255;
+  }
+  return kaart;
+}
+
+function tegelVan(k, x, z) {
+  const i = Math.floor(x), j = Math.floor(z);
+  return i < 0 || j < 0 || i >= k.N || j >= k.N ? -1 : j * k.N + i;
+}
+
+function hoogteOpKaart(k, x, z) {
+  const m = k.breed - 1.001;
+  const gx = klem((x + k.RAND) * k.R, 0, m), gz = klem((z + k.RAND) * k.R, 0, m);
+  const i = gx | 0, j = gz | 0, fx = gx - i, fz = gz - j, b = k.breed, h = k.hoogte, p = j * b + i;
+  return (h[p] * (1 - fx) + h[p + 1] * fx) * (1 - fz) + (h[p + b] * (1 - fx) + h[p + b + 1] * fx) * fz;
+}
+
+function hellingOp(k, x, z) {
+  const d = 0.5;
+  return Math.hypot(hoogteOpKaart(k, x + d, z) - hoogteOpKaart(k, x - d, z), hoogteOpKaart(k, x, z + d) - hoogteOpKaart(k, x, z - d));
+}
+
+// Welke tegels zijn te voet bereikbaar vanaf een punt?
+function bereikbaar(k, x, z) {
+  const uit = new Uint8Array(k.N * k.N), rij = [];
+  const s = tegelVan(k, x, z);
+  if (s < 0 || !k.vrij[s]) return uit;
+  uit[s] = 1; rij.push(s);
+  for (let q = 0; q < rij.length; q++) {
+    const t = rij[q], i = t % k.N, j = (t / k.N) | 0;
+    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const ni = i + a, nj = j + b, n = nj * k.N + ni;
+      if (ni < 0 || nj < 0 || ni >= k.N || nj >= k.N || uit[n] || !k.vrij[n]) continue;
+      uit[n] = 1; rij.push(n);
+    }
+  }
+  return uit;
+}
+
+return { GROND, GRONDNAAM, BOOM, BOOMNAAM, RAND, maakKaart, tegelVan, hoogteOpKaart, hellingOp, bereikbaar };
+})();
+
+// ===== src/gl/gl.js =====
+const m4 = (() => {
+// Dunne laag boven WebGL2.
+function maakGL(canvas) {
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
+  return gl;
+}
+
+function programma(gl, vs, fs) {
+  const p = gl.createProgram();
+  for (const [soort, bron] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(soort);
+    gl.shaderSource(s, bron); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error('Schader: ' + gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Koppelen: ' + gl.getProgramInfoLog(p));
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+  return { p, u };
+}
+
+// Lagen met pixels (Uint8Array) worden één textuurreeks.
+function textuurReeks(gl, maat, lagen, srgb = true) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, t);
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, Math.log2(maat) + 1, srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, maat, maat, lagen.length);
+  lagen.forEach((d, i) => gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, maat, maat, 1, gl.RGBA, gl.UNSIGNED_BYTE, d));
+  gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const af = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (af) gl.texParameterf(gl.TEXTURE_2D_ARRAY, af.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(4, gl.getParameter(af.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+  return t;
+}
+
+function textuur2D(gl, b, h, data, { intern, formaat, type, herhaal = false, mips = false }) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, intern, b, h, 0, formaat, type, data);
+  if (mips) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  const w = herhaal ? gl.REPEAT : gl.CLAMP_TO_EDGE;
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, w); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, w);
+  return t;
+}
+
+function schaduwDoel(gl, maat) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, maat, maat);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  for (const f of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR);
+  for (const f of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, f, gl.CLAMP_TO_EDGE);
+  const fb = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t, 0);
+  gl.drawBuffers([gl.NONE]);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { t, fb, maat };
+}
+
+return { maakGL, programma, textuurReeks, textuur2D, schaduwDoel };
+})();
+
+// ===== src/gl/texturen.js =====
+const m6 = (() => {
+// Alle texturen worden bij het starten zelf geschilderd, streek voor streek.
+const { maakRng, klem } = m3;
+
+function doek(m) {
+  const c = document.createElement('canvas'); c.width = c.height = m;
+  return c.getContext('2d', { willReadFrequently: true });
+}
+const kl = (r, g, b, a = 1) => `rgba(${r | 0},${g | 0},${b | 0},${a})`;
+const pixels = (x, m) => new Uint8Array(x.getImageData(0, 0, m, m).data.buffer);
+
+// Tekent iets ook over de randen heen, zodat de textuur naadloos herhaalt.
+function rondom(x, m, px, py, r, teken) {
+  for (const dx of [0, px < r ? m : px > m - r ? -m : null]) if (dx !== null)
+    for (const dy of [0, py < r ? m : py > m - r ? -m : null]) if (dy !== null) {
+      x.save(); x.translate(px + dx, py + dy); teken(); x.restore();
+      if (dy === 0 && !(py < r || py > m - r)) break;
+    }
+}
+
+// Naadloze ruis voor kleurwolken en korrel.
+function ruisVeld(m, cellen, rng) {
+  const g = new Float32Array(cellen * cellen).map(() => rng()), uit = new Float32Array(m * m);
+  for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) {
+    const gx = x / m * cellen, gy = y / m * cellen, ix = gx | 0, iy = gy | 0;
+    let fx = gx - ix, fy = gy - iy; fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+    const x1 = (ix + 1) % cellen, y1 = (iy + 1) % cellen;
+    uit[y * m + x] = (g[iy * cellen + ix] * (1 - fx) + g[iy * cellen + x1] * fx) * (1 - fy) + (g[y1 * cellen + ix] * (1 - fx) + g[y1 * cellen + x1] * fx) * fy;
+  }
+  return uit;
+}
+function wolken(d, m, rng, sterkte, korrel) {
+  const a = ruisVeld(m, 4, rng), b = ruisVeld(m, 11, rng), c = ruisVeld(m, 37, rng);
+  for (let i = 0; i < m * m; i++) {
+    const f = 1 + (a[i] * 0.5 + b[i] * 0.3 + c[i] * 0.2 - 0.5) * sterkte + (rng() - 0.5) * korrel;
+    for (let k = 0; k < 3; k++) d[i * 4 + k] = klem(d[i * 4 + k] * f, 0, 255);
+  }
+  return d;
+}
+// De helderheid gaat mee als hoogte (alfa), voor scherpe overgangen tussen grondsoorten.
+function hoogteAlfa(d, m, omkeer = false) {
+  let lo = 255, hi = 0; const l = new Float32Array(m * m);
+  for (let i = 0; i < m * m; i++) { l[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.6 + d[i * 4 + 2] * 0.1; lo = Math.min(lo, l[i]); hi = Math.max(hi, l[i]); }
+  for (let i = 0; i < m * m; i++) { const v = klem((l[i] - lo) / (hi - lo) * 1.5 - 0.25, 0, 1); d[i * 4 + 3] = (omkeer ? 1 - v : v) * 255; }
+  return d;
+}
+
+function gras(m, rng, tint) {
+  const x = doek(m); x.fillStyle = kl(...tint[0]); x.fillRect(0, 0, m, m);
+  const n = m * m / 34;
+  for (let i = 0; i < n; i++) {
+    const t = tint[1 + ((rng() * (tint.length - 1)) | 0)], f = 0.72 + 0.5 * (i / n) + rng() * 0.12;
+    const l = m * (0.012 + rng() * 0.028), h = rng() * 6.283;
+    rondom(x, m, rng() * m, rng() * m, l * 1.5, () => {
+      x.rotate(h); x.strokeStyle = kl(t[0] * f, t[1] * f, t[2] * f, 0.85); x.lineWidth = m / 512 * (1 + rng() * 1.3);
+      x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(l * 0.5, l * 0.18, l, 0); x.stroke();
+    });
+  }
+  return hoogteAlfa(wolken(pixels(x, m), m, rng, 0.36, 0.05), m);
+}
+function kiezels(m, rng, basis, stenen, aantal, groot, plat = 1) {
+  const x = doek(m); x.fillStyle = kl(...basis); x.fillRect(0, 0, m, m);
+  for (let i = 0; i < m * m / 60; i++) {
+    const f = 0.8 + rng() * 0.4; x.fillStyle = kl(basis[0] * f, basis[1] * f, basis[2] * f, 0.5);
+    x.fillRect(rng() * m, rng() * m, 1 + rng() * 2, 1 + rng() * 2);
+  }
+  for (let i = 0; i < aantal; i++) {
+    const t = stenen[(rng() * stenen.length) | 0], r = m * groot * (0.25 + rng() * rng() * 0.9), a = rng() * 3.14, e = 0.62 + rng() * 0.35;
+    rondom(x, m, rng() * m, rng() * m, r * 1.6, () => {
+      x.fillStyle = kl(20, 14, 8, 0.42 * plat); x.beginPath(); x.ellipse(r * 0.22, -r * 0.2, r * 1.08, r * e * 1.08, a, 0, 7); x.fill();
+      x.fillStyle = kl(t[0] * 0.82, t[1] * 0.82, t[2] * 0.82); x.beginPath(); x.ellipse(0, 0, r, r * e, a, 0, 7); x.fill();
+      x.fillStyle = kl(t[0] * 1.1, t[1] * 1.1, t[2] * 1.08, 0.75); x.beginPath(); x.ellipse(-r * 0.16, r * 0.14, r * 0.68, r * e * 0.62, a, 0, 7); x.fill();
+    });
+  }
+  return x;
+}
+function rotsvlak(m, rng) {
+  const g = ruisVeld(m, 5, rng), h = ruisVeld(m, 13, rng), k = ruisVeld(m, 41, rng), d = new Uint8Array(m * m * 4);
+  for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) {
+    const i = y * m + x, v = g[i] * 0.5 + h[i] * 0.33 + k[i] * 0.17;
+    const r = v - (g[y * m + (x + 3) % m] * 0.5 + h[y * m + (x + 3) % m] * 0.33 + k[((y + 3) % m) * m + x] * 0.17);
+    const scheur = Math.abs(((v * 9) % 1) - 0.5) < 0.07 ? 0.72 : 1;
+    const f = (0.78 + v * 0.45 + r * 5) * scheur * (0.95 + rng() * 0.1), mos = klem((k[i] - 0.62) * 3, 0, 0.6);
+    d[i * 4] = klem((134 * (1 - mos) + 88 * mos) * f, 0, 255); d[i * 4 + 1] = klem((126 * (1 - mos) + 102 * mos) * f, 0, 255); d[i * 4 + 2] = klem((112 * (1 - mos) + 52 * mos) * f, 0, 255); d[i * 4 + 3] = 255;
+  }
+  return d;
+}
+function bosgrond(m, rng) {
+  const x = doek(m); x.fillStyle = kl(62, 52, 30); x.fillRect(0, 0, m, m);
+  const t = [[104, 78, 40], [84, 62, 32], [72, 84, 38], [122, 92, 48], [54, 66, 28], [92, 58, 30]];
+  for (let i = 0; i < m * m / 40; i++) {
+    const c = t[(rng() * t.length) | 0], r = m * (0.005 + rng() * 0.008), f = 0.65 + rng() * 0.5, a = rng() * 6.28;
+    rondom(x, m, rng() * m, rng() * m, r * 2, () => { x.rotate(a); x.fillStyle = kl(c[0] * f, c[1] * f, c[2] * f); x.beginPath(); x.ellipse(0, 0, r * 1.5, r * 0.75, 0, 0, 7); x.fill(); });
+  }
+  return hoogteAlfa(wolken(pixels(x, m), m, rng, 0.4, 0.06), m);
+}
+
+function grondTexturen(m = 512) {
+  const rng = maakRng(4211);
+  return [
+    gras(m, rng, [[66, 78, 40], [88, 102, 52], [74, 92, 46], [102, 110, 60], [62, 82, 44], [114, 116, 66]]),
+    gras(m, rng, [[106, 100, 56], [138, 126, 74], [120, 114, 64], [152, 138, 86], [100, 106, 60]]),
+    hoogteAlfa(wolken(pixels(kiezels(m, rng, [118, 90, 58], [[140, 112, 78], [104, 80, 54], [156, 130, 96]], 420, 0.011), m), m, rng, 0.45, 0.08), m),
+    hoogteAlfa(wolken(pixels(kiezels(m, rng, [172, 148, 106], [[176, 164, 140], [150, 138, 116], [132, 116, 92], [196, 184, 160]], 900, 0.012), m), m, rng, 0.25, 0.07), m),
+    hoogteAlfa(rotsvlak(m, rng), m),
+    bosgrond(m, rng),
+  ];
+}
+
+// ---------- Materialen voor modellen ----------
+const STOF = { WIT: 0, SCHORS: 1, BERKENBAST: 2, LOOF: 3, NAALD: 4, WILGBLAD: 5, ROTS: 6, HALM: 7, BLOEM: 8, VAREN: 9 };
+
+// Doorzichtige pixels krijgen de gemiddelde bladkleur, anders ontstaan donkere randjes.
+function uitgeknipt(x, m) {
+  const d = pixels(x, m); let r = 0, g = 0, b = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+  r /= n; g /= n; b /= n;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 128) { d[i] = r; d[i + 1] = g; d[i + 2] = b; }
+  return d;
+}
+function bladtros(m, rng, tint, n, maat, vorm) {
+  const x = doek(m), R = m * 0.47;
+  for (let i = 0; i < n; i++) {
+    const a = rng() * 6.283, d = Math.sqrt(rng()) * R * (0.93 - maat), f = 0.55 + 0.6 * (i / n), t = tint[(rng() * tint.length) | 0];
+    x.save(); x.translate(m / 2 + Math.cos(a) * d, m / 2 + Math.sin(a) * d); x.rotate(a + (rng() - 0.5) * 2);
+    const l = m * maat * (0.75 + rng() * 0.5), b = l * vorm;
+    x.fillStyle = kl(t[0] * f, t[1] * f, t[2] * f); x.beginPath(); x.moveTo(-l * 0.5, 0);
+    x.quadraticCurveTo(0, -b, l * 0.5, 0); x.quadraticCurveTo(0, b, -l * 0.5, 0); x.fill();
+    x.strokeStyle = kl(t[0] * f * 1.25, t[1] * f * 1.2, t[2] * f * 1.1, 0.6); x.lineWidth = m / 256; x.beginPath(); x.moveTo(-l * 0.45, 0); x.lineTo(l * 0.42, 0); x.stroke();
+    x.restore();
+  }
+  return uitgeknipt(x, m);
+}
+function sparTak(m, rng) { // een tak van boven gezien, punt naar +v
+  const x = doek(m); x.lineCap = 'round';
+  const tak = (x0, y0, a, l, dik) => {
+    x.strokeStyle = kl(70, 52, 34); x.lineWidth = dik; const x1 = x0 + Math.cos(a) * l, y1 = y0 + Math.sin(a) * l;
+    x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke();
+    const n = l / m * 130;
+    for (let i = 0; i < n; i++) for (const s of [-1, 1]) {
+      const t = i / n, f = 0.7 + rng() * 0.55, nl = m * 0.062 * (1.15 - t * 0.5), h = a + s * (0.75 + rng() * 0.35);
+      x.strokeStyle = kl(52 * f, 84 * f, 44 * f); x.lineWidth = m / 105;
+      const px = x0 + Math.cos(a) * l * t, py = y0 + Math.sin(a) * l * t;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(h) * nl, py + Math.sin(h) * nl); x.stroke();
+    }
+  };
+  tak(m / 2, m * 0.02, Math.PI / 2, m * 0.9, m / 50);
+  for (let i = 0; i < 9; i++) { const t = i / 9, l = m * 0.46 * (1 - t * 0.8); for (const s of [-1, 1]) tak(m / 2, m * (0.06 + t * 0.78), Math.PI / 2 - s * 0.85, l, m / 80); }
+  return uitgeknipt(x, m);
+}
+function halmen(m, rng, tint, n, dik, pluim) {
+  const x = doek(m); x.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const t = tint[(rng() * tint.length) | 0], f = 0.65 + 0.55 * (i / n), px = m * (0.22 + rng() * 0.56), top = m * (0.96 - rng() * 0.4), b = (px - m / 2) * 0.55 + (rng() - 0.5) * m * 0.16;
+    x.strokeStyle = kl(t[0] * f, t[1] * f, t[2] * f); x.lineWidth = m * dik * (0.7 + rng() * 0.6);
+    x.beginPath(); x.moveTo(px, 0); x.quadraticCurveTo(px, top * 0.6, px + b, top); x.stroke();
+    if (pluim && rng() < 0.55) { x.fillStyle = kl(104 * f, 72 * f, 40 * f); x.save(); x.translate(px + b, top * 0.97); x.rotate(-b / top); x.beginPath(); x.ellipse(0, 0, m * 0.02, m * 0.075, 0, 0, 7); x.fill(); x.restore(); }
+  }
+  return uitgeknipt(x, m);
+}
+function bloemen(m, rng) { // vierkant met losse bloemhoofdjes op steeltjes
+  const x = doek(m);
+  for (let i = 0; i < 40; i++) { x.strokeStyle = kl(70 + rng() * 30, 100 + rng() * 30, 40); x.lineWidth = m / 60; const px = m * (0.1 + rng() * 0.8), h = m * (0.3 + rng() * 0.4); x.beginPath(); x.moveTo(px, 0); x.lineTo(px + (rng() - 0.5) * m * 0.15, h); x.stroke(); }
+  for (let i = 0; i < 9; i++) {
+    const px = m * (0.14 + rng() * 0.72), py = m * (0.45 + rng() * 0.4), r = m * 0.05;
+    for (let k = 0; k < 6; k++) { const f = 205 + rng() * 50; x.fillStyle = kl(f, f, f); x.beginPath(); x.ellipse(px + Math.cos(k * 1.047) * r, py + Math.sin(k * 1.047) * r, r * 0.75, r * 0.55, k * 1.047, 0, 7); x.fill(); }
+    x.fillStyle = kl(240, 190, 60); x.beginPath(); x.arc(px, py, r * 0.55, 0, 7); x.fill();
+  }
+  return uitgeknipt(x, m);
+}
+function varen(m, rng) {
+  const x = doek(m); x.lineCap = 'round';
+  for (let v = 0; v < 7; v++) {
+    const a = v / 7 * 6.283 + rng() * 0.4, L = m * 0.44;
+    for (let i = 0; i < 26; i++) for (const s of [-1, 1]) {
+      const t = i / 26, f = 0.7 + rng() * 0.45, l = m * 0.1 * Math.sin((t * 0.9 + 0.1) * Math.PI) + 2, h = a + s * 1.1;
+      x.strokeStyle = kl(82 * f, 112 * f, 44 * f); x.lineWidth = m / 62; const px = m / 2 + Math.cos(a) * L * t, py = m / 2 + Math.sin(a) * L * t;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(h) * l, py + Math.sin(h) * l); x.stroke();
+    }
+  }
+  return uitgeknipt(x, m);
+}
+function schors(m, rng, berk) {
+  const x = doek(m); x.fillStyle = berk ? kl(206, 200, 186) : kl(98, 78, 56); x.fillRect(0, 0, m, m);
+  for (let i = 0; i < (berk ? 60 : 420); i++) {
+    const f = 0.5 + rng() * 0.75, l = m * (0.04 + rng() * 0.16);
+    rondom(x, m, rng() * m, rng() * m, l, () => {
+      if (berk) { x.fillStyle = kl(52, 46, 42, 0.75); x.fillRect(-l * 0.5, 0, l, m * 0.008 + rng() * m * 0.012); }
+      else { x.strokeStyle = kl(104 * f, 82 * f, 58 * f); x.lineWidth = m * 0.012; x.beginPath(); x.moveTo(0, -l); x.quadraticCurveTo(l * 0.15 * (rng() - 0.5), 0, 0, l); x.stroke(); }
+    });
+  }
+  const d = pixels(x, m); wolken(d, m, rng, 0.3, 0.08); return d;
+}
+
+function stofTexturen(m = 256) {
+  const rng = maakRng(977), wit = new Uint8Array(m * m * 4).fill(255);
+  return [
+    wit, schors(m, rng, false), schors(m, rng, true),
+    bladtros(m, rng, [[84, 100, 50], [70, 90, 44], [98, 108, 56], [60, 80, 42]], 230, 0.13, 0.36),
+    sparTak(m, rng),
+    bladtros(m, rng, [[128, 142, 78], [108, 128, 66], [142, 152, 88]], 260, 0.17, 0.12),
+    rotsvlak(m, rng),
+    halmen(m, rng, [[116, 116, 70], [92, 104, 56], [132, 122, 80]], 46, 0.016, true),
+    bloemen(m, rng), varen(m, rng),
+    halmen(m, rng, [[94, 108, 56], [80, 98, 50], [116, 120, 68]], 60, 0.017, false),
+  ];
+}
+STOF.GRASPOL = 10;
+
+function golfTextuur(m = 256) {
+  const rng = maakRng(55), a = ruisVeld(m, 7, rng), b = ruisVeld(m, 17, rng), c = ruisVeld(m, 39, rng);
+  const h = a.map((v, i) => v * 0.55 + b[i] * 0.3 + c[i] * 0.15), d = new Uint8Array(m * m * 4);
+  for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) {
+    const i = y * m + x, dx = h[y * m + (x + 1) % m] - h[y * m + (x + m - 1) % m], dy = h[((y + 1) % m) * m + x] - h[((y + m - 1) % m) * m + x];
+    d[i * 4] = klem(128 + dx * 1300, 0, 255); d[i * 4 + 1] = klem(128 + dy * 1300, 0, 255); d[i * 4 + 2] = klem(h[i] * 255, 0, 255); d[i * 4 + 3] = 255;
+  }
+  return d;
+}
+
+return { grondTexturen, STOF, stofTexturen, golfTextuur };
+})();
+
+// ===== src/gl/wiskunde.js =====
+const m8 = (() => {
+// Kleine eigen matrixbibliotheek (kolomvolgorde, zoals WebGL verwacht).
+const M4 = {
+  perspectief(fovy, aspect, n, f) {
+    const t = 1 / Math.tan(fovy / 2), d = 1 / (n - f);
+    return new Float32Array([t / aspect, 0, 0, 0, 0, t, 0, 0, 0, 0, (n + f) * d, -1, 0, 0, 2 * n * f * d, 0]);
+  },
+  recht(l, r, b, t, n, f) {
+    return new Float32Array([2 / (r - l), 0, 0, 0, 0, 2 / (t - b), 0, 0, 0, 0, 2 / (n - f), 0,
+      (l + r) / (l - r), (t + b) / (b - t), (n + f) / (n - f), 1]);
+  },
+  kijk(oog, doel, op) {
+    const z = V3.norm(V3.min(oog, doel)), x = V3.norm(V3.kruis(op, z)), y = V3.kruis(z, x);
+    return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0,
+      -V3.punt(x, oog), -V3.punt(y, oog), -V3.punt(z, oog), 1]);
+  },
+  keer(a, b) {
+    const o = new Float32Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+      o[c * 4 + r] = s;
+    }
+    return o;
+  },
+};
+
+const V3 = {
+  min: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
+  plus: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  maal: (a, s) => [a[0] * s, a[1] * s, a[2] * s],
+  punt: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+  kruis: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+  norm: (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; },
+};
+
+return { M4, V3 };
+})();
+
+// ===== src/gl/modellen.js =====
+const m7 = (() => {
+// Modelbouwer: alle vormen ontstaan hier uit code.
+// Hoekpunt: plek(3) normaal(3) uv+stof(3) zwaai(1) kleur(3) schaduwtoets(1)
+const { maakRng, ruis2 } = m3;
+const { STOF } = m6;
+const { V3 } = m8;
+
+const VELDEN = 14;
+
+class Bouwer {
+  constructor() { this.p = []; this.i = []; this.n = 0; }
+  punt(p, n, u, v, stof, zwaai, k, ao) {
+    this.p.push(p[0], p[1], p[2], n[0], n[1], n[2], u, v, stof, zwaai, k[0], k[1], k[2], ao);
+    return this.n++;
+  }
+  vlak(a, b, c, d) { this.i.push(a, b, c, a, c, d); }
+
+  // Taps toelopende buis tussen twee punten (stam, tak, paal).
+  buis(a, b, ra, rb, zijden, stof, k, { ao0 = 1, ao1 = 1, zwaai = 0, uvh = 1 } = {}) {
+    const as = V3.norm(V3.min(b, a)), h = Math.abs(as[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+    const x = V3.norm(V3.kruis(h, as)), y = V3.kruis(as, x), s = this.n;
+    for (let j = 0; j <= zijden; j++) {
+      const t = j / zijden * Math.PI * 2, n = V3.plus(V3.maal(x, Math.cos(t)), V3.maal(y, Math.sin(t)));
+      this.punt(V3.plus(a, V3.maal(n, ra)), n, j / zijden, 0, stof, zwaai * a[1], k, ao0);
+      this.punt(V3.plus(b, V3.maal(n, rb)), n, j / zijden, uvh, stof, zwaai * b[1], k, ao1);
+    }
+    for (let j = 0; j < zijden; j++) { const q = s + j * 2; this.vlak(q, q + 2, q + 3, q + 1); }
+  }
+
+  // Losse kaart met een doorzichtige textuur; normalen mogen afwijken van het vlak.
+  kaart(m, u, v, stof, k, nor, { zwaai = 0, ao = 1, ao0 = ao, uv = [0, 0, 1, 1], voet = false, zw0 = zwaai } = {}) {
+    const h = voet ? [[-1, 0], [1, 0], [1, 2], [-1, 2]] : [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    const q = h.map(([a, b], i) => {
+      const p = V3.plus(m, V3.plus(V3.maal(u, a), V3.maal(v, b)));
+      return this.punt(p, typeof nor === 'function' ? nor(p) : nor, a < 0 ? uv[0] : uv[2], i < 2 ? uv[1] : uv[3], stof, i < 2 ? zw0 : zwaai, k, i < 2 ? ao0 : ao);
+    });
+    this.vlak(q[0], q[1], q[2], q[3]);
+  }
+  // Zet de bladkaarten in willekeurige volgorde. Van veraf tekenen we dan alleen het eerste deel, en blijft de kroon toch rond.
+  schud(vanaf, rng) {
+    const vast = this.i.slice(0, vanaf), q = []; for (let k = vanaf; k < this.i.length; k += 6) q.push(this.i.slice(k, k + 6));
+    for (let k = q.length - 1; k > 0; k--) { const j = (rng() * (k + 1)) | 0; [q[k], q[j]] = [q[j], q[k]]; }
+    this.i = vast.concat(q.flat()); this.vast = vanaf;
+  }
+  klaar() { return { p: new Float32Array(this.p), i: new Uint16Array(this.i), vast: this.vast ?? this.i.length }; }
+}
+
+// Loofkroon: bladkaarten verdeeld over een paar bollen, met ronde belichting.
+function kroon(B, rng, bollen, stof, tint, kaarten, maat, hang = 0) {
+  const stamDeel = B.i.length;
+  let laag = 1e9, hoog = -1e9; for (const [, y, , r] of bollen) { laag = Math.min(laag, y - r); hoog = Math.max(hoog, y + r); }
+  const mid = [0, (laag + hoog) / 2 - 0.15, 0], tot = bollen.reduce((s, b) => s + b[3] * b[3], 0);
+  for (const [bx, by, bz, br] of bollen) {
+    const n = Math.round(kaarten * br * br / tot);
+    for (let i = 0; i < n; i++) {
+      const y = 1 - 2 * (i + 0.5) / n, a = i * 2.39996 + rng() * 0.5, r = Math.sqrt(1 - y * y);
+      const ri = [Math.cos(a) * r, y * 0.92, Math.sin(a) * r], d = br * (0.72 + rng() * 0.26);
+      const c = V3.plus([bx, by, bz], V3.maal(ri, d));
+      const kijk = V3.norm(V3.plus(ri, [(rng() - 0.5) * 0.9, 0.35 + rng() * 0.3, (rng() - 0.5) * 0.9]));
+      let u = V3.norm(V3.kruis([0.31, 1, 0.17], kijk)), v = V3.kruis(kijk, u);
+      const w = rng() * 6.28, cu = Math.cos(w), su = Math.sin(w);
+      if (!hang) [u, v] = [V3.plus(V3.maal(u, cu), V3.maal(v, su)), V3.plus(V3.maal(v, cu), V3.maal(u, -su))];
+      const g = maat * (0.8 + rng() * 0.45), f = 0.88 + rng() * 0.2, hoogte = (c[1] - laag) / (hoog - laag);
+      const ao = Math.min(1, 0.42 + 0.62 * hoogte) * (0.86 + rng() * 0.14);
+      const nor = (p) => { const q = V3.norm(V3.min(p, [bx, by - br * 0.25, bz])), w2 = V3.norm(V3.min(p, mid)); return V3.norm(V3.plus(V3.maal(q, 0.65), V3.maal(w2, 0.5))); };
+      B.kaart(c, V3.maal(u, g), V3.maal(v, g * (1 + hang)), stof, [tint[0] * f, tint[1] * f, tint[2] * f * 0.98], nor, { zwaai: 0.35 + hoogte * 0.8, ao });
+    }
+  }
+  B.schud(stamDeel, rng);
+}
+
+function eik(kiem) {
+  const r = maakRng(kiem), B = new Bouwer(), K = [1, 1, 1];
+  B.buis([0, -0.15, 0], [0.03, 0.6, 0.02], 0.125, 0.085, 7, STOF.SCHORS, K, { ao0: 0.6, ao1: 0.7 });
+  const bol = [[0, 1.42, 0, 0.62]];
+  for (let i = 0; i < 5; i++) {
+    const a = i / 5 * 6.283 + r() * 0.6, d = 0.46 + r() * 0.12, y = 1.02 + r() * 0.24;
+    bol.push([Math.cos(a) * d, y, Math.sin(a) * d, 0.4 + r() * 0.09]);
+    B.buis([0.02, 0.5, 0.01], [Math.cos(a) * d * 0.8, y - 0.1, Math.sin(a) * d * 0.8], 0.055, 0.025, 4, STOF.SCHORS, K, { ao0: 0.55, ao1: 0.4 });
+  }
+  kroon(B, r, bol, STOF.LOOF, [0.98, 1, 0.92], 92, 0.29);
+  return B.klaar();
+}
+function beuk(kiem) {
+  const r = maakRng(kiem), B = new Bouwer();
+  B.buis([0, -0.15, 0], [0, 0.85, 0], 0.1, 0.06, 7, STOF.SCHORS, [1.15, 1.18, 1.2], { ao0: 0.6, ao1: 0.6 });
+  const bol = [[0, 1.75, 0, 0.42], [0.05, 1.32, -0.04, 0.56]];
+  for (let i = 0; i < 4; i++) { const a = i / 4 * 6.283 + r(); bol.push([Math.cos(a) * 0.34, 1.0 + r() * 0.2, Math.sin(a) * 0.34, 0.4]); }
+  kroon(B, r, bol, STOF.LOOF, [1.05, 1.0, 0.82], 84, 0.27);
+  return B.klaar();
+}
+function berk(kiem) {
+  const r = maakRng(kiem), B = new Bouwer(), bol = [];
+  const st = [0.08 * (r() - 0.5), 1.35, 0.08 * (r() - 0.5)];
+  B.buis([0, -0.15, 0], st, 0.062, 0.028, 6, STOF.BERKENBAST, [1, 1, 1], { ao0: 0.75, ao1: 0.75, uvh: 2 });
+  for (let i = 0; i < 6; i++) { const a = i * 2.4, y = 0.86 + i * 0.17; bol.push([Math.cos(a) * 0.2 * (1.25 - i * 0.15), y, Math.sin(a) * 0.2 * (1.25 - i * 0.15), 0.32 - i * 0.018]); }
+  kroon(B, r, bol, STOF.LOOF, [1.12, 1.1, 0.88], 62, 0.21);
+  return B.klaar();
+}
+function wilg(kiem) { // knotwilg: dikke stam met een pruik van lange twijgen
+  const r = maakRng(kiem), B = new Bouwer(), K = [1, 0.98, 0.92];
+  B.buis([0, -0.15, 0], [0.04, 0.5, 0], 0.15, 0.12, 8, STOF.SCHORS, K, { ao0: 0.6, ao1: 0.9 });
+  B.buis([0.04, 0.5, 0], [0.04, 0.66, 0], 0.12, 0.19, 8, STOF.SCHORS, K, { ao0: 0.8, ao1: 0.5 });
+  kroon(B, r, [[0.04, 1.08, 0, 0.44], [0.3, 0.98, 0.14, 0.34], [-0.22, 1.0, 0.2, 0.34], [0.02, 0.98, -0.3, 0.34]], STOF.WILGBLAD, [1, 1.02, 0.9], 66, 0.26, 0.25);
+  return B.klaar();
+}
+function spar(kiem) {
+  const r = maakRng(kiem), B = new Bouwer(), H = 2.35, lagen = 8;
+  B.buis([0, -0.15, 0], [0, H * 0.9, 0], 0.085, 0.015, 6, STOF.SCHORS, [0.92, 0.86, 0.8], { ao0: 0.6, ao1: 0.5 });
+  for (let l = 0; l < lagen; l++) {
+    const t = l / (lagen - 1), y = 0.42 + t * (H - 0.62), R = 0.72 * (1 - t) ** 0.85 + 0.13, n = Math.round(9 - t * 4);
+    for (let i = 0; i < n; i++) {
+      const a = (i + (l % 2) * 0.5) / n * 6.283 + r() * 0.3, R2 = R * (0.88 + r() * 0.24), val = 0.3 + r() * 0.16;
+      const uit = V3.norm([Math.cos(a), -val, Math.sin(a)]), zij = [-Math.sin(a), 0, Math.cos(a)], f = 0.88 + r() * 0.22;
+      B.kaart([0, y + 0.1, 0], V3.maal(zij, R2 * 0.52), V3.maal(uit, R2 * 0.54), STOF.NAALD, [0.98 * f, 1.0 * f, 0.98 * f],
+        (p) => V3.norm([p[0] * 1.0, 0.42 * R + 0.12, p[2] * 1.0]), { zwaai: 0.3 + t * 0.6, zw0: t * 0.5, ao: 0.72 + t * 0.28, ao0: 0.34 + t * 0.4, voet: true });
+    }
+  }
+  for (let i = 0; i < 2; i++) { const a = i * 1.57; B.kaart([0, H - 0.4, 0], [Math.cos(a) * 0.1, 0, Math.sin(a) * 0.1], [0, 0.24, 0], STOF.NAALD, [1, 1, 1], [0, 1, 0], { voet: true, zwaai: 0.9 }); }
+  return B.klaar();
+}
+// Rotsblok: verdeelde kubus, bol gemaakt en met ruis behakt tot vlakken.
+function rots(kiem, plat) {
+  const B = new Bouwer(), n = 5, r = maakRng(kiem), snij = [];
+  for (let i = 0; i < 9; i++) snij.push([V3.norm([r() - 0.5, r() * 0.9 - 0.2, r() - 0.5]), 0.62 + r() * 0.2]);
+  const vorm = (p) => {
+    let q = V3.norm(p); const d = 1 + ruis2(q[0] * 2.3 + kiem, q[1] * 2.3 + q[2] * 1.9, kiem) * 0.16; q = V3.maal(q, d);
+    for (const [s, a] of snij) { const o = V3.punt(q, s) - a; if (o > 0) q = V3.min(q, V3.maal(s, o)); }
+    return [q[0] * 0.78, q[1] * plat + plat * 0.32, q[2] * 0.66];
+  };
+  for (const [a, b, c] of [[[1, 0, 0], [0, 1, 0], [0, 0, 1]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [0, 0, 1], [1, 0, 0]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [0, 1, 0], [1, 0, 0]]])
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const P = (s, t) => vorm(V3.plus(a, V3.plus(V3.maal(b, s / n * 2 - 1), V3.maal(c, t / n * 2 - 1))));
+      const h = [P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)], nv = V3.norm(V3.kruis(V3.min(h[2], h[0]), V3.min(h[3], h[1])));
+      const q = h.map((p) => { const zacht = V3.norm([p[0], p[1] - 0.1, p[2]]); const m = V3.norm(V3.plus(V3.maal(nv, 0.75), V3.maal(zacht, 0.35)));
+        return B.punt(p, m, (p[0] + p[1] * 0.4) * 0.8, (p[2] + p[1] * 0.6) * 0.8, STOF.ROTS, 0, [1.04, 1.02, 1], Math.min(1, 0.5 + p[1] * 0.9)); });
+      B.vlak(q[0], q[1], q[2], q[3]);
+    }
+  return B.klaar();
+}
+function pol(kiem, stof, n, b, h, tint, schuin = 0.12) {
+  const r = maakRng(kiem), B = new Bouwer();
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI + r() * 0.3, u = [Math.cos(a) * b, 0, Math.sin(a) * b], l = (r() - 0.5) * 2 * schuin;
+    B.kaart([(r() - 0.5) * b, -0.03, (r() - 0.5) * b], u, [-Math.sin(a) * l, h / 2, Math.cos(a) * l], stof, tint, [0, 1, 0], { voet: true, zwaai: 1.5, zw0: 0, ao0: 0.5 });
+  }
+  return B.klaar();
+}
+function varenPol() {
+  const B = new Bouwer();
+  B.kaart([0, 0.12, 0], [0.3, 0.02, 0], [0, 0.03, 0.3], STOF.VAREN, [1, 1, 1], [0, 1, 0], { zwaai: 0.4, ao: 0.95 });
+  B.kaart([0, 0.2, 0], [0.13, 0.03, 0.15], [-0.15, 0.02, 0.13], STOF.VAREN, [1.1, 1.1, 1], [0, 1, 0], { zwaai: 0.6 });
+  return B.klaar();
+}
+
+// Volgorde van bomen gelijk aan BOOM in sim/kaart.js; twee varianten per soort.
+function natuurModellen() {
+  return {
+    bomen: [[eik(3), eik(8)], [beuk(4), beuk(9)], [spar(5), spar(12)], [berk(6), berk(13)], [wilg(7)]],
+    rotsen: [[rots(3, 0.5)], [rots(11, 0.34)]],
+    riet: [[pol(5, STOF.HALM, 4, 0.2, 0.62, [1, 1, 1])]],
+    planten: [
+      [pol(6, STOF.GRASPOL, 3, 0.16, 0.24, [1, 1, 1], 0.07)],
+      [pol(7, STOF.BLOEM, 3, 0.15, 0.2, [1.05, 0.5, 0.42])],
+      [pol(8, STOF.BLOEM, 3, 0.15, 0.2, [1, 1, 0.95])],
+      [pol(9, STOF.BLOEM, 3, 0.15, 0.2, [0.68, 0.7, 1.12])],
+      [varenPol()],
+    ],
+  };
+}
+
+return { VELDEN, Bouwer, natuurModellen };
+})();
+
+// ===== src/gl/schaders.js =====
+const m9 = (() => {
+// Alle schaderprogramma's. Licht, schaduw en kleurbewerking zijn voor alles gelijk.
+const KOP = `#version 300 es
+precision highp float; precision highp int; precision mediump sampler2DArray; precision highp sampler2DShadow;
+`;
+const LICHT = `
+uniform vec3 uZon, uOog; uniform float uTijd, uN;
+uniform sampler2DShadow uSchaduw; uniform float uTexel;
+in vec4 vSch; in vec3 vWereld;
+out vec4 uit;
+float schaduw(){
+  vec3 p = vSch.xyz / vSch.w * .5 + .5;
+  if (p.z > 1. || p.x < 0. || p.y < 0. || p.x > 1. || p.y > 1.) return 1.;
+  float s = 0., t = uTexel;
+  s += texture(uSchaduw, p + vec3(-.7,-.35,0.)*t*1.4); s += texture(uSchaduw, p + vec3(.35,-.7,0.)*t*1.4);
+  s += texture(uSchaduw, p + vec3(.7,.35,0.)*t*1.4);   s += texture(uSchaduw, p + vec3(-.35,.7,0.)*t*1.4);
+  return s * .25;
+}
+float wolk(vec2 p){
+  p = p * .045 + uTijd * vec2(.012, .007);
+  float w = sin(p.x*2.1 + sin(p.y*1.7)*1.3) * sin(p.y*2.3 + sin(p.x*1.1)*1.7) + .5*sin(p.x*4.7 + p.y*3.1);
+  return 1. - .2 * smoothstep(.35, 1.05, w);
+}
+const vec3 ZONKL = vec3(1.0, .87, .66) * 2.55;
+const vec3 HEMEL = vec3(.47, .60, .82) * .72;
+const vec3 AARDE = vec3(.40, .34, .22) * .55;
+vec3 belicht(vec3 alb, vec3 n, float s, float ao){
+  float d = max(dot(n, uZon), 0.);
+  vec3 om = mix(AARDE, HEMEL, n.y * .5 + .5) * ao;
+  return alb * (ZONKL * d * s * wolk(vWereld.xz) + om);
+}
+vec3 rand(vec3 c){ // buiten de kaart vervaagt de wereld in het donker
+  vec2 q = max(max(-vWereld.xz, vWereld.xz - uN), 0.);
+  return mix(c, vec3(.0045,.0065,.0105), smoothstep(0., 6.5, length(q)));
+}
+vec3 toon(vec3 c){
+  c = rand(c);
+  c = c * (2.51*c + .03) / (c * (2.43*c + .59) + .14);
+  c = pow(clamp(c, 0., 1.), vec3(1./2.2));
+  float l = dot(c, vec3(.3,.59,.11));
+  c = mix(vec3(l), c, 1.03);
+  return c;
+}
+`;
+const ZWAAI = `
+vec3 zwaai(vec3 p, float hoeveel, vec3 inst){
+  float f = uTijd * 1.35 + inst.x * .55 + inst.z * .4;
+  float w = (sin(f) * .6 + sin(f * 2.3 + p.y * 2.) * .25) * hoeveel;
+  return p + vec3(w * .05, 0., w * .035);
+}
+`;
+
+const TERREIN_VS = KOP + `
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aVerf;
+uniform mat4 uVP, uSchVP; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec4 vVerf;
+void main(){ vWereld = aPos; vNor = aNor; vVerf = aVerf; vSch = uSchVP * vec4(aPos + aNor * .05, 1.); gl_Position = uVP * vec4(aPos, 1.); }`;
+
+const TERREIN_FS = KOP + LICHT + `
+uniform sampler2DArray uGrond; in vec3 vNor; in vec4 vVerf;
+void main(){
+  vec2 p = vWereld.xz;
+  vec3 g1 = texture(uGrond, vec3(p * .27, 0.)).rgb;
+  vec3 g2 = texture(uGrond, vec3(p.yx * .105 + .3, 0.)).rgb;
+  vec4 dr = texture(uGrond, vec3(p * .24, 1.));
+  vec4 aa = texture(uGrond, vec3(p * .19, 2.));
+  vec4 za = texture(uGrond, vec3(p * .21, 3.));
+  vec4 ro = texture(uGrond, vec3(p * .13, 4.));
+  vec4 bo = texture(uGrond, vec3(p * .2, 5.));
+  float grof = sin(p.x*.13 + sin(p.y*.09)*2.) * sin(p.y*.11 + sin(p.x*.07)*2.2);
+  float fijn = sin(p.x*.41 + p.y*.23 + sin(p.y*.31)*1.7);
+  vec3 c = mix(g1, g2, .38);
+  c = mix(c, dr.rgb, smoothstep(.1, 1.15, grof * .75 + fijn * .22 + dr.a * .5));
+  c *= .93 + .1 * fijn * grof + .05;
+  // Overgangen volgen de korrel van het materiaal in plaats van een zachte waas.
+  vec4 v = vVerf; vec4 m = smoothstep(vec4(.34), vec4(.62), v + (vec4(aa.a, za.a, ro.a, bo.a) - .5) * .62);
+  c = mix(c, bo.rgb, m.w * .92); c = mix(c, aa.rgb, m.x); c = mix(c, za.rgb, m.y); c = mix(c, ro.rgb, m.z);
+  float nat = 1. - smoothstep(-.02, .13, vWereld.y);
+  c *= mix(1., .52, nat);
+  if (vWereld.y < 0.) c = mix(c, c * vec3(.5,.72,.66), clamp(-vWereld.y * 1.6, 0., 1.));
+  vec3 n = normalize(vNor + (vec3(g1.g - .2, 0., g2.g - .2)) * .35 * (1. - m.y));
+  uit = vec4(toon(belicht(c, n, schaduw(), 1.)), 1.);
+}`;
+
+const INST = `
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(location=2) in vec4 aUv; layout(location=3) in vec4 aKleur;
+layout(location=4) in vec4 iPlek; layout(location=5) in vec4 iTint;
+uniform float uTijd;
+vec3 draai(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x*c + p.z*s, p.y, -p.x*s + p.z*c); }
+` + ZWAAI;
+
+const MODEL_VS = KOP + INST + `
+uniform mat4 uVP, uSchVP; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint;
+void main(){
+  vec3 p = zwaai(draai(aPos * iTint.w, iPlek.w), aUv.w, iPlek.xyz) + iPlek.xyz;
+  vNor = draai(aNor, iPlek.w); vWereld = p; vUv = aUv.xyz; vKleur = aKleur; vTint = iTint.rgb;
+  vSch = uSchVP * vec4(p + vNor * .06, 1.); gl_Position = uVP * vec4(p, 1.);
+}`;
+
+const MODEL_FS = KOP + LICHT + `
+uniform sampler2DArray uStof; uniform float uBlad;
+in vec3 vNor; in vec3 vUv; in vec4 vKleur; in vec3 vTint;
+void main(){
+  vec4 t = texture(uStof, vUv);
+  float a = t.a;
+  if (uBlad > .5) { a = clamp((a - .42) / max(fwidth(a), .0001) + .5, 0., 1.); if (a < .08) discard; }
+  vec3 c = t.rgb * vKleur.rgb * vKleur.rgb * vTint;
+  vec3 n = normalize(vNor);
+  float s = schaduw();
+  vec3 l = belicht(c, n, s, vKleur.a);
+  // Zon die door het blad schijnt.
+  if (uBlad > .5) l += c * vec3(.85,.9,.4) * max(dot(-n, uZon) * .5 + .3, 0.) * .4 * s * vKleur.a;
+  uit = vec4(toon(l), a);
+}`;
+
+const SCHADUW_VS = KOP + INST + `
+uniform mat4 uSchVP; out vec3 vUv;
+void main(){ vec3 p = zwaai(draai(aPos * iTint.w, iPlek.w), aUv.w, iPlek.xyz) + iPlek.xyz; vUv = aUv.xyz; gl_Position = uSchVP * vec4(p, 1.); }`;
+const SCHADUW_FS = KOP + `uniform sampler2DArray uStof; in vec3 vUv; void main(){ if (texture(uStof, vUv).a < .4) discard; }`;
+const SCHADUW_TERREIN_VS = KOP + `layout(location=0) in vec3 aPos; uniform mat4 uSchVP; void main(){ gl_Position = uSchVP * vec4(aPos, 1.); }`;
+const SCHADUW_TERREIN_FS = KOP + `void main(){}`;
+
+const WATER_VS = KOP + `
+layout(location=0) in vec2 aPos; uniform mat4 uVP, uSchVP; out vec4 vSch; out vec3 vWereld;
+void main(){ vWereld = vec3(aPos.x, 0., aPos.y); vSch = uSchVP * vec4(vWereld, 1.); gl_Position = uVP * vec4(vWereld, 1.); }`;
+const WATER_FS = KOP + LICHT + `
+uniform sampler2D uHoogte, uGolf; uniform vec2 uStroom, uRandN;
+void main(){
+  vec2 p = vWereld.xz;
+  float d = -texture(uHoogte, (p + uRandN.x) / uRandN.y).r;
+  if (d < -.06) discard;
+  vec2 st = uStroom * uTijd;
+  vec3 g1 = texture(uGolf, p * .16 + st * .05).xyz * 2. - 1.;
+  vec3 g2 = texture(uGolf, p.yx * .31 + st.yx * .085 + .37).xyz * 2. - 1.;
+  vec3 n = normalize(vec3((g1.x + g2.x) * .33, 1., (g1.y + g2.y) * .33));
+  float s = schaduw();
+  float diep = smoothstep(0., .95, d);
+  vec3 c = mix(vec3(.105,.20,.155), vec3(.018,.07,.088), diep);
+  vec3 kijk = normalize(uOog - vWereld);
+  float fr = .05 + .95 * pow(1. - max(dot(n, kijk), 0.), 4.);
+  vec3 l = c * (ZONKL * (.45 + .3 * g1.x) * mix(.45, 1., s) * wolk(p) + HEMEL);
+  l += HEMEL * fr * 1.15;
+  l += ZONKL * pow(max(dot(n, normalize(uZon + kijk)), 0.), 190.) * 1.1 * s;
+  // Schuim langs de oever.
+  float kr = texture(uGolf, p * .55 - st * .06).z;
+  float sch = (1. - smoothstep(.0, .11, d + (kr - .5) * .16 + sin(uTijd * .9 + p.x * .8 + p.y * .6) * .018));
+  l = mix(l, vec3(.62,.66,.6) * (HEMEL + ZONKL * .4 * s), sch * .5);
+  uit = vec4(toon(l), max(smoothstep(-.05, .02, d) * mix(.5, .93, diep), sch * .5));
+}`;
+
+const MARK_VS = KOP + `layout(location=0) in vec2 aPos; uniform mat4 uVP; uniform vec4 uPlek; out vec2 vP;
+uniform vec4 uH; void main(){ vP = aPos; vec2 q = aPos * uPlek.w; float h = uPlek.y + dot(q, uH.xy);
+gl_Position = uVP * vec4(uPlek.x + q.x, h + .06, uPlek.z + q.y, 1.); }`;
+const MARK_FS = KOP + `in vec2 vP; uniform float uDek; out vec4 uit; void main(){ float r = length(vP);
+float a = smoothstep(.62, .7, r) * (1. - smoothstep(.86, .94, r)); a += (1. - smoothstep(.1, .17, r)); float o = smoothstep(.5, .6, r) * (1. - smoothstep(.93, 1., r)) + (1. - smoothstep(.17, .3, r)); uit = vec4(mix(vec3(.16,.06,.02), vec3(1., .86, .45), a), max(a, o * .7) * uDek); }`;
+
+return { TERREIN_VS, TERREIN_FS, MODEL_VS, MODEL_FS, SCHADUW_VS, SCHADUW_FS, SCHADUW_TERREIN_VS, SCHADUW_TERREIN_FS, WATER_VS, WATER_FS, MARK_VS, MARK_FS };
+})();
+
+// ===== src/gl/wereld.js =====
+const m5 = (() => {
+// Zet een kaart uit de simulatie om in teken-klare gegevens en tekent de wereld.
+const { programma, textuurReeks, textuur2D, schaduwDoel } = m4;
+const S = m9;
+const { grondTexturen, stofTexturen, golfTextuur } = m6;
+const { natuurModellen, VELDEN } = m7;
+const { hoogteOpKaart } = m2;
+const { M4, V3 } = m8;
+const { maakRng } = m3;
+
+const BLOK = 8; // tegels per blok; alleen zichtbare blokken worden getekend
+const ZON = V3.norm([-0.62, 1.0, 0.72]);
+
+class Wereld {
+  constructor(gl) {
+    this.gl = gl;
+    this.pT = programma(gl, S.TERREIN_VS, S.TERREIN_FS);
+    this.pM = programma(gl, S.MODEL_VS, S.MODEL_FS);
+    this.pW = programma(gl, S.WATER_VS, S.WATER_FS);
+    this.pS = programma(gl, S.SCHADUW_VS, S.SCHADUW_FS);
+    this.pST = programma(gl, S.SCHADUW_TERREIN_VS, S.SCHADUW_TERREIN_FS);
+    this.pK = programma(gl, S.MARK_VS, S.MARK_FS);
+    this.grond = textuurReeks(gl, 512, grondTexturen(512));
+    this.stof = textuurReeks(gl, 256, stofTexturen(256));
+    this.golf = textuur2D(gl, 256, 256, golfTextuur(256), { intern: gl.RGBA8, formaat: gl.RGBA, type: gl.UNSIGNED_BYTE, herhaal: true, mips: true });
+    this.schaduw = schaduwDoel(gl, 2048);
+    this.soorten = [];
+    const m = natuurModellen();
+    const maak = (lijst, opt) => lijst.map((v) => v.map((g) => { const s = this.maakSoort(g, opt); this.soorten.push(s); return s; }));
+    this.m = {
+      bomen: maak(m.bomen, { blad: true, schaduw: true, ver: 999 }),
+      rotsen: maak(m.rotsen, { blad: false, schaduw: true, ver: 999 }),
+      riet: maak(m.riet, { blad: true, schaduw: false, ver: 999 }),
+      planten: maak(m.planten, { blad: true, schaduw: false, ver: 36 }),
+    };
+    this.markering = null; this.markT = 0;
+    const b = gl.createBuffer(); this.markVao = gl.createVertexArray();
+    gl.bindVertexArray(this.markVao); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+  }
+
+  maakSoort(g, opt) {
+    const gl = this.gl, vao = gl.createVertexArray(), f = 4;
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, g.p, gl.STATIC_DRAW);
+    [[3, 0], [3, 3], [4, 6], [4, 10]].forEach(([n, o], l) => { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, gl.FLOAT, false, VELDEN * f, o * f); });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.i, gl.STATIC_DRAW);
+    const inst = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, inst);
+    for (const l of [4, 5]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, (l - 4) * 16); gl.vertexAttribDivisor(l, 1); }
+    gl.bindVertexArray(null);
+    return { vao, inst, n: g.i.length, deel: (f) => g.vast + Math.round((g.i.length - g.vast) * f / 6) * 6, ...opt, blokken: null, aantal: 0, buf: null, cap: 0 };
+  }
+
+  laad(kaart) {
+    const gl = this.gl; this.kaart = kaart;
+    if (this.stukken) for (const s of this.stukken) { gl.deleteVertexArray(s.vao); gl.deleteBuffer(s.vb); }
+    for (const t of [this.hoogteT]) if (t) gl.deleteTexture(t);
+    const { breed: b, hoogte: h, splat, RAND, R, N } = kaart;
+    this.nb = Math.ceil(N / BLOK);
+
+    this.hoogteT = textuur2D(gl, b, b, h, { intern: gl.R16F, formaat: gl.RED, type: gl.FLOAT });
+
+    // Terrein in stukken van 32 roosterpunten.
+    const Q = 32, st = Math.ceil((b - 1) / Q); this.stukken = [];
+    if (!this.idx) {
+      const ix = new Uint16Array(Q * Q * 6); let k = 0;
+      for (let j = 0; j < Q; j++) for (let i = 0; i < Q; i++) { const p = j * (Q + 1) + i, q = p + Q + 1; ix.set([p, q, q + 1, p, q + 1, p + 1], k); k += 6; }
+      this.idx = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.idx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ix, gl.STATIC_DRAW); this.idxN = ix.length;
+    }
+    for (let sj = 0; sj < st; sj++) for (let si = 0; si < st; si++) {
+      const d = new ArrayBuffer((Q + 1) * (Q + 1) * 28), fv = new Float32Array(d), uv = new Uint8Array(d); let o = 0;
+      for (let j = 0; j <= Q; j++) for (let i = 0; i <= Q; i++, o += 7) {
+        const x = Math.min(b - 1, si * Q + i), z = Math.min(b - 1, sj * Q + j), p = z * b + x;
+        const dx = (h[z * b + Math.min(b - 1, x + 1)] - h[z * b + Math.max(0, x - 1)]) * R / 2, dz = (h[Math.min(b - 1, z + 1) * b + x] - h[Math.max(0, z - 1) * b + x]) * R / 2;
+        const l = Math.hypot(dx, 1, dz);
+        fv[o] = x / R - RAND; fv[o + 1] = h[p]; fv[o + 2] = z / R - RAND; fv[o + 3] = -dx / l; fv[o + 4] = 1 / l; fv[o + 5] = -dz / l;
+        for (let k = 0; k < 4; k++) uv[o * 4 + 24 + k] = splat[p * 4 + k];
+      }
+      const vao = gl.createVertexArray(), vb = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 28, 0);
+      gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 28, 12);
+      gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, true, 28, 24);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.idx); gl.bindVertexArray(null);
+      const m = Q / R; this.stukken.push({ vao, vb, x: si * m - RAND + m / 2, z: sj * m - RAND + m / 2, r: m * 0.72 });
+    }
+    // Water: één vlak ter grootte van de kaart met rand.
+    if (!this.waterVao) { this.waterVao = gl.createVertexArray(); this.waterB = gl.createBuffer(); }
+    gl.bindVertexArray(this.waterVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.waterB);
+    const a = -RAND, e = N + RAND; gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([a, a, a, e, e, a, e, e]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+
+    // Begroeiing per blok klaarzetten.
+    const rng = maakRng(kaart.kiem + 5);
+    const vul = (groepen, lijst, tintAfwijking, diepte = 0) => {
+      const bak = groepen.map((v) => v.map(() => Array.from({ length: this.nb * this.nb }, () => [])));
+      for (const o of lijst) {
+        const v = groepen[o.soort], q = (rng() * v.length) | 0, bl = Math.min(this.nb - 1, (o.z / BLOK) | 0) * this.nb + Math.min(this.nb - 1, (o.x / BLOK) | 0);
+        const t = 1 + (rng() - 0.5) * tintAfwijking, w = (rng() - 0.5) * tintAfwijking * 0.8;
+        bak[o.soort][q][bl].push(o.x, hoogteOpKaart(kaart, o.x, o.z) - diepte, o.z, o.draai, t + w, t, t - w, o.maat);
+      }
+      groepen.forEach((v, s) => v.forEach((soort, q) => { soort.blokken = bak[s][q].map((l) => new Float32Array(l)); }));
+    };
+    vul(this.m.bomen, kaart.bomen, 0.34); vul(this.m.rotsen, kaart.rotsen, 0.12, 0.04);
+    vul(this.m.riet, kaart.riet, 0.2); vul(this.m.planten, kaart.bloemen, 0.2);
+    this.sleutel = '';
+  }
+
+  // Bepaalt welke blokken binnen beeld (plus schaduwmarge) vallen en vult de buffers.
+  kiesZichtbaar(zicht, afstand) {
+    const gl = this.gl, nb = this.nb, blokken = [];
+    for (let j = 0; j < nb; j++) for (let i = 0; i < nb; i++) if (zicht((i + 0.5) * BLOK, (j + 0.5) * BLOK, BLOK * 0.72 + 2.4)) blokken.push(j * nb + i);
+    const sleutel = blokken.join() + (afstand < 36 ? 'd' : 'v');
+    if (sleutel === this.sleutel) return;
+    this.sleutel = sleutel;
+    for (const s of this.soorten) {
+      let n = 0; if (afstand < s.ver) for (const b of blokken) n += s.blokken[b].length;
+      s.aantal = n / 8; if (!n) continue;
+      if (!s.buf || s.buf.length < n) s.buf = new Float32Array(Math.ceil(n * 1.3 / 8) * 8);
+      let o = 0; for (const b of blokken) { s.buf.set(s.blokken[b], o); o += s.blokken[b].length; }
+      gl.bindBuffer(gl.ARRAY_BUFFER, s.inst);
+      if (s.cap < s.buf.length) { gl.bufferData(gl.ARRAY_BUFFER, s.buf.byteLength, gl.DYNAMIC_DRAW); s.cap = s.buf.length; }
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, s.buf, 0, n);
+    }
+  }
+
+  teken(cam, tijd, b, h) {
+    const gl = this.gl, k = this.kaart;
+    const vlakken = cam.zijvlakken();
+    const zicht = (x, z, r) => vlakken.every((v) => v[0] * x + v[1] * 0.6 + v[2] * z + v[3] > -r);
+    this.kiesZichtbaar(zicht, cam.afstand); const ver = cam.afstand > 36;
+
+    // Schaduwkaart rond het beeld, vastgezet op hele texels tegen flikkeren.
+    const c = cam.beeldKader(), st = Math.min(46, c.straal + 2.5);
+    const sv0 = M4.kijk(V3.maal(ZON, 60), [0, 0, 0], [0, 1, 0]);
+    const lx = sv0[0] * c.x + sv0[4] * 0.6 + sv0[8] * c.z, ly = sv0[1] * c.x + sv0[5] * 0.6 + sv0[9] * c.z, lz = sv0[2] * c.x + sv0[6] * 0.6 + sv0[10] * c.z;
+    const tx = st * 2 / this.schaduw.maat, sx = Math.round(lx / tx) * tx, sy = Math.round(ly / tx) * tx;
+    const zp = -(lz + sv0[14]);
+    const schVP = M4.keer(M4.recht(sx - st, sx + st, sy - st, sy + st, zp - st * 1.1 - 6, zp + st * 1.1 + 6), sv0);
+
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.schaduw.fb); gl.viewport(0, 0, this.schaduw.maat, this.schaduw.maat);
+    gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.6, 3);
+    gl.useProgram(this.pS.p); gl.uniformMatrix4fv(this.pS.u.uSchVP, false, schVP); gl.uniform1f(this.pS.u.uTijd, tijd);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.stof); gl.uniform1i(this.pS.u.uStof, 1);
+    for (const s of this.soorten) if (s.schaduw && s.aantal) { gl.bindVertexArray(s.vao); gl.drawElementsInstanced(gl.TRIANGLES, s.deel(ver ? 0.4 : 0.62), gl.UNSIGNED_SHORT, 0, s.aantal); }
+    gl.useProgram(this.pST.p); gl.uniformMatrix4fv(this.pST.u.uSchVP, false, schVP);
+    const zichtbaar = this.stukken.filter((s) => zicht(s.x, s.z, s.r + 2));
+    for (const s of zichtbaar) { gl.bindVertexArray(s.vao); gl.drawElements(gl.TRIANGLES, this.idxN, gl.UNSIGNED_SHORT, 0); }
+    gl.disable(gl.POLYGON_OFFSET_FILL);
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, b, h);
+    gl.clearColor(0.045, 0.06, 0.085, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.schaduw.t);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.grond);
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.hoogteT);
+    gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, this.golf);
+    const begin = (P) => {
+      gl.useProgram(P.p); const u = P.u;
+      gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uSchVP, false, schVP);
+      gl.uniform3fv(u.uZon, ZON); if (u.uOog) gl.uniform3fv(u.uOog, cam.oog);
+      gl.uniform1f(u.uTijd, tijd); gl.uniform1f(u.uN, k.N); gl.uniform1i(u.uSchaduw, 0); gl.uniform1f(u.uTexel, 1 / this.schaduw.maat);
+      return u;
+    };
+    // Modellen eerst: die dekken veel terrein af, dat scheelt rekenwerk per pixel.
+    let u = begin(this.pM); gl.uniform1i(u.uStof, 1);
+    gl.uniform1f(u.uBlad, 1); gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    for (const s of this.soorten) if (s.blad && s.aantal) { gl.bindVertexArray(s.vao); gl.drawElementsInstanced(gl.TRIANGLES, ver ? s.deel(0.7) : s.n, gl.UNSIGNED_SHORT, 0, s.aantal); }
+    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.uniform1f(u.uBlad, 0);
+    for (const s of this.soorten) if (!s.blad && s.aantal) { gl.bindVertexArray(s.vao); gl.drawElementsInstanced(gl.TRIANGLES, s.n, gl.UNSIGNED_SHORT, 0, s.aantal); }
+
+    u = begin(this.pT); gl.uniform1i(u.uGrond, 2);
+    for (const s of zichtbaar) { gl.bindVertexArray(s.vao); gl.drawElements(gl.TRIANGLES, this.idxN, gl.UNSIGNED_SHORT, 0); }
+
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    u = begin(this.pW); gl.uniform1i(u.uHoogte, 3); gl.uniform1i(u.uGolf, 4);
+    gl.uniform2f(u.uStroom, 0.8, 0.6); gl.uniform2f(u.uRandN, k.RAND + 0.5 / k.R, k.breed / k.R);
+    gl.bindVertexArray(this.waterVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    if (this.markering && this.markT > 0) {
+      const m = this.markering, P = this.pK, d = 0.4; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, cam.vp);
+      const y = (x, z) => Math.max(0, hoogteOpKaart(k, x, z));
+      gl.uniform4f(P.u.uPlek, m.x, y(m.x, m.z), m.z, 0.35 + 0.35 * this.markT);
+      gl.uniform4f(P.u.uH, (y(m.x + d, m.z) - y(m.x - d, m.z)) / (2 * d), (y(m.x, m.z + d) - y(m.x, m.z - d)) / (2 * d), 0, 0);
+      gl.uniform1f(P.u.uDek, Math.min(1, this.markT * 1.6)); gl.disable(gl.DEPTH_TEST);
+      gl.bindVertexArray(this.markVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
+  }
+}
+
+return { ZON, Wereld };
+})();
+
+// ===== src/gl/camera.js =====
+const m10 = (() => {
+// Camera met vaste kijkrichting (zo blijven gebouwen altijd herkenbaar), schuiven en zoomen.
+const { BALANS } = m1;
+const { M4, V3 } = m8;
+const { klem, meng } = m3;
+const { hoogteOpKaart } = m2;
+
+class Camera {
+  constructor() { this.x = 0; this.z = 0; this.afstand = BALANS.camera.afstandStart; this.b = 1; this.h = 1; this.kaart = null; this.vp = new Float32Array(16); this.oog = [0, 0, 0]; }
+
+  werkBij() {
+    const C = BALANS.camera;
+    // Liggend is het beeld lager; dan staat de camera iets dichterbij.
+    this.afstand = klem(this.afstand, C.afstandMin, C.afstandMax);
+    if (this.kaart) { this.x = klem(this.x, 0, this.kaart.N); this.z = klem(this.z, 0, this.kaart.N); }
+    const t = (this.afstand - C.afstandMin) / (C.afstandMax - C.afstandMin), hel = meng(C.hellingDichtbij, C.hellingVer, t) * Math.PI / 180;
+    const d = this.afstand, w = Math.SQRT1_2, asp = this.b / this.h;
+    this.y = this.kaart ? meng(this.y ?? 0.6, Math.max(0.2, hoogteOpKaart(this.kaart, this.x, this.z)), 0.12) : 0.6;
+    const doel = [this.x, this.y, this.z];
+    this.oog = V3.plus(doel, [Math.cos(hel) * d * w, Math.sin(hel) * d, Math.cos(hel) * d * w]);
+    // De kijkhoek geldt voor de korte zijde, zodat staand en liggend evenveel detail tonen.
+    const kort = C.kijkhoek * Math.PI / 180, fovy = asp >= 1 ? kort : 2 * Math.atan(Math.tan(kort / 2) / Math.max(asp, 0.62));
+    this.fovy = fovy;
+    this.V = M4.kijk(this.oog, doel, [0, 1, 0]);
+    this.P = M4.perspectief(fovy, asp, Math.max(1, d * 0.25), d * 3.2);
+    this.vp = M4.keer(this.P, this.V);
+  }
+
+  // Straal door een schermpunt (in css-pixels van het canvas).
+  straal(sx, sy) {
+    const nx = sx / this.b * 2 - 1, ny = 1 - sy / this.h * 2, V = this.V, ty = Math.tan(this.fovy / 2), tx = ty * this.b / this.h;
+    const v = [nx * tx, ny * ty, -1];
+    return V3.norm([0, 1, 2].map((i) => V[i * 4] * v[0] + V[i * 4 + 1] * v[1] + V[i * 4 + 2] * v[2]));
+  }
+  opVlak(sx, sy, y = this.y) {
+    const r = this.straal(sx, sy), t = (y - this.oog[1]) / Math.min(r[1], -0.02);
+    return { x: this.oog[0] + r[0] * t, z: this.oog[2] + r[2] * t };
+  }
+  // Waar raakt een tik het echte terrein (heuvels en wateroppervlak meegerekend)?
+  prik(sx, sy) {
+    const r = this.straal(sx, sy), k = this.kaart; let v = 0;
+    for (let t = this.afstand * 0.4; t < this.afstand * 3; t += 0.25) {
+      const h = (q) => this.oog[1] + r[1] * q - Math.max(0, hoogteOpKaart(k, this.oog[0] + r[0] * q, this.oog[2] + r[2] * q));
+      if (h(t) < 0) { let a = v, b = t; for (let i = 0; i < 12; i++) { const m = (a + b) / 2; if (h(m) < 0) b = m; else a = m; } return { x: this.oog[0] + r[0] * b, z: this.oog[2] + r[2] * b }; }
+      v = t;
+    }
+    return null;
+  }
+  naarScherm(x, y, z) {
+    const m = this.vp, w = m[3] * x + m[7] * y + m[11] * z + m[15];
+    return { x: ((m[0] * x + m[4] * y + m[8] * z + m[12]) / w * 0.5 + 0.5) * this.b, y: (0.5 - (m[1] * x + m[5] * y + m[9] * z + m[13]) / w * 0.5) * this.h };
+  }
+  hoeken() { return [[0, 0], [this.b, 0], [this.b, this.h], [0, this.h]].map(([a, b]) => this.opVlak(a, b)); }
+  beeldKader() {
+    const h = this.hoeken(), x = h.reduce((s, p) => s + p.x, 0) / 4, z = h.reduce((s, p) => s + p.z, 0) / 4;
+    return { x, z, straal: Math.max(...h.map((p) => Math.hypot(p.x - x, p.z - z))) };
+  }
+  zijvlakken() {
+    const m = this.vp, r = (i) => [m[i], m[4 + i], m[8 + i], m[12 + i]], w = r(3), uit = [];
+    for (const [i, s] of [[0, 1], [0, -1], [1, 1], [1, -1]]) { const q = r(i), v = w.map((a, k) => a + s * q[k]), l = Math.hypot(v[0], v[1], v[2]); uit.push(v.map((a) => a / l)); }
+    return uit;
+  }
+  schuif(dx, dz) { this.x += dx; this.z += dz; }
+}
+
+return { Camera };
+})();
+
+// ===== src/invoer.js =====
+const m11 = (() => {
+// Vingers en muis: slepen schuift de kaart, knijpen zoomt, tikken wijst aan.
+const { BALANS } = m1;
+const { klem } = m3;
+
+function maakInvoer(el, cam, { tik }) {
+  const v = new Map(); let greep = null, knijp = null, stil = null, vaart = { x: 0, z: 0 }, laatste = 0;
+  const plek = (e) => { const r = el.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const pak = (p) => { greep = cam.opVlak(p.x, p.y); };
+  const zoomOp = (p, afstand) => { // het punt onder de vingers blijft op zijn plek
+    const a = cam.opVlak(p.x, p.y); cam.afstand = klem(afstand, BALANS.camera.afstandMin, BALANS.camera.afstandMax);
+    cam.werkBij(); const b = cam.opVlak(p.x, p.y); cam.schuif(a.x - b.x, a.z - b.z); cam.werkBij();
+  };
+  const midden = () => { const [a, b] = [...v.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)) }; };
+
+  el.addEventListener('pointerdown', (e) => {
+    try { el.setPointerCapture(e.pointerId); } catch { /* mag mislukken */ }
+    const p = plek(e); v.set(e.pointerId, p); vaart = { x: 0, z: 0 };
+    if (v.size === 1) { pak(p); stil = { ...p, t: performance.now() }; } else if (v.size === 2) { stil = null; const m = midden(); knijp = { d: m.d, afstand: cam.afstand }; pak(m); }
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!v.has(e.pointerId)) return; const p = plek(e); v.set(e.pointerId, p);
+    if (v.size === 1 && greep) {
+      if (stil && Math.hypot(p.x - stil.x, p.y - stil.y) < 9) return;
+      if (stil) { stil = null; pak(p); }
+      const q = cam.opVlak(p.x, p.y), dx = greep.x - q.x, dz = greep.z - q.z, nu = performance.now(), dt = Math.max(4, nu - laatste) / 1000; laatste = nu;
+      cam.schuif(dx, dz); cam.werkBij();
+      vaart = { x: vaart.x * 0.6 + dx / dt * 0.4, z: vaart.z * 0.6 + dz / dt * 0.4 };
+    } else if (v.size === 2 && knijp) {
+      const m = midden(); cam.afstand = klem(knijp.afstand * knijp.d / m.d, BALANS.camera.afstandMin, BALANS.camera.afstandMax);
+      cam.werkBij(); const q = cam.opVlak(m.x, m.y); cam.schuif(greep.x - q.x, greep.z - q.z); cam.werkBij();
+    }
+  });
+  const los = (e) => {
+    if (!v.has(e.pointerId)) return; const p = plek(e); v.delete(e.pointerId);
+    if (e.type === 'pointerup' && stil && v.size === 0 && performance.now() - stil.t < 600) tik(p.x, p.y);
+    if (performance.now() - laatste > 70) vaart = { x: 0, z: 0 };
+    stil = null; knijp = null; greep = null; if (v.size === 1) pak([...v.values()][0]);
+  };
+  el.addEventListener('pointerup', los); el.addEventListener('pointercancel', los);
+  el.addEventListener('wheel', (e) => { e.preventDefault(); zoomOp(plek(e), cam.afstand * Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+  for (const t of ['gesturestart', 'gesturechange', 'contextmenu']) document.addEventListener(t, (e) => e.preventDefault());
+  const toets = new Set();
+  addEventListener('keydown', (e) => toets.add(e.key)); addEventListener('keyup', (e) => toets.delete(e.key)); addEventListener('blur', () => toets.clear());
+
+  return {
+    zoom(f) { zoomOp({ x: cam.b / 2, y: cam.h / 2 }, cam.afstand * f); },
+    bezig: () => v.size > 0 || Math.hypot(vaart.x, vaart.z) > 0.05,
+    stop() { vaart = { x: 0, z: 0 }; },
+    stap(dt) {
+      if (v.size === 0 && Math.hypot(vaart.x, vaart.z) > 0.05) { cam.schuif(vaart.x * dt, vaart.z * dt); const r = Math.exp(-5.5 * dt); vaart.x *= r; vaart.z *= r; }
+      const s = cam.afstand * dt * 0.6; let a = 0, b = 0;
+      if (toets.has('ArrowLeft')) a--; if (toets.has('ArrowRight')) a++; if (toets.has('ArrowUp')) b--; if (toets.has('ArrowDown')) b++;
+      if (a || b) cam.schuif((a + b) * s * 0.7, (b - a) * s * 0.7);
+    },
+  };
+}
+
+return { maakInvoer };
+})();
+
+// ===== src/ui/minikaart.js =====
+const m12 = (() => {
+// Minikaart, een ruit net als het beeld zelf. Tikken of slepen verplaatst het beeld.
+const { GROND, hoogteOpKaart } = m2;
+
+const KLEUR = { [GROND.GRAS]: [112, 134, 58], [GROND.BOS]: [48, 74, 34], [GROND.OEVER]: [176, 156, 108], [GROND.ONDIEP]: [96, 146, 140], [GROND.DIEP]: [38, 84, 108], [GROND.ROTS]: [128, 122, 110], [GROND.WEG]: [164, 128, 84] };
+
+class Minikaart {
+  constructor(canvas, naar) {
+    this.c = canvas; this.x = canvas.getContext('2d'); this.beeld = null;
+    const ga = (e) => { const r = canvas.getBoundingClientRect(), p = this.naarWereld((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (p) naar(p.x, p.z); };
+    canvas.addEventListener('pointerdown', (e) => { try { canvas.setPointerCapture(e.pointerId); } catch { /* mag mislukken */ } this.sleep = true; ga(e); });
+    canvas.addEventListener('pointermove', (e) => { if (this.sleep) ga(e); });
+    for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, () => { this.sleep = false; });
+  }
+  // Schermruit: rechts = (+x,-z), omlaag = (+x,+z).
+  naarWereld(u, v) { const N = this.k.N, a = (u - 0.5) * 2, b = (v - 0.5) * 2; return { x: Math.min(N, Math.max(0, (0.5 + (a + b) / 2) * N)), z: Math.min(N, Math.max(0, (0.5 + (b - a) / 2) * N)) }; }
+  naarKaart(x, z) { const N = this.k.N, X = x / N - 0.5, Z = z / N - 0.5; return [(X - Z) * 0.5 + 0.5, (X + Z) * 0.5 + 0.5]; }
+  laad(k) {
+    this.k = k; const N = k.N, b = document.createElement('canvas'); b.width = b.height = N;
+    const x = b.getContext('2d'), d = x.createImageData(N, N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      const t = j * N + i, c = KLEUR[k.grond[t]], g = k.grond[t];
+      const f = g === GROND.DIEP || g === GROND.ONDIEP ? 1 : 0.9 + (hoogteOpKaart(k, i, j + 1) - hoogteOpKaart(k, i + 1, j)) * 0.9 + hoogteOpKaart(k, i, j) * 0.06;
+      for (let q = 0; q < 3; q++) d.data[t * 4 + q] = c[q] * f; d.data[t * 4 + 3] = 255;
+    }
+    x.putImageData(d, 0, 0); this.beeld = b;
+  }
+  teken(cam) {
+    const r = this.c.clientWidth, dpr = Math.min(3, devicePixelRatio || 1), S = Math.round(r * dpr); if (!S) return;
+    if (this.c.width !== S) this.c.width = this.c.height = S;
+    const x = this.x, N = this.k.N; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S);
+    x.save(); x.setTransform(S / 2 / N, S / 2 / N, -S / 2 / N, S / 2 / N, S / 2, 0); x.drawImage(this.beeld, 0, 0);
+    x.beginPath(); x.rect(0, 0, N, N); x.clip();
+    x.strokeStyle = '#fff6da'; x.lineWidth = N / S * 2.6 * dpr; x.beginPath();
+    cam.hoeken().forEach((p, i) => (i ? x.lineTo(p.x, p.z) : x.moveTo(p.x, p.z))); x.closePath(); x.stroke(); x.restore();
+  }
+}
+
+return { Minikaart };
+})();
+
+// ===== src/ui/letters.js =====
+const m13 = (() => {
+// Eigen titelletters: elke letter is een pad waar een brede ganzenveer langs gaat.
+const L = { // [breedte, paden]; x-hoogte 1, stok 1.62
+  K: [1.12, [[[0.02, 1.5], [0.2, 1.64], [0.2, 0.1], [0.36, -0.02]], [[0.98, 1.42], [0.82, 1.62], [0.62, 1.38], [0.34, 0.86]], [[0.34, 0.9], [0.62, 0.84], [0.66, 0.3], [0.84, 0.0], [1.08, 0.16]]]],
+  A: [1.22, [[[0.1, 1.22], [0.2, 1.6], [0.62, 1.62], [0.8, 1.2], [0.8, 0.12], [1.02, -0.02], [1.14, 0.14]], [[0.7, 1.56], [0.3, 1.0], [0.24, 0.42], [0.02, 0.0]], [[0.26, 0.66], [0.8, 0.66]]]],
+  r: [0.66, [[[0.04, 0.86], [0.18, 1.0], [0.18, 0.1], [0.32, -0.02]], [[0.2, 0.74], [0.42, 1.04], [0.62, 0.86]]]],
+  o: [0.82, [[[0.42, 1.0], [0.06, 0.8], [0.1, 0.12], [0.42, 0.0]], [[0.4, 1.0], [0.78, 0.86], [0.72, 0.16], [0.4, 0.0]]]],
+  n: [0.88, [[[0.04, 0.86], [0.18, 1.0], [0.18, 0.1], [0.3, -0.02]], [[0.2, 0.74], [0.46, 1.1], [0.66, 0.92], [0.66, 0.1], [0.82, 0.0]]]],
+  e: [0.74, [[[0.42, 1.0], [0.04, 0.78], [0.08, 0.06], [0.4, 0.0], [0.66, 0.16]], [[0.42, 1.0], [0.68, 0.86], [0.56, 0.56], [0.18, 0.5]]]],
+  k: [0.84, [[[0.04, 1.48], [0.18, 1.62], [0.18, 0.1], [0.3, -0.02]], [[0.66, 0.86], [0.54, 1.04], [0.4, 0.8], [0.24, 0.56]], [[0.24, 0.6], [0.5, 0.56], [0.5, 0.18], [0.64, 0.0], [0.8, 0.12]]]],
+  ' ': [0.42, []],
+};
+
+function vloeiend(p) { // Catmull-Rom door de steunpunten, met strakke rechte stukken
+  const uit = [];
+  for (let i = 0; i < p.length - 1; i++) {
+    const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(p.length - 1, i + 2)];
+    const lang = Math.hypot(c[0] - b[0], c[1] - b[1]) > 0.6 && Math.abs(c[0] - b[0]) < 0.02;
+    for (let k = 0; k < 14; k++) {
+      const t = k / 14;
+      uit.push(lang ? [b[0] + (c[0] - b[0]) * t, b[1] + (c[1] - b[1]) * t] : [0, 1].map((q) => hermiet(a, b, c, d, t, q)));
+    }
+  }
+  uit.push(p[p.length - 1]); return uit;
+}
+function hermiet(a, b, c, d, t, q) {
+  const s = 0.42, m0 = (c[q] - a[q]) * s, m1 = (d[q] - b[q]) * s, u = t * t, v = u * t;
+  return (2 * v - 3 * u + 1) * b[q] + (v - 2 * u + t) * m0 + (-2 * v + 3 * u) * c[q] + (v - u) * m1;
+}
+
+function woordBreedte(w) { return [...w].reduce((s, c) => s + L[c][0], 0); }
+
+function woordPad(w, x0, y0, m, veer = 0.215, hoek = 0.62) {
+  const P = new Path2D(), nx = Math.cos(hoek) * veer / 2, ny = Math.sin(hoek) * veer / 2; let x = x0;
+  for (const c of w) {
+    for (const s of L[c][1]) {
+      const q = vloeiend(s);
+      for (let i = 0; i < q.length - 1; i++) {
+        const [a, b] = q[i], [d, e] = q[i + 1], X = (v) => x + v * m, Y = (v) => y0 - v * m;
+        let h = [[a - nx, b - ny], [a + nx, b + ny], [d + nx, e + ny], [d - nx, e - ny]];
+        const opp = h.reduce((t, v, j) => { const n = h[(j + 1) % 4]; return t + v[0] * n[1] - n[0] * v[1]; }, 0);
+        if (opp < 0) h = h.reverse();
+        P.moveTo(X(h[0][0]), Y(h[0][1])); for (let j = 1; j < 4; j++) P.lineTo(X(h[j][0]), Y(h[j][1])); P.closePath();
+      }
+    }
+    x += L[c][0] * m;
+  }
+  return P;
+}
+
+// Titel in bladgoud met donkere rand.
+function tekenTitel(canvas, breed) {
+  const dpr = Math.min(3, window.devicePixelRatio || 1), m = breed / (woordBreedte('Kroon') + woordBreedte('en') * 0.52 + woordBreedte('Akker') + 0.48 + 0.4), hoog = m * 2.5;
+  canvas.width = breed * dpr; canvas.height = hoog * dpr; canvas.style.width = breed + 'px'; canvas.style.height = hoog + 'px';
+  const x = canvas.getContext('2d'); x.scale(dpr, dpr);
+  const y = m * 2.0, w1 = woordBreedte('Kroon') * m, w2 = woordBreedte('en') * m * 0.52, w3 = woordBreedte('Akker') * m, tus = m * 0.24;
+  let px = (breed - w1 - w2 - w3 - tus * 2) / 2;
+  const delen = [woordPad('Kroon', px, y, m), woordPad('en', px + w1 + tus, y - m * 0.24, m * 0.52, 0.2), woordPad('Akker', px + w1 + w2 + tus * 2, y, m)];
+  const g = x.createLinearGradient(0, y - m * 1.65, 0, y + m * 0.1);
+  [[0, '#fff3c0'], [0.36, '#f0bf55'], [0.52, '#b97a22'], [0.62, '#e9b64c'], [1, '#ffe6a0']].forEach(([p, k]) => g.addColorStop(p, k));
+  x.lineJoin = 'round';
+  delen.forEach((d, i) => {
+    x.save(); x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = m * 0.22 * dpr; x.shadowOffsetY = m * 0.07 * dpr;
+    x.strokeStyle = '#2a1206'; x.lineWidth = m * 0.115; x.stroke(d); x.restore();
+    x.fillStyle = i === 1 ? '#f6e3b4' : g; x.strokeStyle = x.fillStyle; x.lineWidth = 0.7; x.stroke(d); x.fill(d);
+  });
+}
+
+return { woordBreedte, woordPad, tekenTitel };
+})();
+
+// ===== src/ui/embleem.js =====
+const m14 = (() => {
+// Het embleem: een kroon die als een zon boven een geploegde akker staat.
+// Dit is het app-icoon én het beeld op het laadscherm.
+const { maakRng } = m3;
+
+function tekenEmbleem(x, S, { veilig = 1 } = {}) {
+  const r = maakRng(12), g = (a, b, c, d, st) => { const v = x.createLinearGradient(a, b, c, d); st.forEach(([p, k]) => v.addColorStop(p, k)); return v; };
+  x.save(); x.scale(S / 512, S / 512);
+  x.fillStyle = g(0, 0, 0, 330, [[0, '#0f2350'], [0.55, '#27508f'], [0.86, '#c98a4c'], [1, '#f3c878']]); x.fillRect(0, 0, 512, 512);
+  // Stralen achter de kroon.
+  x.save(); x.translate(256, 322);
+  for (let i = 0; i < 25; i++) { const a = -Math.PI + (i + 0.5) / 25 * Math.PI; x.fillStyle = `rgba(255,214,130,${i % 2 ? 0.05 : 0.17})`; x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, 420, a - 0.063, a + 0.063); x.fill(); }
+  x.restore();
+  // Verre boomrand.
+  x.fillStyle = '#26402f';
+  x.beginPath(); x.moveTo(0, 332); for (let i = 0; i <= 64; i++) x.lineTo(i * 8, 318 - Math.abs(Math.sin(i * 1.7) * 7 + Math.sin(i * 0.6) * 9) - r() * 4); x.lineTo(512, 332); x.fill();
+  // Akker met voren die naar de einder lopen.
+  const eind = 326;
+  x.fillStyle = '#5d3a1e'; x.fillRect(0, eind, 512, 512 - eind);
+  for (let i = -15; i <= 15; i++) {
+    const a = i * 6.5, b = i * 58, w0 = 2.3, w1 = 21;
+    x.fillStyle = g(0, eind, 0, 512, [[0, '#b98a45'], [0.4, '#a56f34'], [1, '#8a5527']]);
+    x.beginPath(); x.moveTo(256 + a - w0, eind); x.lineTo(256 + a + w0, eind); x.lineTo(256 + b + w1, 512); x.lineTo(256 + b - w1, 512); x.fill();
+    x.fillStyle = 'rgba(255,214,140,.32)'; x.beginPath(); x.moveTo(256 + a - w0, eind); x.lineTo(256 + a - w0 * 0.3, eind); x.lineTo(256 + b - w1 * 0.45, 512); x.lineTo(256 + b - w1, 512); x.fill();
+  }
+  x.fillStyle = g(0, eind, 0, eind + 40, [[0, 'rgba(255,214,140,.55)'], [1, 'rgba(255,214,140,0)']]); x.fillRect(0, eind, 512, 40);
+
+  // Kroon.
+  x.save(); x.translate(256, 262); x.scale(veilig, veilig); x.translate(-256, -262);
+  const goud = g(110, 0, 402, 0, [[0, '#7d4d10'], [0.16, '#e2a838'], [0.34, '#fff0ae'], [0.52, '#e9b03c'], [0.76, '#b57820'], [0.92, '#f0c662'], [1, '#7d4d10']]);
+  const lijn = '#40240a';
+  x.lineJoin = 'round'; x.shadowColor = 'rgba(30,14,2,.6)'; x.shadowBlur = 20; x.shadowOffsetY = 9;
+  x.beginPath(); x.moveTo(126, 330);
+  x.lineTo(108, 178); x.quadraticCurveTo(150, 232, 176, 238); x.quadraticCurveTo(190, 196, 180, 148); x.quadraticCurveTo(222, 196, 232, 226);
+  x.quadraticCurveTo(250, 176, 256, 108); x.quadraticCurveTo(262, 176, 280, 226); x.quadraticCurveTo(290, 196, 332, 148); x.quadraticCurveTo(322, 196, 336, 238);
+  x.quadraticCurveTo(362, 232, 404, 178); x.lineTo(386, 330); x.quadraticCurveTo(256, 366, 126, 330); x.closePath();
+  x.fillStyle = goud; x.fill(); x.shadowColor = 'transparent'; x.strokeStyle = lijn; x.lineWidth = 6; x.stroke();
+  x.save(); x.clip(); x.fillStyle = g(0, 110, 0, 350, [[0, 'rgba(255,250,210,.5)'], [0.5, 'rgba(255,255,255,0)'], [1, 'rgba(80,35,0,.5)']]); x.fillRect(90, 90, 330, 280); x.restore();
+  // Band met stenen.
+  x.beginPath(); x.moveTo(119, 276); x.quadraticCurveTo(256, 314, 393, 276); x.lineTo(388, 328); x.quadraticCurveTo(256, 366, 124, 328); x.closePath();
+  x.fillStyle = goud; x.fill(); x.strokeStyle = lijn; x.lineWidth = 5; x.stroke();
+  x.strokeStyle = 'rgba(255,244,190,.75)'; x.lineWidth = 3; x.beginPath(); x.moveTo(124, 284); x.quadraticCurveTo(256, 321, 388, 284); x.stroke();
+  const steen = (cx, cy, rx, ry, a, b, ruit) => {
+    x.beginPath(); if (ruit) { x.moveTo(cx - rx, cy); x.lineTo(cx, cy - ry); x.lineTo(cx + rx, cy); x.lineTo(cx, cy + ry); x.closePath(); } else x.ellipse(cx, cy, rx, ry, 0, 0, 7);
+    x.fillStyle = g(cx - rx, cy - ry, cx + rx, cy + ry, [[0, a], [1, b]]); x.fill(); x.strokeStyle = lijn; x.lineWidth = 4; x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.ellipse(cx - rx * 0.32, cy - ry * 0.36, rx * 0.26, ry * 0.18, -0.5, 0, 7); x.fill();
+  };
+  steen(256, 324, 22, 17, '#ff6a4a', '#8c1410', false);
+  steen(196, 318, 13, 15, '#5a92e0', '#102a66', true); steen(316, 318, 13, 15, '#5a92e0', '#102a66', true);
+  steen(150, 308, 9, 11, '#ff6a4a', '#8c1410', false); steen(362, 308, 9, 11, '#ff6a4a', '#8c1410', false);
+  for (const [cx, cy, q] of [[108, 172, 13], [180, 142, 14], [256, 100, 17], [332, 142, 14], [404, 172, 13]]) { steen(cx, cy, q, q, '#fff4c4', '#b57820', false); }
+  x.restore();
+
+  // Korenaren op de voorgrond.
+  const aar = (px, top, buig) => {
+    x.strokeStyle = '#6e4a16'; x.lineWidth = 8; x.beginPath(); x.moveTo(px, 520); x.quadraticCurveTo(px, top + 120, px + buig, top + 60); x.stroke();
+    x.strokeStyle = '#e2b352'; x.lineWidth = 4; x.stroke();
+    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) {
+      const t = i / 8, cy = top + 88 - t * 88, cx = px + buig * (0.86 + t * 0.32), k = 1 - t * 0.35;
+      x.save(); x.translate(cx + s * 9 * k, cy); x.rotate(s * 0.55 + buig * 0.008);
+      x.fillStyle = i % 2 ? '#f2c763' : '#e0a83e'; x.strokeStyle = '#6e4312'; x.lineWidth = 2.5; x.beginPath(); x.ellipse(0, 0, 7.5 * k, 14.5 * k, 0, 0, 7); x.fill(); x.stroke(); x.restore();
+    }
+  };
+  const d = 1 - veilig;
+  aar(66 + d * 170, 330, -16); aar(112 + d * 130, 372, -8); aar(446 - d * 170, 330, 16); aar(400 - d * 130, 372, 8);
+  x.restore();
+}
+
+return { tekenEmbleem };
+})();
+
+// ===== src/pwa.js =====
+const m15 = (() => {
+// App-deel: installeren, offline en updates.
+const VERSIE = '0.1.0';
+const inApp = () => location.protocol.startsWith('http') && 'serviceWorker' in navigator && !!document.querySelector('link[rel=manifest]');
+
+const app = { status: 'Speelt in de browser', bijStatus() {}, bijUpdate() {}, bijInstalleer() {}, vraag: null };
+const zet = (s) => { app.status = s; app.bijStatus(s); };
+
+async function startApp() {
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); app.vraag = e; app.bijInstalleer(); });
+  if (!inApp()) return;
+  try {
+    const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
+    navigator.serviceWorker.addEventListener('message', (e) => { if (e.data?.soort === 'offline-klaar') zet('Offline klaar'); });
+    zet('Offline kopie wordt gemaakt');
+    await navigator.serviceWorker.ready;
+    // Een andere app op hetzelfde adres kan onze offline-opslag hebben gewist: laat hem nakijken en herstellen.
+    reg.active.postMessage({ soort: 'herstel' });
+    navigator.serviceWorker.addEventListener('controllerchange', () => navigator.serviceWorker.controller?.postMessage({ soort: 'herstel' }));
+  } catch { zet('Offline spelen lukt hier niet'); return; }
+  kijkNaarUpdate();
+  let laatst = Date.now();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - laatst > 60000) { laatst = Date.now(); kijkNaarUpdate(); } });
+}
+
+// Vraagt het versienummer op, langs elke tussenopslag heen.
+async function kijkNaarUpdate() {
+  if (!inApp()) return 'geen-app';
+  try {
+    const r = await fetch('./versie.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0;
+    const { versie } = await r.json();
+    if (versie !== VERSIE) { app.bijUpdate(versie); (await navigator.serviceWorker.getRegistration())?.update(); return 'nieuw'; }
+    return 'actueel';
+  } catch { return 'offline'; }
+}
+
+return { VERSIE, app, startApp, kijkNaarUpdate };
+})();
+
+// ===== src/opslag.js =====
+const m16 = (() => {
+// Lokale opslag op het toestel; het spel blijft werken als de browser dit weigert.
+const VOOR = 'kroon-en-akker/';
+function bewaard(naam, anders) { try { return JSON.parse(localStorage.getItem(VOOR + naam)) ?? anders; } catch { return anders; } }
+function bewaar(naam, w) { try { localStorage.setItem(VOOR + naam, JSON.stringify(w)); return true; } catch { return false; } }
+
+return { bewaard, bewaar };
+})();
+
+// ===== src/main.js =====
+const m0 = (() => {
+// Start van de app: laden, startscherm, verkennen.
+const { BALANS } = m1;
+const { maakKaart, tegelVan, hoogteOpKaart, GROND, GRONDNAAM, BOOMNAAM } = m2;
+const { maakGL } = m4;
+const { Wereld } = m5;
+const { Camera } = m10;
+const { maakInvoer } = m11;
+const { Minikaart } = m12;
+const { tekenTitel } = m13;
+const { tekenEmbleem } = m14;
+const { app, startApp, kijkNaarUpdate, VERSIE } = m15;
+const { bewaard, bewaar } = m16;
+
+const $ = (id) => document.getElementById(id);
+const KWALITEIT = [{ id: 'auto', naam: 'Automatisch' }, { id: 'mooi', naam: 'Mooi' }, { id: 'zuinig', naam: 'Zuinig' }];
+const inst = { grootte: 'klein', kwaliteit: 'auto', ...bewaard('instellingen', {}) };
+const cam = new Camera(), canvas = $('wereld');
+let gl, wereld, kaart, invoer, mini, toestand = 'laden', tijd = 0, schaal = 1, duur = 16, vorige = 0, telling = 0, pauze = false;
+
+const rust = () => new Promise((r) => setTimeout(r, 20));
+const voortgang = async (t, d) => { $('laadtekst').textContent = t; $('laadbalk').style.width = d * 100 + '%'; await rust(); };
+
+function pasMaat() {
+  const b = innerWidth, h = innerHeight, d = devicePixelRatio || 1;
+  const max = inst.kwaliteit === 'mooi' ? Math.min(d, 2.5) : inst.kwaliteit === 'zuinig' ? Math.min(d, 1) : Math.min(d, 2) * schaal;
+  canvas.width = Math.round(b * max); canvas.height = Math.round(h * max); cam.b = b; cam.h = h; cam.werkBij();
+  if (toestand === 'start') maakTitel();
+}
+function maakTitel() { const lig = innerWidth > innerHeight && innerHeight <= 560; tekenTitel($('titel'), Math.floor(Math.min(lig ? innerWidth - 420 : innerWidth - 24, 560))); }
+
+function nieuweWereld(kiem) {
+  const g = BALANS.kaartgroottes.find((q) => q.id === inst.grootte) || BALANS.kaartgroottes[0];
+  kaart = maakKaart({ kiem, tegels: g.tegels }); wereld.laad(kaart); mini.laad(kaart); cam.kaart = kaart; cam.y = undefined;
+  cam.x = kaart.starts[0].x; cam.z = kaart.starts[0].z; cam.afstand = BALANS.camera.afstandStart; wereld.markering = null; cam.werkBij();
+  $('infoNaam').textContent = 'Beekdal'; $('infoTekst').textContent = 'Tik op het land om te zien wat er ligt.';
+}
+const kiem = () => (Math.random() * 1e9) | 0;
+
+function toon(s) {
+  toestand = s; $('start').hidden = s !== 'start'; $('spel').hidden = s !== 'spel';
+  if (s === 'start') { maakTitel(); $('status').textContent = app.status; }
+}
+function openMenu(inSpel) {
+  $('menu').hidden = false; $('menuTitel').textContent = inSpel ? 'Menu' : 'Instellingen';
+  $('menuKnoppen').hidden = !inSpel; $('sluitMenu').hidden = inSpel; $('menu').firstElementChild.classList.toggle('metknoppen', inSpel);
+  $('zoekUpdate').textContent = 'Zoek naar een nieuwe versie'; $('meting').textContent = `${Math.round(1000 / duur)} beelden per seconde`;
+}
+const sluit = () => { $('menu').hidden = true; };
+
+function keuzes(vak, lijst, huidig, kies) {
+  vak.replaceChildren(...lijst.map((o) => {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = o.naam; b.setAttribute('aria-pressed', o.id === huidig);
+    b.onclick = () => { for (const q of vak.children) q.setAttribute('aria-pressed', q === b); kies(o.id); }; return b;
+  }));
+}
+
+const meter = (h) => (Math.max(0.1, h * 2)).toFixed(1).replace('.', ',') + ' m';
+function tik(sx, sy) {
+  if (toestand !== 'spel') return;
+  const p = cam.prik(sx, sy); if (!p) return; const t = tegelVan(kaart, p.x, p.z);
+  if (t < 0) { $('infoNaam').textContent = 'Einde van de kaart'; $('infoTekst').textContent = 'Verder kun je niet.'; wereld.markering = null; return; }
+  const boom = kaart.boomOp[t], g = kaart.grond[t], h = hoogteOpKaart(kaart, p.x, p.z);
+  $('infoNaam').textContent = boom >= 0 ? BOOMNAAM[kaart.bomen[boom].soort] : GRONDNAAM[g];
+  $('infoTekst').textContent = (h < 0 ? `Diepte ${meter(-h)}. ` : `Hoogte ${meter(h)}. `)
+    + (kaart.vrij[t] ? 'Te voet begaanbaar.' : g === GROND.DIEP ? 'Alleen per schip.' : 'Hier kom je niet door.');
+  wereld.markering = p; wereld.markT = 1;
+}
+
+function beeld(nu) {
+  requestAnimationFrame(beeld);
+  if (pauze || document.hidden) { vorige = nu; return; }
+  const ruw = nu - vorige, dt = Math.min(0.1, ruw / 1000); vorige = nu; stap(dt);
+  // Automatische kwaliteit: haalt de telefoon het niet, dan iets minder beeldpunten.
+  if (ruw > 0 && ruw < 1000) duur += (ruw - duur) * 0.05;
+  if (inst.kwaliteit === 'auto' && ++telling > 50) {
+    telling = 0;
+    if (duur > 25 && schaal > 0.5) { schaal = Math.max(0.5, schaal * 0.85); duur = 18; pasMaat(); }
+  }
+}
+function stap(dt) {
+  tijd += dt;
+  if (toestand === 'start') { // rustige rondvlucht achter het startscherm
+    const N = kaart.N, a = tijd * 0.035; cam.x = N / 2 + Math.cos(a) * N * 0.17; cam.z = N / 2 + Math.sin(a) * N * 0.17; cam.afstand = 25;
+  } else invoer.stap(dt);
+  cam.werkBij(); wereld.markT = Math.max(0, wereld.markT - dt * 0.9);
+  wereld.teken(cam, tijd, canvas.width, canvas.height);
+  if (toestand === 'spel') mini.teken(cam);
+}
+
+async function begin() {
+  document.querySelectorAll('.versie').forEach((e) => { e.textContent = VERSIE; });
+  tekenEmbleem($('embleem').getContext('2d'), 320);
+  await voortgang('Verf mengen', 0.1);
+  gl = maakGL(canvas);
+  if (!gl) { $('laadtekst').textContent = 'Deze browser kan geen 3D tonen (WebGL2 ontbreekt).'; return; }
+  await voortgang('Bomen planten', 0.35);
+  wereld = new Wereld(gl); mini = new Minikaart($('minikaart'), (x, z) => { invoer.stop(); cam.x = x; cam.z = z; });
+  await voortgang('Rivier graven', 0.75);
+  nieuweWereld(kiem());
+  invoer = maakInvoer(canvas, cam, { tik }); pasMaat(); cam.werkBij();
+  addEventListener('resize', pasMaat);
+  // Raakt de telefoon het beeldgeheugen kwijt, dan bouwen we alles opnieuw op.
+  canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); pauze = true; });
+  canvas.addEventListener('webglcontextrestored', () => { wereld = new Wereld(gl); wereld.laad(kaart); pauze = false; });
+
+  keuzes($('groottes'), BALANS.kaartgroottes, inst.grootte, (id) => { inst.grootte = id; bewaar('instellingen', inst); });
+  keuzes($('kwaliteiten'), KWALITEIT, inst.kwaliteit, (id) => { inst.kwaliteit = id; schaal = 1; telling = 0; duur = 16; bewaar('instellingen', inst); pasMaat(); });
+  $('verken').onclick = () => { nieuweWereld(kiem()); toon('spel'); };
+  $('naarInstellingen').onclick = () => openMenu(false);
+  $('menuknop').onclick = () => openMenu(true);
+  $('verder2').onclick = sluit; $('sluitMenu').onclick = sluit;
+  $('menu').onclick = (e) => { if (e.target === $('menu')) sluit(); };
+  $('nieuweKaart').onclick = () => { nieuweWereld(kiem()); sluit(); };
+  $('naarStart').onclick = () => { sluit(); toon('start'); };
+  $('dichter').onclick = () => invoer.zoom(0.78); $('verder').onclick = () => invoer.zoom(1.28);
+  $('zoekUpdate').onclick = async () => {
+    $('zoekUpdate').textContent = 'Zoeken'; const r = await kijkNaarUpdate();
+    $('zoekUpdate').textContent = { nieuw: 'Nieuwe versie gevonden', actueel: 'Je hebt de nieuwste versie', offline: 'Geen verbinding', 'geen-app': 'Alleen in de app zelf' }[r];
+  };
+  app.bijStatus = (s) => { $('status').textContent = s; };
+  app.bijUpdate = (v) => { $('nieuweVersie').textContent = v; $('update').hidden = false; };
+  app.bijInstalleer = () => { $('installeer').hidden = false; };
+  $('installeer').onclick = async () => { await app.vraag?.prompt(); $('installeer').hidden = true; };
+  $('vernieuw').onclick = () => location.reload();
+
+  await voortgang('Klaar', 1); toon('start'); requestAnimationFrame(beeld);
+  $('laden').style.opacity = 0; setTimeout(() => { $('laden').hidden = true; }, 500);
+  startApp();
+  // Aanknopingspunt voor de automatische tests.
+  window.__spel = { cam, stap, get kaart() { return kaart; }, get toestand() { return toestand; }, get invoer() { return invoer; }, pauze(v) { pauze = v; }, wereld: (k) => nieuweWereld(k), versie: VERSIE, gl };
+}
+begin().catch((e) => { $('laadtekst').textContent = 'Laden mislukt: ' + e.message; console.error(e); });
+
+return {  };
+})();
+})();</script>
+</body>
+</html>

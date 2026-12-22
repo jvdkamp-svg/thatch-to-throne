@@ -1,0 +1,13 @@
+{
+  "name": "kroon-en-akker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Middeleeuws realtime strategiespel voor de telefoon",
+  "scripts": {
+    "bouw": "node bouw.mjs",
+    "iconen": "node gereedschap/iconen.mjs",
+    "test": "node bouw.mjs && node test/regels.mjs && node test/update.mjs",
+    "beelden": "node bouw.mjs && node test/beelden.mjs"
+  }
+}

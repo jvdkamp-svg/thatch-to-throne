@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Kroon en Akker</title>
+<meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Een 3D-landschap met rivier, bos, heuvels en minikaart dat je met de vinger verkent: slepen, knijpen en tikken. In de geest van klassieke RTS-spellen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1a33">
+<!--APP-->
+<style>/*STIJL*/</style>
+</head>
+<body>
+<canvas id="wereld" aria-label="Spelwereld"></canvas>
+
+<section id="laden"><canvas id="embleem" width="320" height="320"></canvas><p id="laadtekst">Verf mengen</p><div class="balk"><i id="laadbalk"></i></div></section>
+
+<section id="start" hidden>
+  <h1 aria-label="Kroon en Akker"><canvas id="titel"></canvas></h1>
+  <div class="paneel startpaneel">
+    <fieldset><legend>Kaartgrootte</legend><div class="keuzes" id="groottes"></div></fieldset>
+    <button class="hoofd" id="verken">Verken de wereld</button>
+    <button id="naarInstellingen">Instellingen</button>
+    <button id="installeer" hidden>Zet op het beginscherm</button>
+    <p class="voet"><span>Versie <b class="versie"></b></span><span id="status"></span></p>
+  </div>
+</section>
+
+<section id="spel" hidden>
+  <div id="boven"><button id="menuknop" class="rond" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
+  <div id="onder" class="paneel">
+    <div class="mini"><canvas id="minikaart" aria-label="Minikaart"></canvas></div>
+    <div id="info"><h2 id="infoNaam">Beekdal</h2><p id="infoTekst">Tik op het land om te zien wat er ligt.</p></div>
+    <div class="zoom"><button id="dichter" aria-label="Dichterbij"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="verder" aria-label="Verder weg"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+  </div>
+</section>
+
+<section id="menu" class="overlay" hidden>
+  <div class="paneel venster" role="dialog" aria-label="Menu">
+    <h2 id="menuTitel">Menu</h2>
+    <div id="menuKnoppen">
+      <button class="hoofd" id="verder2">Terug naar het land</button>
+      <button id="nieuweKaart">Nieuwe kaart</button>
+      <button id="naarStart">Naar het startscherm</button>
+    </div>
+    <fieldset><legend>Beeldkwaliteit</legend><div class="keuzes" id="kwaliteiten"></div></fieldset>
+    <button id="zoekUpdate">Zoek naar een nieuwe versie</button>
+    <button id="sluitMenu" class="hoofd" hidden>Klaar</button>
+    <p class="voet"><span>Versie <b class="versie"></b></span><span id="meting"></span></p>
+  </div>
+</section>
+
+<div id="update" class="paneel" role="status" hidden><p>Versie <b id="nieuweVersie"></b> staat klaar.</p><button class="hoofd" id="vernieuw">Vernieuw</button></div>
+<script>/*CODE*/</script>
+</body>
+</html>

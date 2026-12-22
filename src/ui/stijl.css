@@ -1,0 +1,57 @@
+/* Sfeer: een verlucht handschrift. Lapisblauw, vermiljoen en bladgoud op perkamenttinten. */
+:root{--lapis:#14264c;--lapis-diep:#0b1630;--lapis-licht:#24407a;--goud:#d9a441;--goud-licht:#f6dc97;--rood:#a3271a;--rood-licht:#c8402a;--perkament:#f3e6c6;--dof:#c3bca6;
+--v-b:env(safe-area-inset-top,0px);--v-o:env(safe-area-inset-bottom,0px);--v-l:env(safe-area-inset-left,0px);--v-r:env(safe-area-inset-right,0px);
+--schrift:"Palatino Linotype",Palatino,"Book Antiqua","Noto Serif","Droid Serif",Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0f16;color:var(--perkament);font:16px/1.4 var(--schrift);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+[hidden]{display:none!important}
+#wereld{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,p,fieldset{margin:0;padding:0;border:0}
+h2{font-size:20px;line-height:1.2;color:var(--goud-licht);font-weight:700}
+legend{padding:0;font-size:15px;color:var(--dof);margin-bottom:6px}
+
+/* Paneel: dubbele goudlijst met ruitjes op de hoeken. */
+.paneel{position:relative;background:radial-gradient(120% 140% at 50% 0,var(--lapis-licht),var(--lapis) 45%,var(--lapis-diep));border:2px solid #7c5414;box-shadow:inset 0 0 0 2px var(--goud),inset 0 0 0 4px #0a142b,inset 0 0 0 5px rgba(217,164,65,.5),0 6px 22px rgba(0,0,0,.5);border-radius:4px}
+.startpaneel::before,.startpaneel::after,.venster::before,.venster::after{content:"";position:absolute;width:13px;height:13px;top:-6px;background:linear-gradient(135deg,var(--goud-licht),#a9701d);border:2px solid #5a3a0c;transform:rotate(45deg)}
+.startpaneel::before,.venster::before{left:-6px}.startpaneel::after,.venster::after{right:-6px}
+
+button{font:700 17px/1.15 var(--schrift);color:var(--perkament);min-height:48px;padding:10px 16px;width:100%;border:1.5px solid #8b631f;border-radius:4px;background:linear-gradient(#2c4a88,#192f5e);box-shadow:inset 0 1px 0 rgba(255,235,180,.28),0 2px 0 #060c1c;touch-action:manipulation;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:inset 0 2px 5px rgba(0,0,0,.45)}
+button:focus-visible{outline:3px solid var(--goud-licht);outline-offset:2px}
+button.hoofd{background:linear-gradient(var(--rood-licht),var(--rood));border-color:var(--goud);color:#fff3d6}
+.keuzes{display:flex;gap:6px}
+.keuzes button{flex:1;min-width:0;padding:8px 2px;font-size:15px;font-weight:400}
+.keuzes button[aria-pressed=true]{background:linear-gradient(#f0cd7c,#c98f2e);color:#2b1604;border-color:#fff0c0;font-weight:700}
+svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;display:block;margin:auto}
+
+#laden{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle at 50% 42%,#1c3566,#0a1328 75%);z-index:20;transition:opacity .5s}
+#laden canvas{width:148px;height:148px;border-radius:30px;box-shadow:0 0 0 3px var(--goud),0 0 0 6px #0a142b,0 10px 34px rgba(0,0,0,.6)}
+.balk{width:190px;height:8px;border-radius:4px;background:#060c1c;box-shadow:0 0 0 1px #8b631f;overflow:hidden}.balk i{display:block;height:100%;width:0;background:linear-gradient(90deg,#b97a22,var(--goud-licht));transition:width .2s}
+
+#start{position:fixed;inset:0;padding:calc(var(--v-b) + 7vh) calc(var(--v-r) + 18px) calc(var(--v-o) + 20px) calc(var(--v-l) + 18px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:linear-gradient(rgba(8,15,32,.5),transparent 34%,transparent 52%,rgba(8,15,32,.72))}
+.startpaneel{width:min(100%,400px);padding:18px 18px 14px;display:grid;gap:11px}
+.voet{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dof)}.voet b{color:var(--perkament);font-weight:400}
+
+#boven{position:fixed;top:calc(var(--v-b) + 10px);right:calc(var(--v-r) + 10px)}
+.rond{width:50px;height:50px;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(217,164,65,.6),0 3px 10px rgba(0,0,0,.5)}
+#onder{position:fixed;left:calc(var(--v-l) + 6px);right:calc(var(--v-r) + 6px);bottom:calc(var(--v-o) + 6px);display:flex;align-items:center;gap:12px;padding:10px 12px}
+.mini{flex:none;width:124px;height:124px}.mini canvas{width:100%;height:100%;display:block;touch-action:none;filter:drop-shadow(0 0 1px var(--goud)) drop-shadow(0 0 1px var(--goud))}
+#info{flex:1;min-width:0}#info p{margin-top:4px;font-size:15px;line-height:1.35}
+.zoom{flex:none;display:grid;gap:8px}.zoom button{width:50px;height:50px;padding:0}
+
+.overlay{position:fixed;inset:0;background:rgba(5,9,20,.62);display:flex;align-items:center;justify-content:center;padding:calc(var(--v-b) + 14px) calc(var(--v-r) + 16px) calc(var(--v-o) + 14px) calc(var(--v-l) + 16px);z-index:10}
+.venster{width:min(100%,400px);padding:20px 18px 16px;display:grid;gap:12px;max-height:100%}
+.venster h2{text-align:center;font-size:24px}#menuKnoppen{display:grid;gap:10px}
+#update{position:fixed;z-index:15;left:50%;transform:translateX(-50%);top:calc(var(--v-b) + 10px);width:min(calc(100% - 24px),380px);display:flex;align-items:center;gap:12px;padding:12px 14px}#update p{flex:1}#update button{width:auto}
+
+@media (orientation:landscape) and (max-height:560px){
+  #start{flex-direction:row;padding-top:calc(var(--v-b) + 14px);padding-bottom:calc(var(--v-o) + 14px);gap:22px;align-items:center;background:linear-gradient(90deg,rgba(8,15,32,.45),rgba(8,15,32,.12) 50%,rgba(8,15,32,.55))}
+  #start h1{flex:1;display:flex;justify-content:center;align-self:flex-start}
+  .startpaneel{width:330px;flex:none}
+  #onder{right:auto;width:min(480px,62vw);padding:8px 10px}.mini{width:104px;height:104px}.zoom button{height:46px}
+  .venster{width:min(100%,600px);grid-template-columns:1fr 1fr;align-items:start;gap:10px 16px;padding:14px 18px}.venster h2,.venster .voet{grid-column:1/-1}.venster h2{font-size:20px}
+  #menuKnoppen{grid-row:span 3;gap:8px}.venster:not(.metknoppen) fieldset{grid-row:span 2}
+}
+@media (min-width:700px) and (min-height:561px){#onder{right:auto;width:560px;left:calc(var(--v-l) + 12px);bottom:calc(var(--v-o) + 12px)}}
+@media (max-width:345px){.keuzes button{font-size:13px}.mini{width:104px;height:104px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

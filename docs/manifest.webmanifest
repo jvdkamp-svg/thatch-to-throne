@@ -1,0 +1,36 @@
+{
+ "id": "./",
+ "name": "Kroon en Akker",
+ "short_name": "Kroon en Akker",
+ "description": "Middeleeuws strategiespel voor de telefoon",
+ "lang": "nl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "any",
+ "background_color": "#0d1a33",
+ "theme_color": "#0d1a33",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "icoon-192-v0.1.0.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icoon-512-v0.1.0.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icoon-maskeer-512-v0.1.0.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
