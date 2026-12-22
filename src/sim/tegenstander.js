@@ -2,7 +2,7 @@
 import { BALANS } from '../balans.js';
 
 export class Tegenstander {
-  constructor(spel, nr, niveau) { Object.assign(this, { spel, nr, niveau, B: BALANS.niveaus[niveau] }); this.g = { golf: 0, laatste: 0, geduld: {} }; }
+  constructor(spel, nr, niveau) { Object.assign(this, { spel, nr, niveau, B: BALANS.niveaus[niveau] }); spel.spelers[nr].formatie = 'los'; this.g = { golf: 0, laatste: 0, geduld: {} }; }
   mijn(m) { return [...m.values()].filter((o) => o.speler === this.nr); }
   doe(o) { return this.spel.opdracht({ speler: this.nr, ...o }); }
 

@@ -6,9 +6,12 @@ import { klem } from './kern/rng.js';
 const GOUD = [1, 0.86, 0.45], GROEN = [0.5, 1, 0.45], ROOD = [1, 0.25, 0.15];
 
 export class Bediening {
-  constructor(cam, wereld, kaderVak, meld) { Object.assign(this, { cam, wereld, kaderVak, meld }); this.spel = null; this.wis(); this.kaderModus = false; }
-  wis() { this.wie = new Set(); this.gebouw = null; this.bron = null; this.plaats = null; this.puntModus = false; this.oprukModus = false; this.tab = 0; this.sloopZeker = false; this.versie = (this.versie || 0) + 1; }
-  kies({ wie, gebouw = null, bron = null }) { this.wis(); if (wie) this.wie = new Set(wie); this.gebouw = gebouw; this.bron = bron; const o = wie?.length ? this.soldaten()[0] || this.eenheden()[0] : gebouw && this.spel.gebouwen.get(gebouw); if (o) this.geluid?.kies(o); }
+  constructor(cam, wereld, kaderVak, meld, zeg = meld) { Object.assign(this, { cam, wereld, kaderVak, meld, zeg }); this.spel = null; this.wis(); this.kaderModus = false; }
+  wis() { this.wie = new Set(); this.gebouw = null; this.gebouwen = []; this.bron = null; this.plaats = null; this.modus = null; this.erna = false; this.info = false; this.tab = 0; this.sloopZeker = false; this.versie = (this.versie || 0) + 1; }
+  // modus: de volgende tik op de kaart is een verzamelpunt ('punt'), 'opruk' of 'patrouille'. erna: opdrachten achter elkaar.
+  zetModus(m, uitleg) { this.modus = this.modus === m ? null : m; this.versie++; if (this.modus) this.zeg(uitleg); }
+  kies({ wie, gebouw = null, gebouwen, bron = null }) { this.wis(); if (wie) this.wie = new Set(wie); this.gebouw = gebouw ?? gebouwen?.[0] ?? null; this.gebouwen = gebouwen || (gebouw != null ? [gebouw] : []); this.bron = bron; const o = wie?.length ? this.soldaten()[0] || this.eenheden()[0] : gebouw && this.spel.gebouwen.get(gebouw); if (o) this.geluid?.kies(o); }
+  doelVan(t) { if (t.x !== undefined) return [t.x, t.z]; const d = t.soort === 'verzamel' ? this.spel.bron(t.doel) : this.spel.doelwit(t.doel); return d ? [d.x, d.z] : null; }
   y(x, z) { return Math.max(-0.2, hoogteOpKaart(this.spel.kaart, x, z)); }
   eenheden() { return [...this.wie].map((id) => this.spel.eenheden.get(id)).filter(Boolean); }
 
@@ -37,31 +40,34 @@ export class Bediening {
   tik(p) {
     const s = this.spel, grond = this.cam.prik(p.x, p.y); if (this.plaats) { if (grond) this.zetSpook(grond.x, grond.z); return; }
     const mark = (x, z, kl) => { this.wereld.markering = { x, z, kl }; this.wereld.markT = 1; this.geluid?.speel(kl === ROOD ? 'aanval' : 'bevel'); };
-    if (this.puntModus && this.gebouw) {
-      const g = s.gebouwen.get(this.gebouw), ref = this.bronBij(p, grond); this.puntModus = false; this.versie++; if (!grond || !g) return; const b = ref != null && s.bron(ref);
-      s.opdracht({ doe: 'punt', gebouw: g.id, x: b ? b.x : grond.x, z: b ? b.z : grond.z, doel: b ? ref : null }); mark(b ? b.x : grond.x, b ? b.z : grond.z, GROEN); return;
+    if (this.modus === 'punt' && this.gebouw) {
+      const ref = this.bronBij(p, grond); this.modus = null; this.versie++; if (!grond) return; const b = ref != null && s.bron(ref);
+      for (const id of this.gebouwen) s.opdracht({ doe: 'punt', gebouw: id, x: b ? b.x : grond.x, z: b ? b.z : grond.z, doel: b ? ref : null }); mark(b ? b.x : grond.x, b ? b.z : grond.z, GROEN); return;
     }
-    if (this.oprukModus) { this.oprukModus = false; this.versie++; const w = this.soldaten().map((e) => e.id); if (grond && w.length) { const v = this.eenheidBij(p, 26, true); s.opdracht(v ? { doe: 'val', wie: w, doel: v.id } : { doe: 'opruk', wie: w, x: grond.x, z: grond.z }); mark(grond.x, grond.z, ROOD); } return; }
-    const vijand = this.wie.size ? this.eenheidBij(p, 30, true) : null; if (vijand) { s.opdracht({ doe: 'val', wie: [...this.wie], doel: vijand.id }); return mark(vijand.x, vijand.z, ROOD); }
-    const mijn = this.eenheidBij(p, this.wie.size ? 21 : 32); if (mijn) return this.kies({ wie: [mijn.id] });
+    if (this.modus === 'patrouille') { this.modus = null; this.versie++; const w = this.soldaten().map((e) => e.id); if (grond && w.length) { s.opdracht({ doe: 'patrouille', wie: w, x: grond.x, z: grond.z }); mark(grond.x, grond.z, GOUD); } return; }
+    const erbij = this.erna; if (this.modus === 'opruk') { if (!erbij) this.modus = null; this.versie++; const w = this.soldaten().map((e) => e.id); if (grond && w.length) { const v = this.eenheidBij(p, 26, true); s.opdracht(v ? { doe: 'val', wie: w, doel: v.id, erbij } : { doe: 'opruk', wie: w, x: grond.x, z: grond.z, erbij }); mark(grond.x, grond.z, ROOD); } return; }
+    const vijand = this.wie.size ? this.eenheidBij(p, 30, true) : null; if (vijand) { s.opdracht({ doe: 'val', wie: [...this.wie], doel: vijand.id, erbij }); return mark(vijand.x, vijand.z, ROOD); }
+    const mijn = !(erbij && this.wie.size) && this.eenheidBij(p, this.wie.size ? 21 : 32); /* bij opdrachten achter elkaar wijst elke tik een plek aan */ if (mijn) return this.kies({ wie: [mijn.id] });
     const g = this.gebouwBij(p), ref = this.bronBij(p, grond), wie = [...this.wie];
     if (wie.length) {
-      if (g && g.speler !== 0) { s.opdracht({ doe: 'val', wie, doel: g.id }); return mark(g.x, g.z, ROOD); }
+      if (g && g.speler !== 0) { s.opdracht({ doe: 'val', wie, doel: g.id, erbij }); return mark(g.x, g.z, ROOD); }
       const burgers = this.dorpelingen().length;
-      if (g && !burgers) { if (BALANS.gebouwen[g.soort].plat && grond) { s.opdracht({ doe: 'loop', wie, x: grond.x, z: grond.z }); return mark(grond.x, grond.z, GOUD); } return this.kies({ gebouw: g.id }); }
+      if (g && !burgers) { if (BALANS.gebouwen[g.soort].plat && grond) { s.opdracht({ doe: 'loop', wie, x: grond.x, z: grond.z, erbij }); return mark(grond.x, grond.z, GOUD); } return this.kies({ gebouw: g.id }); }
       if (g) {
-        if (g.bouw < 1 || g.leven < s.eig(g).leven - 1) { s.opdracht({ doe: 'bouw', wie, doel: g.id }); return mark(g.x, g.z, GROEN); }
-        if (g.soort === 'akker') { if (!s.boerVan(g) || wie.includes(s.boerVan(g).id)) { s.opdracht({ doe: 'verzamel', wie: wie.slice(0, 1), doel: 'a' + g.id }); mark(g.x, g.z, GROEN); const rest = wie.slice(1); if (rest.length) this.meld('Op een akker werkt één boer'); return; } this.meld('Hier werkt al een boer'); return; }
-        const in_ = BALANS.gebouwen[g.soort].inlever, brengers = this.eenheden().filter((e) => e.lading && in_?.includes(e.lading.soort)); if (brengers.length) { s.opdracht({ doe: 'lever', wie: brengers.map((e) => e.id), doel: g.id }); return mark(g.x, g.z, GROEN); }
+        if (g.bouw < 1 || g.leven < s.eig(g).leven - 1) { s.opdracht({ doe: 'bouw', wie, doel: g.id, erbij }); return mark(g.x, g.z, GROEN); }
+        if (g.soort === 'akker') { if (!s.boerVan(g) || wie.includes(s.boerVan(g).id)) { s.opdracht({ doe: 'verzamel', wie: wie.slice(0, 1), doel: 'a' + g.id, erbij }); mark(g.x, g.z, GROEN); const rest = wie.slice(1); if (rest.length) this.meld('Op een akker werkt één boer'); return; } this.meld('Hier werkt al een boer'); return; }
+        const in_ = BALANS.gebouwen[g.soort].inlever, brengers = this.eenheden().filter((e) => e.lading && in_?.includes(e.lading.soort)); if (brengers.length) { s.opdracht({ doe: 'lever', wie: brengers.map((e) => e.id), doel: g.id, erbij }); return mark(g.x, g.z, GROEN); }
         return this.kies({ gebouw: g.id });
       }
-      if (ref != null && burgers) { const b = s.bron(ref); s.opdracht({ doe: 'verzamel', wie, doel: ref }); return mark(b.x, b.z, GROEN); }
-      if (grond && tegelVan(s.kaart, grond.x, grond.z) >= 0) { s.opdracht({ doe: 'loop', wie, x: grond.x, z: grond.z }); mark(grond.x, grond.z, GOUD); } return;
+      if (ref != null && burgers) { const b = s.bron(ref); s.opdracht({ doe: 'verzamel', wie, doel: ref, erbij }); return mark(b.x, b.z, GROEN); }
+      if (grond && tegelVan(s.kaart, grond.x, grond.z) >= 0) { s.opdracht({ doe: 'loop', wie, x: grond.x, z: grond.z, erbij }); mark(grond.x, grond.z, GOUD); } return;
     }
     if (g) return this.kies({ gebouw: g.id }); if (ref != null) return this.kies({ bron: ref }); this.wis();
   }
-  dubbel(p) { // dubbeltik kiest alle dorpelingen in beeld
-    const e = !this.plaats && this.eenheidBij(p, 34); if (!e) return this.tik(p);
+  dubbel(p) { // dubbeltik kiest alles van dezelfde soort in beeld, ook gebouwen
+    const e = !this.plaats && !this.modus && this.eenheidBij(p, 34), g = !e && !this.plaats && !this.modus && !this.erna && this.gebouwBij(p);
+    if (g && g.speler === 0 && g.bouw >= 1 && (!this.wie.size || !this.dorpelingen().length)) { const l = [...this.spel.gebouwen.values()].filter((q) => { if (q.speler || q.soort !== g.soort || q.bouw < 1) return false; const s = this.cam.naarScherm(q.x, this.y(q.x, q.z), q.z); return s.x > 0 && s.y > 0 && s.x < this.cam.b && s.y < this.cam.h; }).map((q) => q.id); return this.kies({ gebouwen: [g.id, ...l.filter((id) => id !== g.id)] }); }
+    if (!e) return this.tik(p);
     this.kies({ wie: [...this.spel.eenheden.values()].filter((q) => { if (q.speler !== 0 || q.soort !== e.soort) return false; const s = this.cam.naarScherm(q.x, this.y(q.x, q.z), q.z); return s.x > 0 && s.y > 0 && s.x < this.cam.b && s.y < this.cam.h; }).map((q) => q.id) });
   }
   grijp(p) {
@@ -101,18 +107,27 @@ export class Bediening {
   }
   toetsSpook() { const P = this.plaats; if (P?.lijn) { let n = 0, fout = ''; for (const q of P.lijn) { const t = this.spel.toets(P.soort, q.i, q.j); q.ok = t.ok; if (t.ok) n++; else fout = t.reden; } P.ok = n > 0; P.aantal = n; P.reden = P.lijn.length ? fout : 'Sleep een lijn over de grond'; } else if (P) { const t = this.spel.toets(P.soort, P.i, P.j); P.ok = t.ok; P.reden = t.reden; P.tegels = t.tegels; } }
   bevestig() {
-    if (this.plaats.lijn) { const P = this.plaats, r = this.spel.opdracht({ doe: 'muur', soort: P.soort, tegels: P.lijn.filter((q) => q.ok).map((q) => [q.i, q.j]), wie: [...this.wie] }); if (r.fout) { this.meld(r.fout); return; } P.lijn = []; P.a = null; this.toetsSpook(); this.versie++; return; }
-    const P = this.plaats, r = this.spel.opdracht({ doe: 'plaats', gebouw: P.soort, i: P.i, j: P.j, wie: [...this.wie] }); if (r.fout) { this.meld(r.fout); return; }
-    this.plaats = null; this.versie++;
+    if (this.plaats.lijn) { const P = this.plaats, r = this.spel.opdracht({ doe: 'muur', soort: P.soort, tegels: P.lijn.filter((q) => q.ok).map((q) => [q.i, q.j]), wie: [...this.wie], erbij: this.erna }); if (r.fout) { this.meld(r.fout); return; } P.lijn = []; P.a = null; this.toetsSpook(); this.versie++; return; }
+    const P = this.plaats, r = this.spel.opdracht({ doe: 'plaats', gebouw: P.soort, i: P.i, j: P.j, wie: [...this.wie], erbij: this.erna }); if (r.fout) { this.meld(r.fout); return; }
+    if (this.erna && !BALANS.gebouwen[P.soort].poort) this.zetSpook(r.gebouw.x, r.gebouw.z, true); else this.plaats = null; this.versie++; // achter elkaar: meteen de volgende neerzetten
   }
+
+  // ---------- Vaste groepen ----------
+  vasteGroep(nr) { return [...this.spel.eenheden.values()].filter((e) => e.speler === 0 && e.vast === nr); }
+  vrijeGroep() { for (let n = 1; n <= BALANS.vasteGroepen; n++) if (!this.vasteGroep(n).length) return n; return 0; }
+  maakGroep(nr) { const w = [...this.wie]; this.spel.opdracht({ doe: 'groep', nr, wie: w }); this.versie++; this.zeg(w.length ? `Groep ${nr} staat klaar. Houd de knop vast om hem te vervangen.` : `Groep ${nr} is opgeheven`); }
 
   // ---------- Per beeld: ringen en voorbeeld ----------
   werkBij(alfa) {
-    const s = this.spel, R = []; if (!s) return;
+    const s = this.spel, R = [], vlag = []; if (!s) return;
     for (const id of this.wie) { const e = s.eenheden.get(id); if (!e) { this.wie.delete(id); this.versie++; continue; } R.push({ x: e.px + (e.x - e.px) * alfa, z: e.pz + (e.z - e.pz) * alfa, r: { ruiter: 0.62, beleg: 0.95 }[BALANS.eenheden[e.soort].groep] || 0.4, vorm: 1, kl: GOUD }); }
-    if (this.gebouw) { const g = s.gebouwen.get(this.gebouw); if (!g) this.wis(); else { R.push({ x: g.x, z: g.z, r: g.maat / 2 + 0.22, vorm: 2, kl: GOUD }); if (g.punt) R.push({ x: g.punt.x, z: g.punt.z, r: 0.5, vorm: 0, kl: GROEN }); } }
+    if (this.gebouw) { const g = s.gebouwen.get(this.gebouw); if (!g) this.wis(); else for (const id of this.gebouwen) { const q = s.gebouwen.get(id); if (!q) { this.gebouwen = this.gebouwen.filter((v) => v !== id); this.versie++; continue; } R.push({ x: q.x, z: q.z, r: q.maat / 2 + 0.22, vorm: 2, kl: GOUD }); if (q.punt) { R.push({ x: q.punt.x, z: q.punt.z, r: 0.42, vorm: 1, kl: GROEN }); vlag.push(q.punt); } } }
+    // De route van wie opdrachten achter elkaar heeft: een spoor van stippen naar elk punt.
+    // Wie dezelfde kant op gaat, deelt één spoor door het midden van de groep.
+    const routes = []; for (const e of this.eenheden()) { const l = e.ronde ? e.ronde : e.rij?.length ? [e.taak && this.doelVan(e.taak), ...e.rij.map((t) => this.doelVan(t))].filter(Boolean) : []; if (!l.length) continue; const p = [e.ronde ? l[0] : [e.x, e.z], ...l], r = routes.find((q) => q.p.length === p.length && q.p.every((v, n) => !n || Math.hypot(v[0] - p[n][0], v[1] - p[n][1]) < 9)); if (r) { r.n++; p.forEach((v, n) => { r.som[n][0] += v[0]; r.som[n][1] += v[1]; }); } else if (routes.length < 4) routes.push({ p, n: 1, som: p.map((v) => [...v]) }); }
+    for (const { n: aantal, som } of routes) { let [x, z] = som[0].map((v) => v / aantal); for (const q of som.slice(1)) { const [a, b] = q.map((v) => v / aantal), d = Math.hypot(a - x, b - z), n = Math.min(30, Math.floor(d / 0.9)); for (let i = 1; i < n && R.length < 320; i++) R.push({ x: x + (a - x) * i / n, z: z + (b - z) * i / n, r: 0.15, vorm: 4, kl: GOUD }); R.push({ x: a, z: b, r: 0.45, vorm: 0, kl: GOUD }); x = a; z = b; } }
     if (this.bron != null) { const b = s.bron(this.bron); if (!b) this.wis(); else R.push({ x: b.ding && BALANS.bronnen[b.soort].dier ? b.ding.x : b.x, z: b.ding && BALANS.bronnen[b.soort].dier ? b.ding.z : b.z, r: 0.62, vorm: 1, kl: GOUD }); }
     if (this.plaats) { const P = this.plaats, m = BALANS.gebouwen[P.soort].maat; this.toetsSpook(); if (P.lijn) for (const q of P.lijn) { if (q.ok) R.push({ x: q.i + 0.5, z: q.j + 0.5, r: 0.5, vorm: 3, kl: GROEN }); } else P.tegels.forEach((ok, n) => R.push({ x: P.i + n % m + 0.5, z: P.j + ((n / m) | 0) + 0.5, r: 0.5, vorm: 3, kl: ok ? GROEN : ROOD })); }
-    this.wereld.levend.gekozen = this.wie; this.wereld.ringen = R; this.wereld.levend.spook = this.plaats;
+    this.wereld.levend.gekozen = this.wie; this.wereld.ringen = R; this.wereld.levend.vlaggen = vlag; this.wereld.levend.spook = this.plaats;
   }
 }

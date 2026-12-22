@@ -26,6 +26,14 @@ export const BALANS = {
     { id: 'enorm', naam: 'Enorm', tegels: 192 },
   ],
 
+  // Keuzes bij een nieuw spel; ze gelden altijd voor beide kanten.
+  voorraden: [
+    { id: 'gewoon', naam: 'Gewoon', extra: {} },
+    { id: 'ruim', naam: 'Ruim', extra: { voedsel: 400, hout: 400, steen: 150, goud: 150 } },
+    { id: 'rijk', naam: 'Rijk', extra: { voedsel: 1300, hout: 1300, steen: 500, goud: 900 } },
+  ],
+  tempos: [{ id: 'rustig', naam: 'Rustig', maal: 0.7 }, { id: 'gewoon', naam: 'Gewoon', maal: 1 }, { id: 'vlot', naam: 'Vlot', maal: 1.5 }],
+
   // Wat elke speler bij het begin krijgt.
   begin: { voedsel: 200, hout: 200, steen: 100, goud: 100, dorpelingen: 4, maxBevolking: 150 },
 
@@ -112,7 +120,22 @@ export const BALANS = {
   gebouwPantser: { slag: 1, pijl: 4 },
   gebouwZicht: 8,
   reparatie: 0.5,              // volledig herstel kost dit deel van de bouwprijs
-  achtervolg: 9,               // zo ver gaat een soldaat uit zichzelf achter een vijand aan
+  // Hoe soldaten zich gedragen als je ze even niet stuurt; achtervolg: zo ver gaan ze achter een vijand aan.
+  houdingen: {
+    aanval: { naam: 'Aanvallend', achtervolg: 9, let: 6.5, uitleg: 'Vallen elke vijand in de buurt aan en gaan er een eind achteraan.' },
+    verdedig: { naam: 'Verdedigend', achtervolg: 4, let: 5, uitleg: 'Vallen aan wat dichtbij komt en keren daarna terug naar hun post.' },
+    stand: { naam: 'Standhouden', achtervolg: 0, let: 0, uitleg: 'Blijven staan en vechten alleen met wie binnen bereik komt.' },
+  },
+  // ruimte: onderlinge afstand maal de gewone maat; breed: hoeveel breder dan diep.
+  formaties: {
+    linie: { naam: 'Linie', ruimte: 1, breed: 2.2, uitleg: 'Brede rijen: voetvolk voorop, schutters erachter, belegering achteraan. Iedereen loopt even snel.' },
+    blok: { naam: 'Blok', ruimte: 1, breed: 1, uitleg: 'Een vierkant met het voetvolk buitenom en de schutters veilig in het midden. Iedereen loopt even snel.' },
+    verspreid: { naam: 'Verspreid', ruimte: 1.9, breed: 1.5, uitleg: 'Ver uit elkaar, zodat stenen en kanonskogels weinig soldaten tegelijk raken. Iedereen loopt even snel.' },
+    los: { naam: 'Losse groep', ruimte: 0, breed: 1, uitleg: 'Geen vaste plek: iedereen loopt zo snel als hij kan.' },
+  },
+  tussenruimte: { ruiter: 1.15, beleg: 1.7, anders: 0.8 },
+  opdrachtenrij: 12,           // zoveel opdrachten kan iemand achter elkaar onthouden
+  vasteGroepen: 4,
   verkenElke: 10,              // tikken tussen twee zichtberekeningen
 
   // maat = tegels in het vierkant; tijd = seconden voor een enkele bouwer.
@@ -177,7 +200,7 @@ export const BALANS = {
   },
   akkerHerzaai: { hout: 30 },
   extraBouwer: 0.6,            // elke volgende bouwer telt voor dit deel
-  wachtrij: 5,
+  wachtrij: 10,
   bouwHelling: 1.0,            // grootste hoogteverschil onder een gebouw
 
   // De computer speelt met dezelfde regels en grondstoffen; alleen zijn tempo en plannen verschillen.

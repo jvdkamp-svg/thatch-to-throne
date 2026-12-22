@@ -48,10 +48,12 @@ export const gevecht = {
   },
   geefVal(e, doel, extra = {}) { this.geefTaak(e, { soort: 'val', doel: doel.id, ...extra }); },
 
+  houdingVan(e) { return BALANS.houdingen[e.houding] || BALANS.houdingen.aanval; },
+  waakt(e) { const b = this.eig(e).val.bereik; return e.houding === 'stand' ? b + (b > 2 ? 0.2 : 0.9) : Math.max(this.houdingVan(e).let, b + 1); },
   // Soldaten zonder werk letten zelf op; wie wordt geraakt, slaat terug.
   letOp(e) {
     if (!BALANS.eenheden[e.soort].leger || (this.tik + e.id) % 8) return false;
-    const V = this.eig(e).val, v = this.zoekVoor(e, Math.max(6.5, V.bereik + 1), false); if (!v) return false;
+    const v = this.zoekVoor(e, this.waakt(e), false); if (!v) return false;
     this.geefVal(e, v, { uitZichzelf: true, post: [e.x, e.z] }); return true;
   },
   oprukStap(e, k) {
@@ -59,11 +61,11 @@ export const gevecht = {
     if (k.fase === 'heen') { let t = tegelVan(this.kaart, k.x, k.z); if (t < 0 || !this.vrij(t)) t = this.dichtsteVrij(k.x, k.z, 30); if (t < 0) { e.taak = null; return; }
       if (this.gebiedVan(t) !== this.gebiedVan(this.tegelVanEenheid(e))) { const m = this.hindernis(e, t); if (m) { this.geefVal(e, m, { verder: [k.x, k.z], bres: true }); return; } }
       this.zoekPad(e, t); k.fase = 'loopt'; }
-    if (this.loop(e)) { e.taak = null; e.pad = null; }
+    if (this.loop(e)) { e.taak = null; e.pad = null; e.richt = k.richt; }
   },
   naVal(e, k) {
-    this.laatLos(e); e.pad = null; e.taak = null; const V = BALANS.eenheden[e.soort];
-    if (V.leger) { const v = this.zoekVoor(e, 7.5, !!k.verder || k.gebouw); if (v && (!k.post || Math.hypot(v.x - k.post[0], v.z - k.post[1]) < BALANS.achtervolg)) { this.geefVal(e, v, { verder: k.verder, uitZichzelf: k.uitZichzelf, post: k.post, gebouw: k.gebouw }); return; } }
+    this.laatLos(e); e.pad = null; e.taak = null; const V = BALANS.eenheden[e.soort]; if (k.bevel && !k.verder && e.rij?.length) return;
+    if (V.leger) { const v = this.zoekVoor(e, k.verder || !e.houding || e.houding === 'aanval' ? 7.5 : this.waakt(e), !!k.verder || k.gebouw); if (v && (!k.post || Math.hypot(v.x - k.post[0], v.z - k.post[1]) < this.houdingVan(e).achtervolg + (e.houding === 'stand' ? 99 : 0))) { this.geefVal(e, v, { verder: k.verder, uitZichzelf: k.uitZichzelf, post: k.post, gebouw: k.gebouw }); return; } }
     if (k.verder) this.geefTaak(e, { soort: 'opruk', x: k.verder[0], z: k.verder[1] });
     else if (k.post && Math.hypot(e.x - k.post[0], e.z - k.post[1]) > 1.5) this.geefTaak(e, { soort: 'loop', x: k.post[0], z: k.post[1] });
     else if (k.werk) { if (k.werk.soort === 'verzamel' && this.bron(k.werk.doel)) this.geefVerzamel(e, k.werk.doel); }
@@ -72,10 +74,11 @@ export const gevecht = {
     const d = this.doelwit(k.doel), E = this.eig(e), V = E.val; if (e.klok > 0) e.klok -= DT;
     if (!d || d.speler === e.speler || !this.zietDing(e.speler, d)) return this.naVal(e, k);
     const gb = this.isGebouw(d); if (gb) k.gebouw = true;
-    if (k.uitZichzelf && k.post && Math.hypot(e.x - k.post[0], e.z - k.post[1]) > BALANS.achtervolg) { k.uitZichzelf = false; return this.naVal(e, { post: k.post }); }
+    if (k.uitZichzelf && k.post && e.houding !== 'stand' && Math.hypot(e.x - k.post[0], e.z - k.post[1]) > this.houdingVan(e).achtervolg) { k.uitZichzelf = false; return this.naVal(e, { post: k.post }); }
     // Een oprukkende soldaat die een gebouw sloopt, verdedigt zich eerst tegen mensen.
     if (gb && E.leger && !k.bevel && !V.alleenGebouw && !V.vlek && (this.tik + e.id) % 10 === 0) { const v = this.zoekVijand(e.speler, e.x, e.z, 5, { thuis: this.thuisVan(e) }); if (v) { this.geefVal(e, v, { verder: k.verder, uitZichzelf: k.uitZichzelf, post: k.post, gebouw: true }); return; } }
     const af = this.afstandTot(e.x, e.z, d);
+    if (k.uitZichzelf && !k.verder && e.houding === 'stand' && af > V.bereik + 0.95) { this.laatLos(e); e.taak = null; e.pad = null; return; }
     if (V.min && af < V.min) { const v = this.zoekVoor(e, V.bereik + 1.5, true); if (v) this.geefVal(e, v, { verder: k.verder, post: k.post, uitZichzelf: k.uitZichzelf, gebouw: k.gebouw }); else { e.werk = null; e.wacht = 0.6; if (!k.bevel) e.taak = k.verder ? { soort: 'opruk', fase: 'heen', x: k.verder[0], z: k.verder[1] } : null; } return; }
     // Rond een gebouw of in het gedrang mag een slag iets verder reiken.
     if (k.fase === 'jaagt' && af < 1.4 && (!e.pad || !e.pad.length)) k.dicht = true;

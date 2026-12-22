@@ -49,6 +49,14 @@ Zes volken met elk een eigen voordeel, een eigen eenheid en eigen gebouwaccenten
 
 Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathedraal te bouwen en die tien minuten te houden.
 
+## Bediening
+
+- Tik kiest, tik op de kaart stuurt. Dubbeltik kiest alles van die soort in beeld, ook gebouwen. Vasthouden en slepen trekt een kader.
+- Tik op de naam in het paneel voor alle gegevens; houd een knop vast voor kosten, effect en vereisten.
+- De knop met lijntjes en een plus zet opdrachten achter elkaar. Links staan tot vier vaste groepen: tik kiest, nog een tik gaat erheen, vasthouden vervangt.
+- Formaties (linie, blok, verspreid, los) staan in `src/sim/formatie.js`, houdingen en afstanden in het balansbestand.
+- Opslag: 'Automatisch' loopt mee, 'Vorig spel' vangt het spel daarvoor op, en er zijn vijf eigen plekken.
+
 ## Geluid en muziek
 
 - Alles wordt op de telefoon berekend: snaren, blaasinstrumenten, trommels, staal, hout, steen en dierenstemmen. Er zijn geen opnames.
@@ -66,6 +74,6 @@ Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathed
 
 ## Stand van zaken
 
-Versie 0.5.0 (fase 4): geluid en muziek, jacht op herten, silhouetten achter bomen, bedrijvigheid bij gebouwen en meer animaties. De computer bouwt nog geen muren en jaagt niet. Visserij, schepen, handel en volken volgen later.
+Versie 0.6.0 (fase 5): volledig paneel, formaties, houdingen, patrouille, opdrachten achter elkaar, vaste groepen, spelinstellingen en opslagplekken. De computer bouwt nog geen muren en jaagt niet. Visserij, schepen, handel en volken volgen in fase 6.
 
 Dit zijn startkeuzes. Namen, getallen en aantallen kunnen per fase nog schuiven.

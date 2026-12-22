@@ -214,5 +214,6 @@ export const MARK_FS = KOP + `in vec2 vP; uniform float uDek; uniform int uVorm;
   if (uVorm == 0) { a = smoothstep(.62, .7, r) * (1. - smoothstep(.86, .94, r)) + (1. - smoothstep(.1, .17, r)); o = smoothstep(.5, .6, r) * (1. - smoothstep(.93, 1., r)) + (1. - smoothstep(.17, .3, r)); }
   else if (uVorm == 1) { a = smoothstep(.66, .74, r) * (1. - smoothstep(.84, .92, r)); o = smoothstep(.54, .66, r) * (1. - smoothstep(.92, 1., r)); }
   else if (uVorm == 2) { vec2 q = abs(vP); float e = max(q.x, q.y), h = min(q.x, q.y); float w = fwidth(e) * 2.2 + .02; a = step(1. - w, e) * step(.62, h); o = step(1. - w * 1.8, e) * step(.58, h); }
+  else if (uVorm == 4) { a = 1. - smoothstep(.55, .7, r); o = 1. - smoothstep(.85, 1., r); }
   else { vec2 q = abs(vP); float e = max(q.x, q.y); a = e < .94 ? .42 : .0; o = 0.; }
   uit = vec4(mix(vec3(.1,.05,.02), uKl, a / max(max(a, o * .7), .001)), max(a, o * .7) * uDek); }`;

@@ -10,7 +10,14 @@ import { BALANS } from '../balans.js';
 import { M4, V3 } from './wiskunde.js';
 
 const RIJEN = 1024;
-export const KLEUREN = [[0.075, 0.16, 0.47], [0.5, 0.05, 0.04], [0.9, 0.56, 0.06], [0.08, 0.42, 0.16]];
+// De zes wapenkleuren: kl voor de 3D-wereld, css voor knoppen en minikaart (vlak, licht, donker).
+export const VERF = [
+  { naam: 'Blauw', kl: [0.075, 0.16, 0.47], css: ['#5f8cf0', '#c3d3ff', '#0c1a40'] }, { naam: 'Rood', kl: [0.5, 0.05, 0.04], css: ['#f0503c', '#ffb9ac', '#400d08'] },
+  { naam: 'Groen', kl: [0.05, 0.3, 0.09], css: ['#35b04f', '#b9f0bf', '#06280f'] }, { naam: 'Geel', kl: [0.78, 0.46, 0.03], css: ['#f0b429', '#ffe7a3', '#3d2a04'] },
+  { naam: 'Paars', kl: [0.26, 0.06, 0.4], css: ['#a565e0', '#e3c7fb', '#26093a'] }, { naam: 'Wit', kl: [0.72, 0.7, 0.64], css: ['#e8e3d6', '#ffffff', '#38342a'] },
+];
+export const KLEUREN = [VERF[0].kl, VERF[1].kl];
+export function zetKleuren(spelers) { spelers.forEach((s, i) => { KLEUREN[i] = (VERF[s.kleur] || VERF[i]).kl; }); }
 const WIT = [1, 1, 1];
 // Per soldaat: wapenmodel, houding bij de aanval, en hoe hij het draagt.
 // Waar het dak brandt: midden, hoogte en spreiding langs de nok.
@@ -141,6 +148,8 @@ export class Levend {
     }
     if (this.dichtbij) this.kleinLeven(tijd, dt, zicht, botten, () => rij < RIJEN - 20);
     this.instort = this.instort.filter((i) => (i.t += dt) < 40); for (const i of this.instort) { const g = i.g, m = this.gebouw(g.soort, this.tijdvan(g.speler)), q = Math.min(1, i.t / 1.3); if (!zicht(g.x, g.z, g.maat + 1)) continue; if (q < 1) m.zet(g.x, i.y - q * q * m.hoogte * 0.5, g.z, 0, ...KLEUREN[g.speler], 1, 1.02 - q * 0.75, m.hoogte, q * q * 0.12, 1); if (i.t > 0.5) this.puin[g.maat].zet(g.x, i.y - (1 - Math.min(1, (i.t - 0.5) * 1.6)) * 0.3 - Math.max(0, i.t - 32) * 0.06, g.z, 0, 1, 1, 1, 1, 9, 1, 0, 0); }
+    // Vlag op het verzamelpunt van het gekozen gebouw.
+    if (this.vlaggen?.length) { if (!this.vlagM) this.vast.push(this.vlagM = this.model(dingModel('banier'))); for (const v of this.vlaggen) this.vlagM.zet(v.x, this.y(v.x, v.z) + 0.82, v.z, Math.PI / 4, ...KLEUREN[0], 1.15, 9, 1, 0, 0); }
     for (const n of this.stronken) { const b = s.kaart.bomen[n]; if (zicht(b.x, b.z, 1)) this.stronk.zet(b.x, this.y(b.x, b.z), b.z, b.draai, 1, 1, 1, b.maat, 9, 1, 0, 0); }
     this.vallend = this.vallend.filter((v) => (v.t += dt) < 3.2);
     for (const v of this.vallend) { const b = s.kaart.bomen[v.n], r = this.w.boomRef[v.n], q = Math.min(1, v.t / 1.15); if (v.t > 1.1 && !v.plof) { v.plof = true; for (let i = 0; i < 14; i++) this.stof(b.x + Math.sin(b.draai) * Math.random() * 2, this.y(b.x, b.z) + 0.1, b.z + Math.cos(b.draai) * Math.random() * 2, 0.3); } this.bomen[b.soort][r.q].zet(b.x, this.y(b.x, b.z) - Math.max(0, v.t - 2.2) * 0.9, b.z, b.draai, r.t[0], r.t[1], r.t[2], b.maat * this.w.boomSchaal, 9, 1, q * q * 1.48, 0); }

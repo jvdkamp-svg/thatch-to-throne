@@ -70,13 +70,13 @@ export const kennis = {
   muurOp(t, s) { const g = t >= 0 && this.gebouwen.get(Math.abs(this.op[t])); return g && GG[g.soort].muur && (s === undefined || g.speler === s) ? g : null; },
   // Een poort of betere muur neemt de plaats in van de oude.
   ruimMuur(i, j) { const g = this.muurOp(j * this.N + i); if (g) { if (g.bouw < 1) this.betaal(g.speler, GG[g.soort].kosten, -1); this.haalWeg(g); } },
-  bouwMuur({ soort, tegels }, s, wie) {
+  bouwMuur({ soort, tegels, erbij = false }, s, wie) {
     const B = GG[soort]; if (!B?.muur || B.poort) return { fout: 'Dat kan niet' }; if (B.tijdperk > this.spelers[s].tijdperk) return { fout: 'Vanaf de ' + BALANS.tijdperken[B.tijdperk].naam };
     const goed = tegels.filter(([i, j]) => this.toets(soort, i, j, s).ok); if (!goed.length) return { fout: 'Hier kan geen muur staan' };
     const te = this.tekort(s, Object.fromEntries(Object.entries(B.kosten).map(([k, n]) => [k, n * goed.length]))); if (te.length) return { fout: 'Niet genoeg ' + te.join(' en ') };
     const l = goed.map(([i, j]) => { this.betaal(s, B.kosten); this.ruimMuur(i, j); return this.zetGebouw(soort, s, i, j); });
     // Bouwers verdelen zich over de lijn.
-    wie.filter((e) => e.soort === 'dorpeling').forEach((e, n, a) => this.geefTaak(e, { soort: 'bouw', doel: l[Math.floor(n / a.length * l.length)].id })); return { muur: l };
+    wie.filter((e) => e.soort === 'dorpeling').forEach((e, n, a) => this.geef(e, { soort: 'bouw', doel: l[Math.floor(n / a.length * l.length)].id }, erbij)); return { muur: l };
   },
   // De richting van een poort volgt de muur eromheen: 0 langs x, 1 langs z, 2 en 3 schuin.
   poortStand(i, j, s) { const m = (a, b) => !!this.muurOp((j + b) * this.N + i + a, s), k = [m(1, 0) + m(-1, 0), m(0, 1) + m(0, -1), m(1, 1) + m(-1, -1), m(1, -1) + m(-1, 1)], b = Math.max(...k); return b ? k.indexOf(b) : 0; },
