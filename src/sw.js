@@ -1,6 +1,6 @@
-// Service worker van Kroon en Akker. Wordt door bouw.mjs ingevuld.
+// Service worker van Thatch to Throne. Wordt door bouw.mjs ingevuld.
 // De pagina komt altijd eerst van het net; de opslag is alleen het vangnet voor offline.
-const VERSIE = '__VERSIE__', VOOR = 'kroon-en-akker-', OPSLAG = VOOR + VERSIE, BESTANDEN = __BESTANDEN__;
+const VERSIE = '__VERSIE__', VOOR = 'thatch-to-throne-', OPSLAG = VOOR + VERSIE, BESTANDEN = __BESTANDEN__;
 const vers = (u) => new Request(u, { cache: 'reload' });
 
 async function vul() {

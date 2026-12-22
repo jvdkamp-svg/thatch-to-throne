@@ -9,7 +9,7 @@ for (const [naam, [w, h]] of Object.entries(FORMATEN)) {
   if (wil && !wil.includes(naam)) continue;
   const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: naam === 'tablet' ? 1 : 2, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
   const p = await c.newPage(); p.on('pageerror', (e) => fouten.push(naam + ': ' + e.message)); p.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/ReadPixels|blocked by Playwright/.test(m.text())) fouten.push(naam + ': ' + m.text()); });
-  await p.addInitScript(() => localStorage.setItem('kroon-en-akker/instellingen', JSON.stringify({ kwaliteit: 'mooi', grootte: 'klein' })));
+  await p.addInitScript(() => localStorage.setItem('thatch-to-throne/instellingen', JSON.stringify({ kwaliteit: 'mooi', grootte: 'klein' })));
   await p.goto(s.adres); await p.waitForFunction(() => window.__spel, null, { timeout: 120000 });
   const stil = () => p.evaluate(() => { __spel.pauze(true); });
   const foto = async (n) => { await p.evaluate(() => { for (let i = 0; i < 3; i++) __spel.stap(0.3); }); await p.screenshot({ path: `beelden/${naam}-${n}.png` }); };

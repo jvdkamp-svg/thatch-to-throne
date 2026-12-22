@@ -1,4 +1,4 @@
-# Kroon en Akker
+# Thatch to Throne
 
 Middeleeuws realtime strategiespel voor de telefoon. Installeerbare webapp, volledig in eigen code.
 

@@ -1,4 +1,4 @@
-// Het embleem: een kroon die als een zon boven een geploegde akker staat.
+// Het embleem: een kroon op de nok van een rieten dak, van hoeve tot troon.
 // Dit is het app-icoon én het beeld op het laadscherm.
 import { maakRng } from '../kern/rng.js';
 
@@ -13,19 +13,26 @@ export function tekenEmbleem(x, S, { veilig = 1 } = {}) {
   // Verre boomrand.
   x.fillStyle = '#26402f';
   x.beginPath(); x.moveTo(0, 332); for (let i = 0; i <= 64; i++) x.lineTo(i * 8, 318 - Math.abs(Math.sin(i * 1.7) * 7 + Math.sin(i * 0.6) * 9) - r() * 4); x.lineTo(512, 332); x.fill();
-  // Akker met voren die naar de einder lopen.
-  const eind = 326;
-  x.fillStyle = '#5d3a1e'; x.fillRect(0, eind, 512, 512 - eind);
-  for (let i = -15; i <= 15; i++) {
-    const a = i * 6.5, b = i * 58, w0 = 2.3, w1 = 21;
-    x.fillStyle = g(0, eind, 0, 512, [[0, '#b98a45'], [0.4, '#a56f34'], [1, '#8a5527']]);
-    x.beginPath(); x.moveTo(256 + a - w0, eind); x.lineTo(256 + a + w0, eind); x.lineTo(256 + b + w1, 512); x.lineTo(256 + b - w1, 512); x.fill();
-    x.fillStyle = 'rgba(255,214,140,.32)'; x.beginPath(); x.moveTo(256 + a - w0, eind); x.lineTo(256 + a - w0 * 0.3, eind); x.lineTo(256 + b - w1 * 0.45, 512); x.lineTo(256 + b - w1, 512); x.fill();
+  // Land onder de einder.
+  x.fillStyle = g(0, 326, 0, 512, [[0, '#8a9a44'], [1, '#3f5426']]); x.fillRect(0, 326, 512, 186);
+
+  // Hoeve van voren: vakwerkgevel onder een dik rieten dak.
+  x.save(); x.translate(256, 262); x.scale(veilig, veilig); x.translate(-256, -262);
+  x.fillStyle = g(0, 330, 0, 560, [[0, '#cdb48a'], [1, '#e8d6ae']]); x.beginPath(); x.moveTo(256, 290); x.lineTo(410, 450); x.lineTo(410, 640); x.lineTo(102, 640); x.lineTo(102, 450); x.fill();
+  x.strokeStyle = '#4a2c14'; x.lineWidth = 17; x.beginPath(); x.moveTo(110, 456); x.lineTo(402, 456); x.moveTo(190, 456); x.lineTo(190, 640); x.moveTo(322, 456); x.lineTo(322, 640); x.moveTo(256, 380); x.lineTo(256, 456); x.stroke();
+  x.fillStyle = '#2b170a'; x.beginPath(); x.moveTo(214, 640); x.lineTo(214, 512); x.quadraticCurveTo(256, 466, 298, 512); x.lineTo(298, 640); x.fill();
+  const dak = new Path2D('M256 262 L520 478 Q500 520 470 516 L256 352 L42 516 Q12 520 -8 478 Z');
+  x.save(); x.shadowColor = 'rgba(25,12,2,.6)'; x.shadowBlur = 16; x.shadowOffsetY = 8; x.fillStyle = '#a87c38'; x.fill(dak); x.restore();
+  x.save(); x.clip(dak);
+  for (let i = 0; i < 1500; i++) { // halmen, evenwijdig aan de gevel naar beneden
+    const s = r() < 0.5 ? -1 : 1, t = r(), q = r(), px = 256 + s * t * 262, py = 262 + t * 216 + q * 92, f = (0.62 + r() * 0.55) * (1.12 - q * 0.42);
+    x.strokeStyle = `rgb(${222 * f | 0},${172 * f | 0},${88 * f | 0})`; x.lineWidth = 2.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + s * 7, py + 27); x.stroke();
   }
-  x.fillStyle = g(0, eind, 0, eind + 40, [[0, 'rgba(255,214,140,.55)'], [1, 'rgba(255,214,140,0)']]); x.fillRect(0, eind, 512, 40);
+  x.restore(); x.strokeStyle = '#4a2c10'; x.lineWidth = 6; x.lineJoin = 'round'; x.stroke(dak);
+  x.restore();
 
   // Kroon.
-  x.save(); x.translate(256, 262); x.scale(veilig, veilig); x.translate(-256, -262);
+  x.save(); x.translate(256, 262); x.scale(veilig, veilig); x.translate(0, -76); x.scale(0.84, 0.84); x.translate(-256, -238);
   const goud = g(110, 0, 402, 0, [[0, '#7d4d10'], [0.16, '#e2a838'], [0.34, '#fff0ae'], [0.52, '#e9b03c'], [0.76, '#b57820'], [0.92, '#f0c662'], [1, '#7d4d10']]);
   const lijn = '#40240a';
   x.lineJoin = 'round'; x.shadowColor = 'rgba(30,14,2,.6)'; x.shadowBlur = 20; x.shadowOffsetY = 9;
@@ -50,17 +57,5 @@ export function tekenEmbleem(x, S, { veilig = 1 } = {}) {
   for (const [cx, cy, q] of [[108, 172, 13], [180, 142, 14], [256, 100, 17], [332, 142, 14], [404, 172, 13]]) { steen(cx, cy, q, q, '#fff4c4', '#b57820', false); }
   x.restore();
 
-  // Korenaren op de voorgrond.
-  const aar = (px, top, buig) => {
-    x.strokeStyle = '#6e4a16'; x.lineWidth = 8; x.beginPath(); x.moveTo(px, 520); x.quadraticCurveTo(px, top + 120, px + buig, top + 60); x.stroke();
-    x.strokeStyle = '#e2b352'; x.lineWidth = 4; x.stroke();
-    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) {
-      const t = i / 8, cy = top + 88 - t * 88, cx = px + buig * (0.86 + t * 0.32), k = 1 - t * 0.35;
-      x.save(); x.translate(cx + s * 9 * k, cy); x.rotate(s * 0.55 + buig * 0.008);
-      x.fillStyle = i % 2 ? '#f2c763' : '#e0a83e'; x.strokeStyle = '#6e4312'; x.lineWidth = 2.5; x.beginPath(); x.ellipse(0, 0, 7.5 * k, 14.5 * k, 0, 0, 7); x.fill(); x.stroke(); x.restore();
-    }
-  };
-  const d = 1 - veilig;
-  aar(66 + d * 170, 330, -16); aar(112 + d * 130, 372, -8); aar(446 - d * 170, 330, 16); aar(400 - d * 130, 372, 8);
   x.restore();
 }

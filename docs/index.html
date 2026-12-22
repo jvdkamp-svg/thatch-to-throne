@@ -2,17 +2,17 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>Kroon en Akker</title>
+<title>Thatch to Throne</title>
 <meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Een 3D-landschap met rivier, bos, heuvels en minikaart dat je met de vinger verkent: slepen, knijpen en tikken. In de geest van klassieke RTS-spellen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1a33">
-<link rel="manifest" href="manifest.webmanifest?v=0.1.0">
-<link rel="icon" href="icoon-192-v0.1.0.png">
-<link rel="apple-touch-icon" href="icoon-180-v0.1.0.png">
+<link rel="manifest" href="manifest.webmanifest?v=0.1.1">
+<link rel="icon" href="icoon-192-v0.1.1.png">
+<link rel="apple-touch-icon" href="icoon-180-v0.1.1.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kroon en Akker">
+<meta name="apple-mobile-web-app-title" content="Thatch to Throne">
 <style>/* Sfeer: een verlucht handschrift. Lapisblauw, vermiljoen en bladgoud op perkamenttinten. */
 :root{--lapis:#14264c;--lapis-diep:#0b1630;--lapis-licht:#24407a;--goud:#d9a441;--goud-licht:#f6dc97;--rood:#a3271a;--rood-licht:#c8402a;--perkament:#f3e6c6;--dof:#c3bca6;
 --v-b:env(safe-area-inset-top,0px);--v-o:env(safe-area-inset-bottom,0px);--v-l:env(safe-area-inset-left,0px);--v-r:env(safe-area-inset-right,0px);
@@ -78,7 +78,7 @@ svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke
 <section id="laden"><canvas id="embleem" width="320" height="320"></canvas><p id="laadtekst">Verf mengen</p><div class="balk"><i id="laadbalk"></i></div></section>
 
 <section id="start" hidden>
-  <h1 aria-label="Kroon en Akker"><canvas id="titel"></canvas></h1>
+  <h1 aria-label="Thatch to Throne"><canvas id="titel"></canvas></h1>
   <div class="paneel startpaneel">
     <fieldset><legend>Kaartgrootte</legend><div class="keuzes" id="groottes"></div></fieldset>
     <button class="hoofd" id="verken">Verken de wereld</button>
@@ -1461,14 +1461,15 @@ return { Minikaart };
 const m13 = (() => {
 // Eigen titelletters: elke letter is een pad waar een brede ganzenveer langs gaat.
 const L = { // [breedte, paden]; x-hoogte 1, stok 1.62
-  K: [1.12, [[[0.02, 1.5], [0.2, 1.64], [0.2, 0.1], [0.36, -0.02]], [[0.98, 1.42], [0.82, 1.62], [0.62, 1.38], [0.34, 0.86]], [[0.34, 0.9], [0.62, 0.84], [0.66, 0.3], [0.84, 0.0], [1.08, 0.16]]]],
-  A: [1.22, [[[0.1, 1.22], [0.2, 1.6], [0.62, 1.62], [0.8, 1.2], [0.8, 0.12], [1.02, -0.02], [1.14, 0.14]], [[0.7, 1.56], [0.3, 1.0], [0.24, 0.42], [0.02, 0.0]], [[0.26, 0.66], [0.8, 0.66]]]],
+  T: [1.12, [[[0.02, 1.3], [0.16, 1.56], [0.5, 1.5], [0.86, 1.46], [1.08, 1.66]], [[0.62, 1.48], [0.3, 1.2], [0.16, 0.6], [0.3, 0.1], [0.62, 0.0], [0.96, 0.24]], [[0.66, 1.44], [0.66, 0.42]]]],
+  h: [0.88, [[[0.04, 1.48], [0.18, 1.62], [0.18, 0.1], [0.3, -0.02]], [[0.2, 0.74], [0.46, 1.1], [0.66, 0.88], [0.66, 0.3], [0.5, -0.12]]]],
+  a: [0.84, [[[0.14, 0.84], [0.36, 1.02], [0.58, 0.88], [0.58, 0.1], [0.76, 0.0]], [[0.56, 0.6], [0.2, 0.5], [0.08, 0.2], [0.28, 0.0], [0.56, 0.2]]]],
+  t: [0.62, [[[0.26, 1.34], [0.22, 1.2], [0.22, 0.14], [0.36, 0.0], [0.56, 0.12]], [[0.02, 0.96], [0.52, 0.96]]]],
+  c: [0.7, [[[0.42, 1.0], [0.06, 0.78], [0.08, 0.08], [0.4, 0.0], [0.62, 0.16]], [[0.4, 1.0], [0.62, 0.86]]]],
   r: [0.66, [[[0.04, 0.86], [0.18, 1.0], [0.18, 0.1], [0.32, -0.02]], [[0.2, 0.74], [0.42, 1.04], [0.62, 0.86]]]],
   o: [0.82, [[[0.42, 1.0], [0.06, 0.8], [0.1, 0.12], [0.42, 0.0]], [[0.4, 1.0], [0.78, 0.86], [0.72, 0.16], [0.4, 0.0]]]],
   n: [0.88, [[[0.04, 0.86], [0.18, 1.0], [0.18, 0.1], [0.3, -0.02]], [[0.2, 0.74], [0.46, 1.1], [0.66, 0.92], [0.66, 0.1], [0.82, 0.0]]]],
   e: [0.74, [[[0.42, 1.0], [0.04, 0.78], [0.08, 0.06], [0.4, 0.0], [0.66, 0.16]], [[0.42, 1.0], [0.68, 0.86], [0.56, 0.56], [0.18, 0.5]]]],
-  k: [0.84, [[[0.04, 1.48], [0.18, 1.62], [0.18, 0.1], [0.3, -0.02]], [[0.66, 0.86], [0.54, 1.04], [0.4, 0.8], [0.24, 0.56]], [[0.24, 0.6], [0.5, 0.56], [0.5, 0.18], [0.64, 0.0], [0.8, 0.12]]]],
-  ' ': [0.42, []],
 };
 
 function vloeiend(p) { // Catmull-Rom door de steunpunten, met strakke rechte stukken
@@ -1508,20 +1509,20 @@ function woordPad(w, x0, y0, m, veer = 0.215, hoek = 0.62) {
   return P;
 }
 
-// Titel in bladgoud met donkere rand.
+// Titel in bladgoud met donkere rand, in twee regels.
 function tekenTitel(canvas, breed) {
-  const dpr = Math.min(3, window.devicePixelRatio || 1), m = breed / (woordBreedte('Kroon') + woordBreedte('en') * 0.52 + woordBreedte('Akker') + 0.48 + 0.4), hoog = m * 2.5;
+  const w1 = woordBreedte('Thatch'), w2 = woordBreedte('Throne'), wt = woordBreedte('to') * 0.56, onder = wt + 0.26 + w2;
+  const dpr = Math.min(3, window.devicePixelRatio || 1), m = breed / (onder + 0.5), hoog = m * 4.2;
   canvas.width = breed * dpr; canvas.height = hoog * dpr; canvas.style.width = breed + 'px'; canvas.style.height = hoog + 'px';
   const x = canvas.getContext('2d'); x.scale(dpr, dpr);
-  const y = m * 2.0, w1 = woordBreedte('Kroon') * m, w2 = woordBreedte('en') * m * 0.52, w3 = woordBreedte('Akker') * m, tus = m * 0.24;
-  let px = (breed - w1 - w2 - w3 - tus * 2) / 2;
-  const delen = [woordPad('Kroon', px, y, m), woordPad('en', px + w1 + tus, y - m * 0.24, m * 0.52, 0.2), woordPad('Akker', px + w1 + w2 + tus * 2, y, m)];
-  const g = x.createLinearGradient(0, y - m * 1.65, 0, y + m * 0.1);
-  [[0, '#fff3c0'], [0.36, '#f0bf55'], [0.52, '#b97a22'], [0.62, '#e9b64c'], [1, '#ffe6a0']].forEach(([p, k]) => g.addColorStop(p, k));
+  const y1 = m * 1.9, y2 = m * 3.9, l = (breed - onder * m) / 2;
+  const rij = [['Thatch', (breed - w1 * m) / 2, y1, m, 0.215], ['to', l, y2 - m * 0.2, m * 0.56, 0.2], ['Throne', l + (wt + 0.26) * m, y2, m, 0.215]];
   x.lineJoin = 'round';
-  delen.forEach((d, i) => {
-    x.save(); x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = m * 0.22 * dpr; x.shadowOffsetY = m * 0.07 * dpr;
-    x.strokeStyle = '#2a1206'; x.lineWidth = m * 0.115; x.stroke(d); x.restore();
+  const delen = rij.map(([w, px, y, q, v]) => ({ y, d: woordPad(w, px, y, q, v) }));
+  for (const { d } of delen) { x.save(); x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = m * 0.22 * dpr; x.shadowOffsetY = m * 0.07 * dpr; x.strokeStyle = '#2a1206'; x.lineWidth = m * 0.115; x.stroke(d); x.restore(); }
+  delen.forEach(({ y, d }, i) => {
+    const g = x.createLinearGradient(0, y - m * 1.65, 0, y + m * 0.1);
+    [[0, '#fff3c0'], [0.36, '#f0bf55'], [0.52, '#b97a22'], [0.62, '#e9b64c'], [1, '#ffe6a0']].forEach(([p, k]) => g.addColorStop(p, k));
     x.fillStyle = i === 1 ? '#f6e3b4' : g; x.strokeStyle = x.fillStyle; x.lineWidth = 0.7; x.stroke(d); x.fill(d);
   });
 }
@@ -1531,7 +1532,7 @@ return { woordBreedte, woordPad, tekenTitel };
 
 // ===== src/ui/embleem.js =====
 const m14 = (() => {
-// Het embleem: een kroon die als een zon boven een geploegde akker staat.
+// Het embleem: een kroon op de nok van een rieten dak, van hoeve tot troon.
 // Dit is het app-icoon én het beeld op het laadscherm.
 const { maakRng } = m3;
 
@@ -1546,19 +1547,26 @@ function tekenEmbleem(x, S, { veilig = 1 } = {}) {
   // Verre boomrand.
   x.fillStyle = '#26402f';
   x.beginPath(); x.moveTo(0, 332); for (let i = 0; i <= 64; i++) x.lineTo(i * 8, 318 - Math.abs(Math.sin(i * 1.7) * 7 + Math.sin(i * 0.6) * 9) - r() * 4); x.lineTo(512, 332); x.fill();
-  // Akker met voren die naar de einder lopen.
-  const eind = 326;
-  x.fillStyle = '#5d3a1e'; x.fillRect(0, eind, 512, 512 - eind);
-  for (let i = -15; i <= 15; i++) {
-    const a = i * 6.5, b = i * 58, w0 = 2.3, w1 = 21;
-    x.fillStyle = g(0, eind, 0, 512, [[0, '#b98a45'], [0.4, '#a56f34'], [1, '#8a5527']]);
-    x.beginPath(); x.moveTo(256 + a - w0, eind); x.lineTo(256 + a + w0, eind); x.lineTo(256 + b + w1, 512); x.lineTo(256 + b - w1, 512); x.fill();
-    x.fillStyle = 'rgba(255,214,140,.32)'; x.beginPath(); x.moveTo(256 + a - w0, eind); x.lineTo(256 + a - w0 * 0.3, eind); x.lineTo(256 + b - w1 * 0.45, 512); x.lineTo(256 + b - w1, 512); x.fill();
+  // Land onder de einder.
+  x.fillStyle = g(0, 326, 0, 512, [[0, '#8a9a44'], [1, '#3f5426']]); x.fillRect(0, 326, 512, 186);
+
+  // Hoeve van voren: vakwerkgevel onder een dik rieten dak.
+  x.save(); x.translate(256, 262); x.scale(veilig, veilig); x.translate(-256, -262);
+  x.fillStyle = g(0, 330, 0, 560, [[0, '#cdb48a'], [1, '#e8d6ae']]); x.beginPath(); x.moveTo(256, 290); x.lineTo(410, 450); x.lineTo(410, 640); x.lineTo(102, 640); x.lineTo(102, 450); x.fill();
+  x.strokeStyle = '#4a2c14'; x.lineWidth = 17; x.beginPath(); x.moveTo(110, 456); x.lineTo(402, 456); x.moveTo(190, 456); x.lineTo(190, 640); x.moveTo(322, 456); x.lineTo(322, 640); x.moveTo(256, 380); x.lineTo(256, 456); x.stroke();
+  x.fillStyle = '#2b170a'; x.beginPath(); x.moveTo(214, 640); x.lineTo(214, 512); x.quadraticCurveTo(256, 466, 298, 512); x.lineTo(298, 640); x.fill();
+  const dak = new Path2D('M256 262 L520 478 Q500 520 470 516 L256 352 L42 516 Q12 520 -8 478 Z');
+  x.save(); x.shadowColor = 'rgba(25,12,2,.6)'; x.shadowBlur = 16; x.shadowOffsetY = 8; x.fillStyle = '#a87c38'; x.fill(dak); x.restore();
+  x.save(); x.clip(dak);
+  for (let i = 0; i < 1500; i++) { // halmen, evenwijdig aan de gevel naar beneden
+    const s = r() < 0.5 ? -1 : 1, t = r(), q = r(), px = 256 + s * t * 262, py = 262 + t * 216 + q * 92, f = (0.62 + r() * 0.55) * (1.12 - q * 0.42);
+    x.strokeStyle = `rgb(${222 * f | 0},${172 * f | 0},${88 * f | 0})`; x.lineWidth = 2.6; x.beginPath(); x.moveTo(px, py); x.lineTo(px + s * 7, py + 27); x.stroke();
   }
-  x.fillStyle = g(0, eind, 0, eind + 40, [[0, 'rgba(255,214,140,.55)'], [1, 'rgba(255,214,140,0)']]); x.fillRect(0, eind, 512, 40);
+  x.restore(); x.strokeStyle = '#4a2c10'; x.lineWidth = 6; x.lineJoin = 'round'; x.stroke(dak);
+  x.restore();
 
   // Kroon.
-  x.save(); x.translate(256, 262); x.scale(veilig, veilig); x.translate(-256, -262);
+  x.save(); x.translate(256, 262); x.scale(veilig, veilig); x.translate(0, -76); x.scale(0.84, 0.84); x.translate(-256, -238);
   const goud = g(110, 0, 402, 0, [[0, '#7d4d10'], [0.16, '#e2a838'], [0.34, '#fff0ae'], [0.52, '#e9b03c'], [0.76, '#b57820'], [0.92, '#f0c662'], [1, '#7d4d10']]);
   const lijn = '#40240a';
   x.lineJoin = 'round'; x.shadowColor = 'rgba(30,14,2,.6)'; x.shadowBlur = 20; x.shadowOffsetY = 9;
@@ -1583,18 +1591,6 @@ function tekenEmbleem(x, S, { veilig = 1 } = {}) {
   for (const [cx, cy, q] of [[108, 172, 13], [180, 142, 14], [256, 100, 17], [332, 142, 14], [404, 172, 13]]) { steen(cx, cy, q, q, '#fff4c4', '#b57820', false); }
   x.restore();
 
-  // Korenaren op de voorgrond.
-  const aar = (px, top, buig) => {
-    x.strokeStyle = '#6e4a16'; x.lineWidth = 8; x.beginPath(); x.moveTo(px, 520); x.quadraticCurveTo(px, top + 120, px + buig, top + 60); x.stroke();
-    x.strokeStyle = '#e2b352'; x.lineWidth = 4; x.stroke();
-    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) {
-      const t = i / 8, cy = top + 88 - t * 88, cx = px + buig * (0.86 + t * 0.32), k = 1 - t * 0.35;
-      x.save(); x.translate(cx + s * 9 * k, cy); x.rotate(s * 0.55 + buig * 0.008);
-      x.fillStyle = i % 2 ? '#f2c763' : '#e0a83e'; x.strokeStyle = '#6e4312'; x.lineWidth = 2.5; x.beginPath(); x.ellipse(0, 0, 7.5 * k, 14.5 * k, 0, 0, 7); x.fill(); x.stroke(); x.restore();
-    }
-  };
-  const d = 1 - veilig;
-  aar(66 + d * 170, 330, -16); aar(112 + d * 130, 372, -8); aar(446 - d * 170, 330, 16); aar(400 - d * 130, 372, 8);
   x.restore();
 }
 
@@ -1604,7 +1600,7 @@ return { tekenEmbleem };
 // ===== src/pwa.js =====
 const m15 = (() => {
 // App-deel: installeren, offline en updates.
-const VERSIE = '0.1.0';
+const VERSIE = '0.1.1';
 const inApp = () => location.protocol.startsWith('http') && 'serviceWorker' in navigator && !!document.querySelector('link[rel=manifest]');
 
 const app = { status: 'Speelt in de browser', bijStatus() {}, bijUpdate() {}, bijInstalleer() {}, vraag: null };
@@ -1644,7 +1640,7 @@ return { VERSIE, app, startApp, kijkNaarUpdate };
 // ===== src/opslag.js =====
 const m16 = (() => {
 // Lokale opslag op het toestel; het spel blijft werken als de browser dit weigert.
-const VOOR = 'kroon-en-akker/';
+const VOOR = 'thatch-to-throne/';
 function bewaard(naam, anders) { try { return JSON.parse(localStorage.getItem(VOOR + naam)) ?? anders; } catch { return anders; } }
 function bewaar(naam, w) { try { localStorage.setItem(VOOR + naam, JSON.stringify(w)); return true; } catch { return false; } }
 

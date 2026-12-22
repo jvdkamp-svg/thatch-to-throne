@@ -30,7 +30,7 @@ await p.tap('#minikaart'); const m = await cam(); const N = await p.evaluate(() 
 
 s.uit = true; await p.reload(); await op(); assert.equal((await versie())[0], '9.0.0'); ok('offline herladen werkt');
 s.uit = false; s.map = B; await p.reload(); await op(); assert.deepEqual(await versie(), ['9.0.1', '9.0.1']); ok('update is na EEN keer herladen zichtbaar');
-await offlineKlaar(); await p.waitForFunction(async () => (await caches.keys()).join() === 'kroon-en-akker-9.0.1', null, { timeout: 30000 }); ok('oude opslag is opgeruimd');
+await offlineKlaar(); await p.waitForFunction(async () => (await caches.keys()).join() === 'thatch-to-throne-9.0.1', null, { timeout: 30000 }); ok('oude opslag is opgeruimd');
 const ic = await p.evaluate(async () => { const m = await (await fetch(document.querySelector('link[rel=manifest]').href)).json(); return m.icons.map((i) => i.src); });
 assert.ok(ic.every((i) => i.includes('9.0.1'))); ok('manifest verwijst naar het nieuwe icoon');
 s.uit = true; await p.reload(); await op(); assert.equal((await versie())[0], '9.0.1'); ok('nieuwe versie werkt ook offline'); s.uit = false;

@@ -1,4 +1,4 @@
-# Kroon en Akker: ontwerpkeuzes
+# Thatch to Throne: ontwerpkeuzes
 
 **Setting.** West- en Midden-Europa tussen 800 en 1400. Je begint met een hoeve en een handvol dorpelingen en groeit uit tot een hertogdom. Alles is vernoemd naar gewone middeleeuwse woorden. De stijl van menu's en knoppen is die van een verlucht handschrift: lapisblauw, vermiljoen en bladgoud.
 

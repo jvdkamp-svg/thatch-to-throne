@@ -30,7 +30,7 @@ const KOP = `<link rel="manifest" href="manifest.webmanifest?v=${versie}">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Kroon en Akker">`;
+<meta name="apple-mobile-web-app-title" content="Thatch to Throne">`;
 
 fs.rmSync(uit, { recursive: true, force: true }); fs.mkdirSync(uit, { recursive: true });
 const zet = (f, d) => fs.writeFileSync(path.join(uit, f), d);
@@ -38,10 +38,10 @@ zet('index.html', pagina(KOP)); zet('.nojekyll', ''); zet('versie.json', JSON.st
 const iconen = ['icoon-180', 'icoon-192', 'icoon-512', 'icoon-maskeer-512'];
 for (const i of iconen) fs.copyFileSync(path.join(hier, 'assets', i + '.png'), path.join(uit, icoon(i)));
 zet('manifest.webmanifest', JSON.stringify({
-  id: './', name: 'Kroon en Akker', short_name: 'Kroon en Akker', description: 'Middeleeuws strategiespel voor de telefoon', lang: 'nl', start_url: './', scope: './',
+  id: './', name: 'Thatch to Throne', short_name: 'Thatch to Throne', description: 'Middeleeuws strategiespel voor de telefoon', lang: 'nl', start_url: './', scope: './',
   display: 'fullscreen', orientation: 'any', background_color: '#0d1a33', theme_color: '#0d1a33', categories: ['games'],
   icons: [['icoon-192', 192, 'any'], ['icoon-512', 512, 'any'], ['icoon-maskeer-512', 512, 'maskable']].map(([n, m, p]) => ({ src: icoon(n), sizes: `${m}x${m}`, type: 'image/png', purpose: p })),
 }, null, 1));
 zet('sw.js', lees('src/sw.js').replaceAll('__VERSIE__', versie).replace('__BESTANDEN__', JSON.stringify(['./', `manifest.webmanifest?v=${versie}`, ...iconen.map(icoon)])));
 if (!process.argv.includes('--uit')) { fs.mkdirSync(path.join(hier, 'los'), { recursive: true }); fs.writeFileSync(path.join(hier, 'los/index.html'), pagina('')); }
-console.log(`Kroon en Akker ${versie}: ${klaar.size} modules, ${(fs.statSync(path.join(uit, 'index.html')).size / 1024).toFixed(0)} kB`);
+console.log(`Thatch to Throne ${versie}: ${klaar.size} modules, ${(fs.statSync(path.join(uit, 'index.html')).size / 1024).toFixed(0)} kB`);
