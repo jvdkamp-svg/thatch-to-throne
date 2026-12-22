@@ -33,6 +33,7 @@ export class Wereld {
       riet: maak(m.riet, { blad: true, schaduw: false, ver: 999 }),
       planten: maak(m.planten, { blad: true, schaduw: false, ver: 36 }),
     };
+    this.witT = textuur2D(gl, 1, 1, new Uint8Array([255, 255, 255, 255]), { intern: gl.RGBA8, formaat: gl.RGBA, type: gl.UNSIGNED_BYTE }); this.mistT = null;
     this.boomSchaal = 1.3; this.levend = new Levend(gl, this);
     this.markering = null; this.markT = 0; this.ringen = [];
     const b = gl.createBuffer(); this.markVao = gl.createVertexArray();
@@ -109,6 +110,14 @@ export class Wereld {
     this.sleutel = '';
   }
 
+  // Nevel: het zicht van de speler, zacht overvloeiend in de tijd.
+  werkMist(spel, dt) {
+    const gl = this.gl, N = this.kaart.N; if (!spel?.mist || spel.uitslag) { gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.witT); return; }
+    if (this.mistVan !== spel) { this.mistVan = spel; this.mistF = new Float32Array(N * N); this.mistB = new Uint8Array(N * N); if (this.mistT) gl.deleteTexture(this.mistT); this.mistT = textuur2D(gl, N, N, this.mistB, { intern: gl.R8, formaat: gl.RED, type: gl.UNSIGNED_BYTE }); dt = 9; this.mistTel = 0; }
+    gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.mistT); if (dt < 1 && ++this.mistTel % 3) return;
+    const z = spel.spelers[0].zicht, F = this.mistF, B = this.mistB, q = Math.min(1, dt * 9); for (let t = 0; t < z.length; t++) { const d = z[t] === 2 ? 1 : z[t] ? 0.5 : 0; F[t] += (d - F[t]) * q; B[t] = F[t] * 255; }
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RED, gl.UNSIGNED_BYTE, B);
+  }
   wisBoom(n) { const r = this.boomRef[n]; this.m.bomen[this.kaart.bomen[n].soort][r.q].blokken[r.bl][r.o + 7] = 0; this.sleutel = ''; }
   wisPlanten(x0, z0, x1, z1) {
     for (let j = Math.max(0, (z0 / BLOK) | 0); j <= Math.min(this.nb - 1, (z1 / BLOK) | 0); j++) for (let i = Math.max(0, (x0 / BLOK) | 0); i <= Math.min(this.nb - 1, (x1 / BLOK) | 0); i++)
@@ -147,6 +156,7 @@ export class Wereld {
     const zicht = (x, z, r) => vlakken.every((v) => v[0] * x + v[1] * 0.6 + v[2] * z + v[3] > -r);
     this.kiesZichtbaar(zicht, cam.afstand); const ver = cam.afstand > 36, L = this.levend; L.vul(alfa, dt, tijd, zicht);
 
+    this.werkMist(L.spel, dt);
     // Schaduwkaart rond het beeld, vastgezet op hele texels tegen flikkeren.
     const c = cam.beeldKader(), st = Math.min(46, c.straal + 2.5);
     const sv0 = M4.kijk(V3.maal(ZON, 60), [0, 0, 0], [0, 1, 0]);
@@ -178,7 +188,7 @@ export class Wereld {
       gl.useProgram(P.p); const u = P.u;
       gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uSchVP, false, schVP);
       gl.uniform3fv(u.uZon, ZON); if (u.uOog) gl.uniform3fv(u.uOog, cam.oog);
-      gl.uniform1f(u.uTijd, tijd); gl.uniform1f(u.uN, k.N); gl.uniform1i(u.uSchaduw, 0); gl.uniform1f(u.uTexel, 1 / this.schaduw.maat);
+      gl.uniform1f(u.uTijd, tijd); gl.uniform1f(u.uN, k.N); gl.uniform1i(u.uSchaduw, 0); gl.uniform1i(u.uMist, 6); gl.uniform1f(u.uTexel, 1 / this.schaduw.maat);
       if (u.uHoogte) { gl.uniform1i(u.uHoogte, 3); gl.uniform2f(u.uRandN, k.RAND + 0.5 / k.R, k.breed / k.R); } if (u.uVolg) { gl.uniform1f(u.uVolg, 0); gl.uniform1f(u.uKnipZ, 0); gl.uniform1f(u.uTeam, 0); gl.uniform4f(u.uSpook, 0, 0, 0, 0); }
       return u;
     };
@@ -200,7 +210,7 @@ export class Wereld {
     gl.uniform2f(u.uStroom, 0.8, 0.6);
     gl.bindVertexArray(this.waterVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-    L.spookbeeld(begin); L.rook(cam);
+    L.spookbeeld(begin); L.rook(cam); L.balken(cam);
     if (this.markering && this.markT > 0) { gl.disable(gl.DEPTH_TEST); this.tekenMark(cam, this.markering.x, this.markering.z, 0.35 + 0.35 * this.markT, 0, this.markering.kl || [1, 0.86, 0.45], Math.min(1, this.markT * 1.6)); gl.enable(gl.DEPTH_TEST); }
     gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Thatch to Throne</title>
-<meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Je laat in 3D een klein dorp groeien: dorpelingen verzamelen voedsel, hout, steen en zilver, bouwen huizen en akkers, en je traint er nieuwe bij. Bediening met de vinger. In de geest van klassieke RTS-spellen.">
+<meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Je laat in 3D een klein dorp groeien: dorpelingen verzamelen voedsel, hout, steen en goud, bouwen huizen en akkers, en je traint soldaten om een computertegenstander te verslaan. Bediening met de vinger. In de geest van klassieke RTS-spellen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1a33">
-<link rel="manifest" href="manifest.webmanifest?v=0.2.0">
-<link rel="icon" href="icoon-192-v0.2.0.png">
-<link rel="apple-touch-icon" href="icoon-180-v0.2.0.png">
+<link rel="manifest" href="manifest.webmanifest?v=0.3.0">
+<link rel="icon" href="icoon-192-v0.3.0.png">
+<link rel="apple-touch-icon" href="icoon-180-v0.3.0.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -64,11 +64,16 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .sluit{flex:none;width:44px;height:44px;min-height:44px;padding:0}.sluit svg{width:20px;height:20px}
 .tekst{font-size:15px;line-height:1.3}
 .rooster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.opdracht{position:relative;height:56px;min-height:0;padding:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.opdracht>img{width:42px;height:42px;margin:-3px 0 -5px}.opdracht svg{width:26px;height:26px}.opdracht.breed{grid-column:span 2}
-.opdracht .kosten{flex-wrap:wrap;justify-content:center;gap:0 3px}.opdracht:has(.kosten span+span)>img{width:32px;height:32px}.opdracht:has(.kosten span+span) .kosten{line-height:13px;flex-direction:column;align-items:flex-start;position:absolute;right:2px;bottom:2px}.opdracht:has(.kosten span+span)>img{position:absolute;left:0;top:0}
+.opdracht{position:relative;height:56px;min-height:0;padding:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.opdracht>img{width:42px;height:42px;margin:-3px 0 -5px}.opdracht svg{width:26px;height:26px}.opdracht.breed{grid-column:span 2;flex-direction:row;gap:7px;font-size:16px}.opdracht.breed svg{margin:0}
+.opdracht .kosten{flex-wrap:wrap;justify-content:center;gap:0 3px}.opdracht:has(.kosten span+span)>img{width:42px;height:42px}.opdracht:has(.kosten span+span) .kosten{line-height:13px;flex-direction:column;align-items:flex-start;position:absolute;right:2px;bottom:2px}.opdracht:has(.kosten span+span)>img{position:absolute;left:-6px;top:0}
 .kosten{display:flex;gap:4px;font:700 13px/15px var(--schrift);text-shadow:0 1px 2px #000,0 0 2px #000}.kosten span{display:flex;align-items:center}.kosten img{width:15px;height:15px;margin:0}
 .rij{display:flex;align-items:center;gap:12px}.rij .kosten{font-size:18px;flex:none}.rij .kosten img{width:26px;height:26px}.rij button{flex:1}button:disabled{filter:grayscale(.8) brightness(.7)}
 #keuze .balk{width:100%}.wachtrij{display:flex;gap:4px;min-height:44px}.wacht{width:44px;height:44px;min-height:44px;flex:none;padding:0}.wacht img{width:38px;height:38px;margin:auto}
+.opdracht.wissel>img{opacity:.55}.opdracht.wissel svg{position:absolute;right:2px;stroke-width:3.4;filter:drop-shadow(0 1px 1px #000)}
+.rij .opdracht{flex:none;width:54px}.rij .tekst{flex:1}
+.hulp{margin-top:7px;font-size:15px;line-height:1.35;color:var(--dof);min-height:20px}
+.eindkop{display:flex;align-items:center;gap:14px}.eindkop img{width:104px;height:104px;margin:-8px}.venster .eindkop h2{text-align:left;font-size:30px}
+#stand{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#stand th{font-size:14px;color:var(--dof);font-weight:400;text-align:right;padding:2px 0}#stand td{padding:5px 0;border-top:1px solid rgba(217,164,65,.28);text-align:right;font-weight:700}#stand td:first-child{text-align:left;font-weight:400}#stand .meer{color:var(--goud-licht)}
 #uitleg{position:fixed;z-index:5;left:calc(var(--v-l) + 12px);right:calc(var(--v-r) + 12px);bottom:calc(var(--v-o) + 204px);max-width:400px;padding:14px 16px;display:grid;gap:6px;pointer-events:none}#uitleg .kosten{font-size:18px}#uitleg .kosten img{width:26px;height:26px}
 #kader{position:fixed;border:2px solid var(--goud-licht);background:rgba(246,220,151,.16);pointer-events:none}
 
@@ -83,7 +88,8 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   .startpaneel{width:330px;flex:none}
   #onder{right:auto;width:min(430px,56vw);min-height:150px;padding:8px 10px}.mini{width:104px;height:104px}#uitleg{bottom:calc(var(--v-o) + 166px)}.opdracht{height:46px}.opdracht>img{width:34px;height:34px}#keuze{gap:5px}
   .venster{width:min(100%,600px);grid-template-columns:1fr 1fr;align-items:start;gap:10px 16px;padding:14px 18px}.venster h2,.venster .voet{grid-column:1/-1}.venster h2{font-size:20px}
-  #menuKnoppen{grid-row:span 3;gap:8px}.venster:not(.metknoppen) fieldset{grid-row:span 2}
+  #menuKnoppen{grid-row:span 3;gap:8px}.venster:not(.metknoppen):not(.smal) fieldset{grid-row:span 2}
+  .venster.smal .rij,.eindkop,.venster.smal .hulp#vervangt{grid-column:1/-1}#einde .venster{grid-template-columns:1fr 1.35fr}#einde #stand{grid-column:2;grid-row:1/3}#einde .eindkop{grid-column:1}#einde .rij{grid-column:1;flex-direction:column;align-items:stretch;gap:8px}#stand td{padding:3px 0;font-size:15px}.eindkop img{width:80px;height:80px}.venster .eindkop h2{font-size:24px}
 }
 @media (min-width:700px) and (min-height:561px){#onder{right:auto;width:470px;left:calc(var(--v-l) + 12px);bottom:calc(var(--v-o) + 12px)}}
 @media (max-width:345px){.keuzes button{font-size:13px}.mini{width:96px;height:96px}}
@@ -99,9 +105,8 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 <section id="start" hidden>
   <h1 aria-label="Thatch to Throne"><canvas id="titel"></canvas></h1>
   <div class="paneel startpaneel">
-    <fieldset><legend>Kaartgrootte</legend><div class="keuzes" id="groottes"></div></fieldset>
     <button class="hoofd" id="doorgaan" hidden>Verder spelen</button>
-    <button id="nieuw">Nieuw dorp</button>
+    <button id="nieuw">Nieuw spel</button>
     <button id="naarInstellingen">Instellingen</button>
     <button id="installeer" hidden>Zet op het beginscherm</button>
     <p class="voet"><span>Versie <b class="versie"></b></span><span id="status"></span></p>
@@ -112,6 +117,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   <div id="boven"><div id="voorraad" class="paneel"></div><button id="menuknop" class="rond" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
   <div id="zij">
     <button id="werkloos" class="rond" aria-label="Volgende dorpeling zonder werk" hidden><img alt=""><b></b></button>
+    <button id="legerknop" class="rond" aria-label="Kies al je soldaten" hidden><img alt=""><b></b></button>
     <button id="kaderknop" class="rond" aria-label="Groep kiezen met een kader" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M12 4h0M16 4h4v4M20 12h0M20 16v4h-4M12 20h0M8 20H4v-4M4 12h0"/></svg></button>
   </div>
   <div id="melding" role="status" hidden></div>
@@ -126,11 +132,30 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
     <div id="menuKnoppen">
       <button class="hoofd" id="verder2">Verder spelen</button>
       <button id="naarStart">Naar het startscherm</button>
+      <button id="geefOp" hidden>Geef je over</button>
     </div>
     <fieldset><legend>Beeldkwaliteit</legend><div class="keuzes" id="kwaliteiten"></div></fieldset>
     <button id="zoekUpdate">Zoek naar een nieuwe versie</button>
     <button id="sluitMenu" class="hoofd" hidden>Klaar</button>
     <p class="voet"><span>Versie <b class="versie"></b></span><span id="meting"></span></p>
+  </div>
+</section>
+
+<section id="nieuwSpel" class="overlay" hidden>
+  <div class="paneel venster smal" role="dialog" aria-label="Nieuw spel">
+    <h2>Nieuw spel</h2>
+    <fieldset><legend>Tegenstander</legend><div class="keuzes" id="niveaus"></div><p class="hulp" id="niveauTekst"></p></fieldset>
+    <fieldset><legend>Kaartgrootte</legend><div class="keuzes" id="groottes"></div></fieldset>
+    <p class="hulp" id="vervangt" hidden>Je opgeslagen spel wordt vervangen.</p>
+    <div class="rij"><button id="terug">Terug</button><button class="hoofd" id="begin">Begin</button></div>
+  </div>
+</section>
+
+<section id="einde" class="overlay" hidden>
+  <div class="paneel venster smal" role="dialog" aria-label="Einde van het spel">
+    <div class="eindkop"><img id="eindBeeld" alt=""><div><h2 id="eindTitel"></h2><p id="eindTekst"></p></div></div>
+    <table id="stand"><thead><tr><th></th><th>Jij</th><th>Tegenstander</th></tr></thead><tbody></tbody></table>
+    <div class="rij"><button id="kijkRond">Bekijk het land</button><button class="hoofd" id="eindStart">Startscherm</button></div>
   </div>
 </section>
 
@@ -156,7 +181,7 @@ const BALANS = {
     { id: 'voedsel', naam: 'Voedsel' },
     { id: 'hout', naam: 'Hout' },
     { id: 'steen', naam: 'Steen' },
-    { id: 'zilver', naam: 'Zilver' },
+    { id: 'goud', naam: 'Goud' },
   ],
 
   kaartgroottes: [
@@ -167,45 +192,77 @@ const BALANS = {
   ],
 
   // Wat elke speler bij het begin krijgt.
-  begin: { voedsel: 200, hout: 200, steen: 100, zilver: 100, dorpelingen: 4, maxBevolking: 150 },
+  begin: { voedsel: 200, hout: 200, steen: 100, goud: 100, dorpelingen: 4, maxBevolking: 150 },
 
   bronnen: {
     boom: { naam: 'Boom', stof: 'hout', aantal: 100, tempo: 0.42, werk: 'hak' },
     bes: { naam: 'Bessenstruik', stof: 'voedsel', aantal: 125, tempo: 0.42, werk: 'pluk' },
     schaap: { naam: 'Schaap', stof: 'voedsel', aantal: 100, tempo: 0.55, werk: 'slacht' },
     steen: { naam: 'Steengroeve', stof: 'steen', aantal: 350, tempo: 0.38, werk: 'mijn' },
-    zilver: { naam: 'Zilverader', stof: 'zilver', aantal: 400, tempo: 0.38, werk: 'mijn' },
+    goud: { naam: 'Goudader', stof: 'goud', aantal: 400, tempo: 0.38, werk: 'mijn' },
     akker: { naam: 'Akker', stof: 'voedsel', aantal: 300, tempo: 0.4, werk: 'zaai' },
   },
 
   eenheden: {
     dorpeling: {
-      naam: 'Dorpeling', kosten: { voedsel: 50 }, tijd: 16, leven: 25, snelheid: 1.45, draagt: 10, zicht: 7, plaats: 1,
+      naam: 'Dorpeling', meer: 'Dorpelingen', groep: 'burger', kosten: { voedsel: 50 }, tijd: 16, leven: 25, snelheid: 1.45, draagt: 10, zicht: 8, plaats: 1,
+      val: { schade: 3, bereik: 0.35, tempo: 1.6, bonus: {} }, pantser: { slag: 0, pijl: 0 },
       uitleg: 'Verzamelt grondstoffen en zet gebouwen neer.',
     },
+    // val: schade per slag, bereik in tegels, tempo = seconden tussen twee slagen, bonus = extra schade tegen een groep.
+    knuppelaar: {
+      naam: 'Knuppelaar', meer: 'Knuppelaars', groep: 'zwaard', leger: true, kosten: { voedsel: 50, goud: 20 }, tijd: 18, leven: 45, snelheid: 1.4, zicht: 8, plaats: 1,
+      val: { schade: 5, bereik: 0.35, tempo: 1.5, bonus: { speer: 3, gebouw: 6 } }, pantser: { slag: 1, pijl: 1 },
+      uitleg: 'Sterk tegen speerdragers en gebouwen. Zwak tegen boogschutters.',
+    },
+    speerdrager: {
+      naam: 'Speerdrager', meer: 'Speerdragers', groep: 'speer', leger: true, kosten: { voedsel: 35, hout: 25 }, tijd: 17, leven: 50, snelheid: 1.42, zicht: 8, plaats: 1,
+      val: { schade: 4, bereik: 0.75, tempo: 1.7, bonus: { ruiter: 14, schutter: 2 } }, pantser: { slag: 0, pijl: 2 },
+      uitleg: 'Goedkoop, kost geen goud. Vangt pijlen goed op en houdt straks ruiters tegen.',
+    },
+    boogschutter: {
+      naam: 'Boogschutter', meer: 'Boogschutters', groep: 'schutter', leger: true, kosten: { hout: 30, goud: 40 }, tijd: 20, leven: 30, snelheid: 1.4, zicht: 9, plaats: 1,
+      val: { schade: 5, bereik: 5.5, tempo: 1.9, pijl: true, bonus: { zwaard: 2 } }, pantser: { slag: 0, pijl: 0 },
+      uitleg: 'Schiet van een afstand. Sterk tegen knuppelaars, kwetsbaar van dichtbij.',
+    },
   },
+  gebouwPantser: { slag: 1, pijl: 4 },
+  gebouwZicht: 8,
+  reparatie: 0.5,              // volledig herstel kost dit deel van de bouwprijs
+  achtervolg: 9,               // zo ver gaat een soldaat uit zichzelf achter een vijand aan
+  verkenElke: 10,              // tikken tussen twee zichtberekeningen
 
   // maat = tegels in het vierkant; tijd = seconden voor een enkele bouwer.
   gebouwen: {
-    hof: { naam: 'Hof', kosten: { hout: 300, steen: 100 }, tijd: 110, leven: 1200, maat: 4, plaatsen: 8, inlever: ['voedsel', 'hout', 'steen', 'zilver'], traint: ['dorpeling'], uitleg: 'Het hart van je dorp. Traint dorpelingen, neemt alles in ontvangst.' },
+    hof: { naam: 'Hof', kosten: { hout: 300, steen: 100 }, tijd: 110, leven: 1200, maat: 4, plaatsen: 8, inlever: ['voedsel', 'hout', 'steen', 'goud'], traint: ['dorpeling'], val: { schade: 5, bereik: 7, tempo: 1.8, pijl: true, bonus: {} }, uitleg: 'Het hart van je dorp. Traint dorpelingen, neemt alles in ontvangst en schiet op vijanden.' },
     huis: { naam: 'Huis', kosten: { hout: 30 }, tijd: 18, leven: 300, maat: 2, plaatsen: 5, uitleg: 'Woonruimte voor 5 inwoners.' },
     houtloods: { naam: 'Houtloods', kosten: { hout: 80 }, tijd: 22, leven: 350, maat: 2, inlever: ['hout'], werkt: 'hout', uitleg: 'Inleverpunt voor hout. Zet hem vlak bij het bos.' },
     molen: { naam: 'Molen', kosten: { hout: 90 }, tijd: 24, leven: 350, maat: 2, inlever: ['voedsel'], werkt: 'voedsel', uitleg: 'Inleverpunt voor voedsel. Zet hem bij bessen of akkers.' },
-    mijnhut: { naam: 'Mijnhut', kosten: { hout: 80 }, tijd: 22, leven: 350, maat: 2, inlever: ['steen', 'zilver'], werkt: 'mijn', uitleg: 'Inleverpunt voor steen en zilver.' },
+    mijnhut: { naam: 'Mijnhut', kosten: { hout: 80 }, tijd: 22, leven: 350, maat: 2, inlever: ['steen', 'goud'], werkt: 'mijn', uitleg: 'Inleverpunt voor steen en goud.' },
     akker: { naam: 'Akker', kosten: { hout: 50 }, tijd: 10, leven: 100, maat: 3, plat: true, uitleg: 'Voedsel voor een boer. Zaait zichzelf opnieuw in voor 30 hout.' },
+    kazerne: { naam: 'Kazerne', kosten: { hout: 150 }, tijd: 32, leven: 700, maat: 3, traint: ['knuppelaar', 'speerdrager'], uitleg: 'Traint knuppelaars en speerdragers.' },
+    schietbaan: { naam: 'Schietbaan', kosten: { hout: 150 }, tijd: 32, leven: 650, maat: 3, traint: ['boogschutter'], uitleg: 'Traint boogschutters.' },
+    toren: { naam: 'Wachttoren', kosten: { hout: 60, steen: 100 }, tijd: 40, leven: 550, maat: 2, zicht: 11, val: { schade: 6, bereik: 8, tempo: 1.5, pijl: true, bonus: {} }, uitleg: 'Schiet op vijanden en ziet ver.' },
   },
   bouwlijst: ['huis', 'houtloods', 'molen', 'mijnhut', 'akker', 'hof'],
+  krijgslijst: ['kazerne', 'schietbaan', 'toren'],
   akkerHerzaai: { hout: 30 },
   extraBouwer: 0.6,            // elke volgende bouwer telt voor dit deel
   wachtrij: 5,
   bouwHelling: 1.0,            // grootste hoogteverschil onder een gebouw
 
+  // De computer speelt met dezelfde regels en grondstoffen; alleen zijn tempo en plannen verschillen.
+  niveaus: {
+    makkelijk: { naam: 'Makkelijk', denk: 3, dorpelingen: 18, eersteAanval: 600, golf: 5, groei: 2, pauze: 200, legerMax: 14, torens: 0, kazernes: 1 },
+    gewoon: { naam: 'Gewoon', denk: 1.5, dorpelingen: 34, eersteAanval: 480, golf: 13, groei: 5, pauze: 120, legerMax: 44, torens: 2, kazernes: 2 },
+  },
+
   // Startvoorraad rond elk hof: [soort, aantal, afstand van, tot]
   startBronnen: [
-    ['bes', 6, 7.5, 9], ['zilver', 5, 9.5, 12], ['steen', 4, 10, 13], ['schaap', 6, 4.2, 5.5],
+    ['bes', 6, 7.5, 9], ['goud', 5, 9.5, 12], ['steen', 4, 10, 13], ['schaap', 6, 4.2, 5.5],
     ['bosje', 16, 9, 12], ['bosje', 16, 9, 13],
   ],
-  verreBronnen: [['zilver', 5], ['steen', 5], ['bes', 5], ['schaap', 3], ['zilver', 4], ['schaap', 3]],
+  verreBronnen: [['goud', 5], ['steen', 5], ['bes', 5], ['schaap', 3], ['goud', 4], ['schaap', 3]],
 
   // Kaarttype "Beekdal": een rivier door het midden, voorden als oversteek.
   beekdal: {
@@ -598,6 +655,219 @@ class Padvinder {
 return { Padvinder };
 })();
 
+// ===== src/sim/gevecht.js =====
+const m6 = (() => {
+// Vechten, zicht en overwinning. Deze regels horen bij Spel (zie spel.js) en gelden voor mens en computer gelijk.
+const { BALANS } = m1;
+const { tegelVan } = m3;
+const { klem } = m4;
+
+const DT = 1 / BALANS.tikkenPerSeconde;
+const schijven = {}; // tegels binnen een straal, eenmalig berekend
+function schijf(r) { if (!schijven[r]) { const u = []; for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (a * a + b * b <= (r + 0.3) ** 2) u.push([a, b]); schijven[r] = u; } return schijven[r]; }
+
+const gevecht = {
+  doelwit(id) { return this.eenheden.get(id) || this.gebouwen.get(id) || null; },
+  isGebouw(d) { return d.maat !== undefined; },
+  afstandTot(x, z, d) { if (!this.isGebouw(d)) return Math.max(0, Math.hypot(d.x - x, d.z - z) - 0.22); const a = klem(x, d.i, d.i + d.maat), b = klem(z, d.j, d.j + d.maat); return Math.hypot(a - x, b - z); },
+  valVan(d) { return (this.isGebouw(d) ? BALANS.gebouwen : BALANS.eenheden)[d.soort].val; },
+
+  // ---------- Zicht ----------
+  werkZichtBij() {
+    const N = this.N; for (const s of this.spelers) { if (!s.actief) continue; const z = s.zicht; for (let t = 0; t < z.length; t++) if (z[t] === 2) z[t] = 1; }
+    const kijk = (s, x, y, r) => { const z = this.spelers[s].zicht, i = Math.floor(x), j = Math.floor(y); for (const [a, b] of schijf(r)) { const p = i + a, q = j + b; if (p >= 0 && q >= 0 && p < N && q < N) z[q * N + p] = 2; } };
+    for (const e of this.eenheden.values()) kijk(e.speler, e.x, e.z, BALANS.eenheden[e.soort].zicht);
+    for (const g of this.gebouwen.values()) kijk(g.speler, g.x, g.z, g.bouw < 1 ? 3 : BALANS.gebouwen[g.soort].plat ? 4 : BALANS.gebouwen[g.soort].zicht ?? BALANS.gebouwZicht);
+  },
+  ziet(s, x, z) { if (!this.mist) return 2; const t = tegelVan(this.kaart, x, z); return t < 0 ? 0 : this.spelers[s].zicht[t]; },
+  zietDing(s, d) { if (!this.isGebouw(d)) return this.ziet(s, d.x, d.z) === 2; let m = 0; this.tegels(d, (t) => { m = Math.max(m, this.mist ? this.spelers[s].zicht[t] : 2); }); return m >= 1; },
+
+  // ---------- Vijanden zoeken ----------
+  zoekVijand(s, x, z, r, { gebouwen = false } = {}) {
+    let best = null, bd = r; for (const e of this.eenheden.values()) { if (e.speler === s) continue; const d = this.afstandTot(x, z, e) + (BALANS.eenheden[e.soort].leger ? 0 : 1.5); if (d < bd && this.ziet(s, e.x, e.z) === 2) { bd = d; best = e; } }
+    if (best || !gebouwen) return best;
+    bd = r; for (const g of this.gebouwen.values()) { if (g.speler === s) continue; const d = this.afstandTot(x, z, g) + (g.soort === 'akker' ? 6 : BALANS.gebouwen[g.soort].val ? -1.5 : 0); if (d < bd && this.zietDing(s, g)) { bd = d; best = g; } } return best;
+  },
+  geefVal(e, doel, extra = {}) { this.geefTaak(e, { soort: 'val', doel: doel.id, ...extra }); },
+
+  // Soldaten zonder werk letten zelf op; wie wordt geraakt, slaat terug.
+  letOp(e) {
+    if (!BALANS.eenheden[e.soort].leger || (this.tik + e.id) % 8) return false;
+    const V = BALANS.eenheden[e.soort].val, v = this.zoekVijand(e.speler, e.x, e.z, Math.max(6.5, V.bereik + 1)); if (!v) return false;
+    this.geefVal(e, v, { uitZichzelf: true, post: [e.x, e.z] }); return true;
+  },
+  oprukStap(e, k) {
+    if ((this.tik + e.id) % 8 === 0) { const v = this.zoekVijand(e.speler, e.x, e.z, 7.5, { gebouwen: true }); if (v) { this.geefVal(e, v, { verder: [k.x, k.z] }); return; } }
+    if (k.fase === 'heen') { let t = tegelVan(this.kaart, k.x, k.z); if (t < 0 || !this.vrij(t)) t = this.dichtsteVrij(k.x, k.z, 30); if (t < 0) { e.taak = null; return; } this.zoekPad(e, t); k.fase = 'loopt'; }
+    if (this.loop(e)) { e.taak = null; e.pad = null; }
+  },
+  naVal(e, k) {
+    this.laatLos(e); e.pad = null; e.taak = null; const V = BALANS.eenheden[e.soort];
+    if (V.leger) { const v = this.zoekVijand(e.speler, e.x, e.z, 7.5, { gebouwen: !!k.verder || k.gebouw }); if (v && (!k.post || Math.hypot(v.x - k.post[0], v.z - k.post[1]) < BALANS.achtervolg)) { this.geefVal(e, v, { verder: k.verder, uitZichzelf: k.uitZichzelf, post: k.post, gebouw: k.gebouw }); return; } }
+    if (k.verder) this.geefTaak(e, { soort: 'opruk', x: k.verder[0], z: k.verder[1] });
+    else if (k.post && Math.hypot(e.x - k.post[0], e.z - k.post[1]) > 1.5) this.geefTaak(e, { soort: 'loop', x: k.post[0], z: k.post[1] });
+    else if (k.werk) { if (k.werk.soort === 'verzamel' && this.bron(k.werk.doel)) this.geefVerzamel(e, k.werk.doel); }
+  },
+  valStap(e, k) {
+    const d = this.doelwit(k.doel), E = BALANS.eenheden[e.soort], V = E.val; if (e.klok > 0) e.klok -= DT;
+    if (!d || d.speler === e.speler || !this.zietDing(e.speler, d)) return this.naVal(e, k);
+    const gb = this.isGebouw(d); if (gb) k.gebouw = true;
+    if (k.uitZichzelf && k.post && Math.hypot(e.x - k.post[0], e.z - k.post[1]) > BALANS.achtervolg) { k.uitZichzelf = false; return this.naVal(e, { post: k.post }); }
+    // Een oprukkende soldaat die een gebouw sloopt, verdedigt zich eerst tegen mensen.
+    if (gb && E.leger && !k.bevel && (this.tik + e.id) % 10 === 0) { const v = this.zoekVijand(e.speler, e.x, e.z, 5); if (v) { this.geefVal(e, v, { verder: k.verder, uitZichzelf: k.uitZichzelf, post: k.post, gebouw: true }); return; } }
+    const af = this.afstandTot(e.x, e.z, d);
+    // Rond een gebouw of in het gedrang mag een slag iets verder reiken.
+    if (k.fase === 'jaagt' && af < 1.4 && (!e.pad || !e.pad.length)) k.dicht = true;
+    if (af <= V.bereik + (gb ? 0.45 : k.dicht ? 0.9 : 0) + (k.fase === 'slaat' ? 0.15 : 0)) {
+      if (k.fase !== 'slaat') { k.fase = 'slaat'; e.pad = null; if (!(e.klok > 0)) e.klok = V.tempo; e.sloeg = false; }
+      this.draai(e, Math.atan2(d.x - e.x, d.z - e.z), 0.35); e.werk = 'val';
+      if (!e.sloeg && e.klok <= V.tempo * 0.5) { e.sloeg = true; if (V.pijl) this.schiet(e, d, V); else this.raak(d, V, e); }
+      if (e.klok <= 0) { e.klok = V.tempo; e.sloeg = false; }
+      return;
+    }
+    e.werk = null;
+    const verplaatst = k.tx === undefined || Math.hypot(d.x - k.tx, d.z - k.tz) > (af > 6 ? 2 : 0.6);
+    if (k.fase !== 'jaagt' || (verplaatst && this.tik >= (k.weer || 0)) || !e.pad || !e.pad.length) {
+      if (k.fase === 'jaagt' && this.tik < (k.weer || 0)) { this.loop(e); return; }
+      k.fase = 'jaagt'; k.tx = d.x; k.tz = d.z; k.weer = this.tik + 12 + (e.id % 5); let ok;
+      if (V.bereik > 2 && this.pv.zichtlijn(e.x, e.z, gb ? d.i + d.maat / 2 + (e.x < d.x ? -d.maat / 2 - 0.4 : d.maat / 2 + 0.4) : d.x, gb ? d.j + d.maat / 2 : d.z, this.vrij)) { this.laatLos(e); e.pad = [[d.x, d.z]]; e.padNr = this.bouwNr; ok = true; }
+      else if (gb) ok = this.naarRand(e, d.x, d.z, d.maat);
+      else { this.laatLos(e); const a = Math.atan2(e.x - d.x, e.z - d.z) + ((e.id % 5) - 2) * 0.45, x = d.x + Math.sin(a) * 0.45, z = d.z + Math.cos(a) * 0.45, t = tegelVan(this.kaart, x, z); if (t >= 0 && this.vrij(t)) { if (af < 5 && this.pv.zichtlijn(e.x, e.z, x, z, this.vrij)) { e.pad = [[x, z]]; e.padNr = this.bouwNr; ok = true; } else ok = this.zoekPad(e, t, x, z); } else { const q = tegelVan(this.kaart, d.x, d.z); ok = this.vrij(q) ? this.zoekPad(e, q, d.x, d.z) : this.zoekPad(e, this.dichtsteVrij(d.x, d.z)); } }
+      if (!ok) { k.mis = (k.mis || 0) + 1; if (k.mis > 3) { e.wacht = 0.8; return this.naVal(e, { ...k, verder: k.verder, post: null }); } } else k.mis = 0;
+    }
+    this.loop(e);
+  },
+
+  // ---------- Schade ----------
+  schiet(van, d, V) {
+    const h = this.isGebouw(van) ? (van.soort === 'toren' ? 2.6 : 2.3) : 0.75, af = Math.hypot(d.x - van.x, d.z - van.z), p = { x: van.x, z: van.z, h, nx: d.x, nz: d.z, nh: this.isGebouw(d) ? 0.7 : 0.45, doel: d.id, van: van.id, speler: van.speler, t: 0, duur: Math.max(0.12, af / 9), V: { schade: V.schade, pijl: true, bonus: V.bonus } }; this.pijlen.push(p);
+  },
+  pijlStap() { if (!this.pijlen.length) return; for (const p of this.pijlen) { p.t += DT; const d = this.eenheden.get(p.doel); if (d) { p.nx = d.x; p.nz = d.z; } if (p.t >= p.duur) { const q = this.doelwit(p.doel); if (q) this.raak(q, p.V, this.doelwit(p.van), p.speler); } } this.pijlen = this.pijlen.filter((p) => p.t < p.duur); },
+  raak(d, V, van, speler = van?.speler) {
+    const gb = this.isGebouw(d), B = (gb ? BALANS.gebouwen : BALANS.eenheden)[d.soort], P = gb ? BALANS.gebouwPantser : B.pantser, S = this.spelers[d.speler];
+    const n = Math.max(1, V.schade + (V.bonus[gb ? 'gebouw' : B.groep] || 0) - (V.pijl ? P.pijl : P.slag)); d.leven -= n; d.geraakt = this.tik; this.gebeurtenissen.push({ soort: 'raak', d, pijl: V.pijl });
+    if (S.alarm === undefined || this.tik - S.alarm > 400) this.meldingen.push({ speler: d.speler, tekst: gb ? `Je ${B.naam} wordt aangevallen!` : B.leger ? 'Je soldaten vechten!' : 'Je dorpelingen worden aangevallen!', x: d.x, z: d.z, alarm: true }); S.alarm = this.tik;
+    if (d.leven <= 0) { const T = this.spelers[speler]; if (gb) { if (T) T.telling.verwoest++; S.telling.kwijt++; this.haalWeg(d, true); } else { if (T) T.telling.verslagen++; S.telling.gevallen++; this.sterf(d); } return; }
+    if (!gb && van && !this.isGebouw(van) && d.speler !== van.speler) {
+      if (B.leger ? !d.taak || (d.taak.soort === 'val' && this.isGebouw(this.doelwit(d.taak.doel) || {}) && !d.taak.bevel) : !d.taak) this.geefVal(d, van, { uitZichzelf: true, post: d.taak?.post || [d.x, d.z], verder: d.taak?.verder });
+      else if (!B.leger && d.taak.soort !== 'val' && d.taak.soort !== 'loop' && this.afstandTot(d.x, d.z, van) < 1.2) this.geefVal(d, van, { werk: d.taak, post: [d.x, d.z], uitZichzelf: true });
+    }
+  },
+  sterf(e) { this.laatLos(e); this.eenheden.delete(e.id); this.spelers[e.speler].bevolking -= BALANS.eenheden[e.soort].plaats; this.gebeurtenissen.push({ soort: 'dood', e: { ...e, pad: null, taak: null } }); },
+  gebouwVal(g) {
+    const V = BALANS.gebouwen[g.soort].val; if (!V || g.bouw < 1) return; if (g.klok > 0) { g.klok -= DT; return; } if ((this.tik + g.id) % 5) return;
+    const v = this.zoekVijand(g.speler, g.x, g.z, V.bereik); if (v) { this.schiet(g, v, V); g.klok = V.tempo; }
+  },
+
+  // ---------- Einde ----------
+  heeftVerloren(s) {
+    for (const g of this.gebouwen.values()) if (g.speler === s && g.soort === 'hof' && g.bouw >= 1) return false;
+    for (const e of this.eenheden.values()) if (e.speler === s && BALANS.eenheden[e.soort].leger) return false; return true;
+  },
+  toetsEinde() { if (this.uitslag || !this.spelers[1].actief) return; for (const s of this.spelers) if (this.heeftVerloren(s.nr)) { this.beslis(1 - s.nr); return; } },
+  beslis(winnaar, reden = 'verslagen') { this.uitslag = { winnaar, reden, tik: this.tik }; this.gebeurtenissen.push({ soort: 'einde' }); },
+};
+
+return { gevecht };
+})();
+
+// ===== src/sim/tegenstander.js =====
+const m7 = (() => {
+// De computertegenstander. Hij ziet alleen wat zijn eigen mensen zien en geeft dezelfde opdrachten als een speler.
+const { BALANS } = m1;
+
+class Tegenstander {
+  constructor(spel, nr, niveau) { Object.assign(this, { spel, nr, niveau, B: BALANS.niveaus[niveau] }); this.g = { golf: 0, laatste: 0, geduld: {} }; }
+  mijn(m) { return [...m.values()].filter((o) => o.speler === this.nr); }
+  doe(o) { return this.spel.opdracht({ speler: this.nr, ...o }); }
+
+  stap() {
+    const s = this.spel; if (s.uitslag || s.tik % Math.round(this.B.denk * BALANS.tikkenPerSeconde)) return;
+    const w = this.mijn(s.eenheden), geb = this.mijn(s.gebouwen), hof = geb.find((g) => g.soort === 'hof' && g.bouw >= 1), P = s.spelers[this.nr], tijd = s.tik / BALANS.tikkenPerSeconde;
+    const dorp = w.filter((e) => e.soort === 'dorpeling'), leger = w.filter((e) => BALANS.eenheden[e.soort].leger), midden = hof || geb.find((g) => g.soort !== 'akker') || s.kaart.starts[this.nr];
+    this.economie(dorp, geb, midden, P, tijd); this.training(dorp, leger, geb, hof, P, tijd); this.krijg(leger, geb, midden, tijd, dorp);
+  }
+
+  // Zoekt een bouwplek in kringen rond een punt, met ruimte ertussen voor paden.
+  plek(soort, x, z, van, max = 17) {
+    const s = this.spel, m = BALANS.gebouwen[soort].maat, ruim = BALANS.gebouwen[soort].plat ? 0 : 1;
+    for (let r = van; r < max; r += 0.9) { const a0 = (s.tik % 97) / 97 * 6.283; for (let a = 0; a < 20; a++) {
+      const h = a0 + a / 20 * 6.283, i = Math.round(x + Math.cos(h) * r - m / 2), j = Math.round(z + Math.sin(h) * r - m / 2); if (!s.toets(soort, i, j, this.nr).ok) continue; let ok = true;
+      // Houd een vrije ring rond elk gebouw, zodat niemand wordt ingesloten. Inleverpunten mogen tegen bos of rots staan.
+      if (ruim) { let dicht = 0; for (let b = -1; b <= m; b++) for (let c = -1; c <= m; c++) { const q = (j + b) * s.N + i + c; if (b < 0 || c < 0 || b === m || c === m) { if (s.gebouwen.has(s.op[q])) dicht += 9; else if (!s.vrij(q)) dicht++; } } ok = dicht <= (BALANS.gebouwen[soort].werkt ? 4 : 0); } if (ok) return { i, j };
+    } } return null;
+  }
+  bouw(soort, x, z, van, wie, max) { if (!this.spel.kanBetalen(this.nr, BALANS.gebouwen[soort].kosten)) return false; const p = this.plek(soort, x, z, van, max); return !!p && !this.doe({ doe: 'plaats', gebouw: soort, ...p, wie }).fout; }
+  bron(e, soorten, x = e.x, z = e.z, r = 34) { return this.spel.dichtsteBron(e, soorten, x, z, r); }
+
+  economie(dorp, geb, hof, P, tijd) {
+    if (!dorp.length) return; const s = this.spel, B = this.B, tel = (q) => geb.filter((g) => g.soort === q).length, v = P.voorraad, soort = { bes: 'voedsel', schaap: 'voedsel', akker: 'voedsel', boom: 'hout', goud: 'goud', steen: 'steen' };
+    const nu = { voedsel: 0, hout: 0, goud: 0, steen: 0 }; for (const e of dorp) if (e.taak?.soort === 'verzamel') nu[soort[e.taak.bij]]++;
+    // Ingesloten geraakt? Dan gaat het dichtstbijzijnde huis tegen de vlakte.
+    const opgesloten = dorp.filter((e) => !e.taak && e.stil > 25); if (opgesloten.length > 1) { const e = opgesloten[0], h = geb.filter((g) => g.soort !== 'hof' && g.soort !== 'akker').sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z))[0]; if (h && Math.hypot(h.x - e.x, h.z - e.z) < 6) { this.doe({ doe: 'sloop', gebouw: h.id }); return; } }
+    const doel = tijd < 150 ? { voedsel: 0.55, hout: 0.45, goud: 0, steen: 0 } : { voedsel: 0.44, hout: 0.32, goud: 0.19, steen: B.torens ? 0.05 : 0 };
+    const nood = () => Object.keys(doel).filter((k) => doel[k]).sort((a, b) => nu[a] / doel[a] - nu[b] / doel[b])[0];
+    // Onaf werk eerst: wat begonnen is, wordt afgebouwd of hersteld.
+    const vrij = dorp.filter((e) => !e.taak), dichtbij = (x, z) => [...dorp].filter((e) => e.taak?.soort !== 'bouw' && e.taak?.soort !== 'val').sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+    const bezig = geb.filter((g) => g.bouw < 1); for (const g of [...bezig, ...geb.filter((q) => q.bouw >= 1 && q.leven < BALANS.gebouwen[q.soort].leven * 0.7 && s.tik - (q.geraakt || 0) > 200)]) if (!dorp.some((e) => e.taak?.soort === 'bouw' && e.taak.doel === g.id)) { const e = dichtbij(g.x, g.z)[0]; if (e) this.doe({ doe: 'bouw', wie: [e.id], doel: g.id }); }
+    const w = (x, z, n = 1) => dichtbij(x, z).slice(0, n).map((e) => e.id);
+    if (!bezig.length) {
+      const kz = tel('kazerne'), sb = tel('schietbaan'), n = dorp.length;
+      if (!tel('hof')) { if (this.bouw('hof', hof.x, hof.z, 0, w(hof.x, hof.z, 4))) return; }
+      if (P.ruimte - P.bevolking < 4 + kz * 2 && P.ruimte < BALANS.begin.maxBevolking && this.bouw('huis', hof.x, hof.z, 5, w(hof.x, hof.z))) return;
+      const bij = (g, k, r) => { const e = dichtbij(hof.x, hof.z)[0]; if (!e) return false; const ref = this.bron(e, k, hof.x, hof.z, r), b = ref != null && s.bron(ref); if (!b || geb.some((q) => (q.soort === g || q.soort === 'hof') && Math.hypot(q.x - b.x, q.z - b.z) < 6)) return false; return this.bouw(g, b.x, b.z, 1.5, w(b.x, b.z), 5); };
+      if (n >= 6 && tel('houtloods') < 1 + n / 16 && bij('houtloods', ['boom'], 26)) return;
+      if (n >= 9 && tijd > 140 && tel('mijnhut') < 2 && bij('mijnhut', ['goud'], 26)) return;
+      if (n >= 9 && !tel('molen') && bij('molen', ['bes'], 22)) return;
+      if (n >= 9 && !kz && this.bouw('kazerne', hof.x, hof.z, 6, w(hof.x, hof.z, 2))) return;
+      if (n >= 13 && kz && !sb && tijd > 240 && this.bouw('schietbaan', hof.x, hof.z, 6, w(hof.x, hof.z, 2))) return;
+      if (tel('toren') < B.torens && tijd > 420 && v.hout > 200 && this.bouw('toren', hof.x + (s.N / 2 - hof.x) * 0.12, hof.z + (s.N / 2 - hof.z) * 0.12, 3, w(hof.x, hof.z, 2))) return;
+      if (kz < B.kazernes && v.hout > 230 && n > 18 && this.bouw('kazerne', hof.x, hof.z, 6, w(hof.x, hof.z, 2))) return;
+    }
+    const werk = (e, k) => {
+      let r = k === 'voedsel' ? this.bron(e, ['bes', 'schaap'], hof.x, hof.z, 17) ?? this.bron(e, ['akker'], hof.x, hof.z, 24) : this.bron(e, [k === 'hout' ? 'boom' : k], hof.x, hof.z, 30);
+      if (k === 'voedsel' && r == null) { if (v.hout >= 50 && this.bouw('akker', hof.x, hof.z, 3.5, [e.id], 13)) { nu.voedsel++; return; } if (v.hout < 50) r = this.bron(e, ['boom'], hof.x, hof.z, 30); }
+      r ??= this.bron(e, ['boom'], hof.x, hof.z, 40) ?? this.bron(e, ['bes', 'schaap', 'goud', 'steen'], e.x, e.z, 60); if (r != null) { this.doe({ doe: 'verzamel', wie: [e.id], doel: r }); nu[k]++; }
+    };
+    for (const e of vrij) werk(e, nood());
+    // Af en toe wisselt een dorpeling van werk om in balans te blijven.
+    if (!vrij.length && dorp.length > 6) { const op = Object.keys(doel).sort((a, b) => nu[b] / (doel[b] || 0.001) - nu[a] / (doel[a] || 0.001))[0], k = nood(); if (nu[op] - doel[op] * dorp.length > 1.5 && k !== op) { const e = dorp.find((q) => q.taak?.soort === 'verzamel' && soort[q.taak.bij] === op && !q.lading); if (e) { nu[op]--; werk(e, k); } } }
+  }
+
+  training(dorp, leger, geb, hof, P, tijd) {
+    const B = this.B, klaar = geb.filter((g) => g.bouw >= 1);
+    if (hof && dorp.length + hof.rij.length < B.dorpelingen && hof.rij.length < 2) this.doe({ doe: 'train', gebouw: hof.id, soort: 'dorpeling' });
+    if (tijd < 170 || leger.length >= B.legerMax || (dorp.length < 9 && tijd < 400)) return;
+    for (const g of klaar) {
+      if (g.rij.length >= 2) continue;
+      if (g.soort === 'kazerne') { const kn = leger.filter((e) => e.soort === 'knuppelaar').length, sp = leger.filter((e) => e.soort === 'speerdrager').length; const eerst = kn <= sp * 1.5 ? 'knuppelaar' : 'speerdrager'; if (this.doe({ doe: 'train', gebouw: g.id, soort: eerst }).fout && P.voorraad.goud < 20) this.doe({ doe: 'train', gebouw: g.id, soort: 'speerdrager' }); }
+      else if (g.soort === 'schietbaan') this.doe({ doe: 'train', gebouw: g.id, soort: 'boogschutter' });
+    }
+  }
+
+  krijg(leger, geb, hof, tijd, dorp) {
+    const s = this.spel, B = this.B, M = this.g;
+    // Verdedigen gaat voor: vijanden dicht bij eigen gebouwen.
+    let v = null; for (const e of s.eenheden.values()) if (e.speler !== this.nr && s.ziet(this.nr, e.x, e.z) === 2 && geb.some((g) => Math.hypot(g.x - e.x, g.z - e.z) < 9)) { if (!v || BALANS.eenheden[e.soort].leger) v = e; }
+    if (v) { for (const e of leger) if (!e.taak || (e.taak.soort === 'opruk' && Math.hypot(e.x - hof.x, e.z - hof.z) < 25) || e.taak.soort === 'loop') this.doe({ doe: 'opruk', wie: [e.id], x: v.x, z: v.z }); if (leger.length < 3 && dorp.length > 4) for (const e of dorp.filter((q) => q.taak?.soort !== 'val' && Math.hypot(q.x - v.x, q.z - v.z) < 7).slice(0, 5)) this.doe({ doe: 'val', wie: [e.id], doel: v.id }); return; }
+    const thuis = leger.filter((e) => !e.taak), nodig = Math.min(B.golf + M.golf * B.groei, B.legerMax - 1);
+    if (tijd >= B.eersteAanval && tijd - M.laatste >= B.pauze && thuis.length >= nodig) { M.golf++; M.laatste = tijd; const d = this.doelwit(hof), f = Math.max(0.4, 1 - 20 / Math.hypot(d.x - hof.x, d.z - hof.z)), t = s.dichtsteVrij(hof.x + (d.x - hof.x) * f, hof.z + (d.z - hof.z) * f, 30);
+      // Eerst samenkomen op enige afstand, dan samen aanvallen.
+      M.mars = { x: t % s.N + 0.5, z: ((t / s.N) | 0) + 0.5, wie: thuis.map((e) => e.id), tot: tijd + 75, dx: d.x, dz: d.z }; this.doe({ doe: 'opruk', wie: M.mars.wie, x: M.mars.x, z: M.mars.z }); return; }
+    if (M.mars) { const w = leger.filter((e) => M.mars.wie.includes(e.id)), er = w.filter((e) => Math.hypot(e.x - M.mars.x, e.z - M.mars.z) < 5); if (!w.length) M.mars = null; else if (er.length >= w.length * 0.85 || tijd > M.mars.tot) { this.doe({ doe: 'opruk', wie: w.map((e) => e.id), x: M.mars.dx, z: M.mars.dz }); M.mars = null; } return; }
+    // Wie ver weg stilstaat, zoekt verder of komt naar huis.
+    const ver = thuis.filter((e) => Math.hypot(e.x - hof.x, e.z - hof.z) > 22); if (ver.length) { if (ver.length >= 3) { const d = this.doelwit(ver[0]); this.doe({ doe: 'opruk', wie: ver.map((e) => e.id), x: d.x, z: d.z }); } else this.doe({ doe: 'loop', wie: ver.map((e) => e.id), x: hof.x + 4, z: hof.z + 4 }); }
+  }
+  // Bekende vijandelijke gebouwen eerst; anders de plek waar de ander volgens de kaart moet wonen, daarna rondzoeken.
+  doelwit(bij) {
+    const s = this.spel; let b = null, bd = 1e9; for (const g of s.gebouwen.values()) if (g.speler !== this.nr && s.zietDing(this.nr, g)) { const d = Math.hypot(g.x - bij.x, g.z - bij.z) + (g.soort === 'hof' ? -8 : g.soort === 'akker' ? 12 : 0); if (d < bd) { bd = d; b = g; } } if (b) return b;
+    const st = s.kaart.starts[1 - this.nr]; if (!s.ziet(this.nr, st.x, st.z)) return st; const N = s.N; for (let p = 0; p < 40; p++) { const x = 4 + s.rng() * (N - 8), z = 4 + s.rng() * (N - 8), t = Math.floor(z) * N + Math.floor(x); if (s.vrij(t) && (p > 25 || !s.spelers[this.nr].zicht[t])) return { x, z }; } return st;
+  }
+}
+
+return { Tegenstander };
+})();
+
 // ===== src/sim/spel.js =====
 const m2 = (() => {
 // Het spel zelf: alle regels, zonder beeld. Loopt in vaste tikken en is volledig herhaalbaar.
@@ -605,20 +875,24 @@ const { BALANS } = m1;
 const { maakKaart, hoogteOpKaart, tegelVan, GROND, BOOMNAAM } = m3;
 const { maakRng, klem } = m4;
 const { Padvinder } = m5;
+const { gevecht } = m6;
+const { Tegenstander } = m7;
 
 const DT = 1 / BALANS.tikkenPerSeconde;
-const SOORTEN = ['voedsel', 'hout', 'steen', 'zilver'];
+const SOORTEN = ['voedsel', 'hout', 'steen', 'goud'];
 const TWEEPI = Math.PI * 2;
+const maakTelling = () => ({ getraind: 0, gevallen: 0, verslagen: 0, gebouwd: 0, verwoest: 0, kwijt: 0, top: 0 });
 
 class Spel {
-  constructor({ kiem = 1, tegels = 96, leeg = false } = {}) {
+  constructor({ kiem = 1, tegels = 96, leeg = false, tegenstander = null, mist = false } = {}) {
     this.kiem = kiem; this.kaart = maakKaart({ kiem, tegels }); this.N = tegels; this.tik = 0; this.volgId = 1; this.zaad = kiem >>> 0;
-    this.pv = new Padvinder(tegels); this.meldingen = []; this.bouwNr = 0; this.gebeurtenissen = [];
+    this.pv = new Padvinder(tegels); this.meldingen = []; this.bouwNr = 0; this.pijlen = []; this.uitslag = null; this.mist = mist; this.gebeurtenissen = [];
     this.eenheden = new Map(); this.gebouwen = new Map(); this.bronnen = new Map();
     this.op = new Int32Array(tegels * tegels);       // gebouw of bron op een tegel
     this.boomHout = new Float32Array(this.kaart.bomen.length).fill(BALANS.bronnen.boom.aantal);
     this.werkplek = new Map();                        // tegel -> eenheid die daar staat te werken
-    this.spelers = this.kaart.starts.map((s, i) => ({ nr: i, voorraad: Object.fromEntries(SOORTEN.map((k) => [k, BALANS.begin[k]])), verzameld: Object.fromEntries(SOORTEN.map((k) => [k, 0])), bevolking: 0, ruimte: 0, actief: i === 0 }));
+    this.spelers = this.kaart.starts.map((s, i) => ({ nr: i, voorraad: Object.fromEntries(SOORTEN.map((k) => [k, BALANS.begin[k]])), verzameld: Object.fromEntries(SOORTEN.map((k) => [k, 0])), bevolking: 0, ruimte: 0, actief: i === 0 || !!tegenstander, telling: maakTelling(), zicht: new Uint8Array(tegels * tegels) }));
+    this.niveau = tegenstander; this.ai = tegenstander ? new Tegenstander(this, 1, tegenstander) : null;
     this.vrij = (t) => this.kaart.vrij[t] === 1 && this.op[t] <= 0;
     if (leeg) return;
     for (const b of this.kaart.bronnen) this.zetBron(b.soort, b.x, b.z, b.draai);
@@ -628,6 +902,7 @@ class Spel {
       for (let k = 0; k < BALANS.begin.dorpelingen; k++) this.zetEenheid('dorpeling', s.nr, i + 0.8 + k * 0.8, j + m + 0.8 + (k % 2) * 0.5);
       hof.hoofd = true;
     }
+    this.werkZichtBij();
   }
   rng() { this.zaad = (this.zaad + 0x6D2B79F5) >>> 0; return maakRng(this.zaad)(); }
 
@@ -639,11 +914,11 @@ class Spel {
     this.bronnen.set(b.id, b); this.pv.gebiedOud = true; return b;
   }
   zetEenheid(soort, speler, x, z) {
-    const B = BALANS.eenheden[soort], e = { id: this.volgId++, soort, speler, x, z, px: x, pz: z, kijk: Math.PI / 4, leven: B.leven, pad: null, taak: null, lading: null, werk: null, anim: this.rng() * 10, vrouw: this.volgId % 2 === 0, stil: 0 };
-    this.eenheden.set(e.id, e); this.spelers[speler].bevolking += B.plaats; return e;
+    const B = BALANS.eenheden[soort], e = { id: this.volgId++, soort, speler, x, z, px: x, pz: z, kijk: speler ? -Math.PI * 0.75 : Math.PI / 4, klok: 0, leven: B.leven, pad: null, taak: null, lading: null, werk: null, anim: this.rng() * 10, vrouw: this.volgId % 2 === 0, stil: 0 };
+    this.eenheden.set(e.id, e); const S = this.spelers[speler]; S.bevolking += B.plaats; S.telling.top = Math.max(S.telling.top, S.bevolking); return e;
   }
   zetGebouw(soort, speler, i, j, klaar = false) {
-    const B = BALANS.gebouwen[soort], g = { id: this.volgId++, soort, speler, i, j, maat: B.maat, x: i + B.maat / 2, z: j + B.maat / 2, bouw: klaar ? 1 : 0, leven: klaar ? B.leven : 1, rij: [], punt: null };
+    const B = BALANS.gebouwen[soort], g = { id: this.volgId++, soort, speler, i, j, maat: B.maat, x: i + B.maat / 2, z: j + B.maat / 2, bouw: klaar ? 1 : 0, leven: klaar ? B.leven : 1, rij: [], punt: null, klok: 0 };
     this.gebouwen.set(g.id, g); this.tegels(g, (t) => { this.op[t] = B.plat ? -g.id : g.id; });
     this.pv.gebiedOud = true; this.bouwNr++; if (klaar) this.gebouwKlaar(g, true);
     // Wie op de bouwplaats staat, stapt opzij.
@@ -668,7 +943,7 @@ class Spel {
     const B = BALANS.gebouwen[g.soort]; g.bouw = 1; g.leven = B.leven;
     if (B.plaatsen) this.spelers[g.speler].ruimte += B.plaatsen;
     if (g.soort === 'akker') g.rest = BALANS.bronnen.akker.aantal;
-    if (!stil) this.gebeurtenissen.push({ soort: 'klaar', g });
+    if (!stil) { this.spelers[g.speler].telling.gebouwd++; this.gebeurtenissen.push({ soort: 'klaar', g }); }
   }
 
   kanBetalen(s, k) { return Object.entries(k).every(([a, b]) => this.spelers[s].voorraad[a] >= b); }
@@ -676,12 +951,12 @@ class Spel {
   betaal(s, k, terug = 1) { for (const [a, b] of Object.entries(k)) this.spelers[s].voorraad[a] -= b * terug; }
 
   // Mag een gebouw hier staan? Geeft per tegel goed of fout, plus een reden.
-  toets(soort, i, j) {
+  toets(soort, i, j, speler = 0) {
     const m = BALANS.gebouwen[soort].maat, N = this.N, uit = []; let ok = true, reden = '', lo = 1e9, hi = -1e9;
     for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) {
       const x = i + a, z = j + b, t = z * N + x, in_ = x >= 1 && z >= 1 && x < N - 1 && z < N - 1; let goed = in_;
       if (in_) {
-        const g = this.kaart.grond[t]; if (g === GROND.DIEP || g === GROND.ONDIEP) { goed = false; reden = reden || 'Niet in het water'; }
+        const g = this.kaart.grond[t]; if (this.mist && !this.spelers[speler].zicht[t]) { goed = false; reden = reden || 'Hier ben je nog niet geweest'; } else if (g === GROND.DIEP || g === GROND.ONDIEP) { goed = false; reden = reden || 'Niet in het water'; }
         else if (!this.kaart.vrij[t] || this.op[t]) { goed = false; reden = reden || 'Hier staat al iets'; }
         for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const h = hoogteOpKaart(this.kaart, x + p, z + q); lo = Math.min(lo, h); hi = Math.max(hi, h); }
       } else reden = 'Buiten de kaart';
@@ -695,34 +970,38 @@ class Spel {
   opdracht(o) {
     const s = o.speler ?? 0, wie = (o.wie || []).map((id) => this.eenheden.get(id)).filter((e) => e && e.speler === s);
     if (o.doe === 'loop') this.loopGroep(wie, o.x, o.z);
-    else if (o.doe === 'verzamel') for (const e of wie) this.geefVerzamel(e, o.doel);
-    else if (o.doe === 'bouw') for (const e of wie) this.geefTaak(e, { soort: 'bouw', doel: o.doel });
+    else if (o.doe === 'verzamel') for (const e of wie) { if (e.soort === 'dorpeling') this.geefVerzamel(e, o.doel); }
+    else if (o.doe === 'val') { const d = this.doelwit(o.doel); if (d && d.speler !== s && this.zietDing(s, d)) for (const e of wie) this.geefVal(e, d, { bevel: true, post: null }); }
+    else if (o.doe === 'opruk') this.loopGroep(wie, o.x, o.z, 'opruk');
+    else if (o.doe === 'geefOp') { if (!this.uitslag && this.spelers[1].actief) this.beslis(1 - s, 'opgegeven'); }
+    else if (o.doe === 'bouw') for (const e of wie) { if (e.soort === 'dorpeling') this.geefTaak(e, { soort: 'bouw', doel: o.doel }); }
     else if (o.doe === 'lever') for (const e of wie) if (e.lading) this.geefTaak(e, { soort: 'lever', doel: o.doel });
     else this.loopGroep([e], o.x ?? e.x, o.z ?? e.z);
     else if (o.doe === 'stop') for (const e of wie) { this.laatLos(e); e.taak = null; e.pad = null; }
     else if (o.doe === 'plaats') {
-      const B = BALANS.gebouwen[o.gebouw], t = this.toets(o.gebouw, o.i, o.j); if (!t.ok) return { fout: t.reden };
+      const B = BALANS.gebouwen[o.gebouw], t = this.toets(o.gebouw, o.i, o.j, s); if (!t.ok) return { fout: t.reden };
       const te = this.tekort(s, B.kosten); if (te.length) return { fout: 'Niet genoeg ' + te.join(' en ') };
       this.betaal(s, B.kosten); const g = this.zetGebouw(o.gebouw, s, o.i, o.j);
-      for (const e of wie) this.geefTaak(e, { soort: 'bouw', doel: g.id }); return { gebouw: g };
+      for (const e of wie) if (e.soort === 'dorpeling') this.geefTaak(e, { soort: 'bouw', doel: g.id }); return { gebouw: g };
     } else if (o.doe === 'train') {
-      const g = this.gebouwen.get(o.gebouw), B = BALANS.eenheden[o.soort]; if (!g || g.speler !== s || g.bouw < 1) return { fout: 'Dat kan hier niet' };
+      const g = this.gebouwen.get(o.gebouw), B = BALANS.eenheden[o.soort]; if (!g || g.speler !== s || g.bouw < 1 || !BALANS.gebouwen[g.soort].traint?.includes(o.soort)) return { fout: 'Dat kan hier niet' };
       if (g.rij.length >= BALANS.wachtrij) return { fout: 'De wachtrij is vol' };
       const te = this.tekort(s, B.kosten); if (te.length) return { fout: 'Niet genoeg ' + te.join(' en ') };
       this.betaal(s, B.kosten); g.rij.push({ soort: o.soort, rest: B.tijd });
     } else if (o.doe === 'annuleer') {
       const g = this.gebouwen.get(o.gebouw), q = g?.rij.splice(o.plek, 1)[0]; if (q) this.betaal(s, BALANS.eenheden[q.soort].kosten, -1);
     } else if (o.doe === 'punt') { const g = this.gebouwen.get(o.gebouw); if (g) g.punt = { x: o.x, z: o.z, doel: o.doel ?? null }; }
-    else if (o.doe === 'sloop') { const g = this.gebouwen.get(o.gebouw); if (g && g.bouw < 1) { this.betaal(s, BALANS.gebouwen[g.soort].kosten, -1); this.haalWeg(g); } }
+    else if (o.doe === 'sloop') { const g = this.gebouwen.get(o.gebouw); if (g && g.speler === s) { if (g.bouw < 1) this.betaal(s, BALANS.gebouwen[g.soort].kosten, -1); this.haalWeg(g, g.bouw >= 1); } }
     return {};
   }
-  haalWeg(g) {
-    this.tegels(g, (t) => { this.op[t] = 0; }); this.gebouwen.delete(g.id); this.pv.gebiedOud = true; this.gebeurtenissen.push({ soort: 'weg', g });
-    for (const e of this.eenheden.values()) if (e.taak?.doel === g.id) { this.laatLos(e); e.taak = null; e.pad = null; }
+  haalWeg(g, ingestort = false) {
+    this.tegels(g, (t) => { this.op[t] = 0; }); this.gebouwen.delete(g.id); this.pv.gebiedOud = true; this.gebeurtenissen.push({ soort: 'weg', g, ingestort });
+    if (g.bouw >= 1) this.spelers[g.speler].ruimte -= BALANS.gebouwen[g.soort].plaatsen || 0;
+    for (const e of this.eenheden.values()) if (e.taak?.doel === g.id && e.taak.soort !== 'val') { this.laatLos(e); e.taak = null; e.pad = null; }
   }
 
   // Een groep krijgt losse plekken rond het doel, in een spiraal van vrije tegels.
-  loopGroep(wie, x, z) {
+  loopGroep(wie, x, z, soort = 'loop') {
     if (!wie.length) return; const begin = this.dichtsteVrij(x, z, 40); if (begin < 0) return;
     const N = this.N, plekken = wie.length === 1 && this.vrij(tegelVan(this.kaart, x, z)) ? [[x, z]] : [];
     const rij = [begin], gezien = new Set(rij);
@@ -733,7 +1012,7 @@ class Spel {
     const over = [...wie];
     for (const [px, pz] of plekken) { // dichtstbijzijnde eenheid eerst
       if (!over.length) break; let b = 0; over.forEach((e, k) => { if (Math.hypot(e.x - px, e.z - pz) < Math.hypot(over[b].x - px, over[b].z - pz)) b = k; });
-      const e = over.splice(b, 1)[0]; this.geefTaak(e, { soort: 'loop', x: px, z: pz });
+      const e = over.splice(b, 1)[0]; this.geefTaak(e, { soort, x: px, z: pz });
     }
   }
   geefTaak(e, taak) { this.laatLos(e); e.taak = { fase: 'heen', ...taak }; e.pad = null; e.werk = null; e.wacht = 0; }
@@ -798,20 +1077,22 @@ class Spel {
 
   // ---------- Tik ----------
   stap() {
-    this.tik++;
+    this.tik++; if (this.mist || this.ai) { if (this.tik % BALANS.verkenElke === 0) this.werkZichtBij(); }
+    if (this.ai && !this.uitslag) this.ai.stap();
     for (const b of this.bronnen.values()) if (b.levend) this.schaapStap(b);
     for (const e of this.eenheden.values()) { e.px = e.x; e.pz = e.z; this.eenheidStap(e); }
     if (this.tik % 2 === 0) this.duwUitElkaar();
-    for (const g of this.gebouwen.values()) if (g.rij.length && g.bouw >= 1) this.trainStap(g);
+    for (const g of this.gebouwen.values()) { if (g.rij.length && g.bouw >= 1) this.trainStap(g); this.gebouwVal(g); }
+    this.pijlStap(); if (this.tik % 20 === 0) this.toetsEinde();
   }
   trainStap(g) {
     const q = g.rij[0], B = BALANS.eenheden[q.soort], s = this.spelers[g.speler]; g.wacht = false;
     if (q.rest > 0) { q.rest -= DT; return; }
     if (s.bevolking + B.plaats > Math.min(s.ruimte, BALANS.begin.maxBevolking)) { if (!g.gemeld) { this.meldingen.push({ speler: g.speler, tekst: 'Bouw een huis: er is geen woonruimte' }); g.gemeld = true; } g.wacht = true; return; }
     const doel = g.punt || { x: g.x, z: g.j + g.maat + 1.2 }, t = this.randTegel(g, doel.x, doel.z); if (t < 0) return;
-    g.rij.shift(); g.gemeld = false; const e = this.zetEenheid(q.soort, g.speler, t % this.N + 0.5, ((t / this.N) | 0) + 0.5);
+    g.rij.shift(); g.gemeld = false; this.spelers[g.speler].telling.getraind++; const e = this.zetEenheid(q.soort, g.speler, t % this.N + 0.5, ((t / this.N) | 0) + 0.5);
     this.gebeurtenissen.push({ soort: 'getraind', e });
-    if (g.punt?.doel != null && this.bron(g.punt.doel)) this.geefVerzamel(e, g.punt.doel); else if (g.punt) this.loopGroep([e], g.punt.x, g.punt.z);
+    if (g.punt?.doel != null && e.soort === 'dorpeling' && this.bron(g.punt.doel)) this.geefVerzamel(e, g.punt.doel); else if (g.punt) this.loopGroep([e], g.punt.x, g.punt.z);
     else this.geefTaak(e, { soort: 'loop', x: e.x + (this.rng() - 0.5) * 1.6, z: e.z + this.rng() * 1.2 });
   }
   randTegel(g, x, z) {
@@ -820,12 +1101,14 @@ class Spel {
   }
 
   eenheidStap(e) {
-    const k = e.taak; e.anim += DT; if (!k) { e.stil += DT; e.werk = null; return; } e.stil = 0;
+    const k = e.taak; e.anim += DT; if (!k) { e.stil += DT; e.werk = null; this.letOp(e); return; } e.stil = 0;
     if (e.wacht > 0) { e.wacht -= DT; return; }
     if (k.soort === 'loop') {
       if (k.fase === 'heen') { const t = tegelVan(this.kaart, k.x, k.z), d = this.vrij(t) ? t : this.dichtsteVrij(k.x, k.z); if (d < 0) { e.taak = null; return; } this.zoekPad(e, d, d === t ? k.x : undefined, k.z); k.fase = 'loopt'; }
       if (this.loop(e)) { e.taak = null; e.pad = null; } return;
     }
+    if (k.soort === 'val') return this.valStap(e, k);
+    if (k.soort === 'opruk') return this.oprukStap(e, k);
     if (k.soort === 'bouw') return this.bouwStap(e, k);
     if (k.soort === 'lever') { if (this.brengWeg(e, k, this.gebouwen.get(k.doel))) e.taak = null; return; }
     if (k.soort === 'verzamel') return this.verzamelStap(e, k);
@@ -833,15 +1116,20 @@ class Spel {
 
   bouwStap(e, k) {
     const g = this.gebouwen.get(k.doel);
-    if (!g || g.bouw >= 1) return this.naBouw(e, g);
-    const B = BALANS.gebouwen[g.soort];
+    const B = g && BALANS.gebouwen[g.soort]; if (!g || (g.bouw >= 1 && g.leven >= B.leven)) return this.naBouw(e, g);
     if (k.fase === 'heen') { const ok = B.plat ? this.naarAkker(e, g) : this.naarRand(e, g.x, g.z, g.maat); if (!ok) { e.taak = null; this.laatLos(e); return; } k.fase = 'loopt'; }
     if (k.fase === 'loopt') { if (!this.loop(e)) return; k.fase = 'werk'; }
     this.draai(e, Math.atan2(g.x - e.x, g.z - e.z), 0.25); e.werk = 'bouw';
+    if (g.bouw >= 1) return this.herstel(e, g, B);
     if (g.bouwTik !== this.tik) { g.bouwTik = this.tik; g.bouwers = 0; }
     const deel = DT / B.tijd * (g.bouwers++ ? BALANS.extraBouwer : 1);
     g.bouw = Math.min(1, g.bouw + deel); g.leven = Math.min(B.leven, g.leven + deel * B.leven);
     if (g.bouw >= 1) { this.gebouwKlaar(g); this.naBouw(e, g); }
+  }
+  // Herstellen kost een deel van de bouwprijs, naar rato van de schade.
+  herstel(e, g, B) {
+    const d = DT / B.tijd * 0.8, S = this.spelers[e.speler].voorraad; for (const [k, n] of Object.entries(B.kosten)) { g.schuld = g.schuld || {}; g.schuld[k] = (g.schuld[k] || 0) + n * d * BALANS.reparatie; if (g.schuld[k] >= 1) { if (S[k] < 1) { if (!g.gemeld) { g.gemeld = true; this.meldingen.push({ speler: e.speler, tekst: `Niet genoeg ${k} om te herstellen` }); } this.laatLos(e); e.taak = null; return; } S[k] -= 1; g.schuld[k] -= 1; } }
+    g.gemeld = false; g.leven = Math.min(B.leven, g.leven + d * B.leven);
   }
   // Na het bouwen gaat een dorpeling uit zichzelf nuttig verder.
   naBouw(e, g) {
@@ -849,7 +1137,7 @@ class Spel {
     if (g.soort === 'akker' && !this.boerVan(g)) return this.geefVerzamel(e, 'a' + g.id);
     let b = null, bd = 12; for (const q of this.gebouwen.values()) if (q.bouw < 1 && q.speler === e.speler) { const d = Math.hypot(q.x - e.x, q.z - e.z); if (d < bd) { bd = d; b = q; } }
     if (b) return this.geefTaak(e, { soort: 'bouw', doel: b.id });
-    const w = B.werkt && { hout: ['boom'], voedsel: ['bes', 'schaap'], mijn: ['zilver', 'steen'] }[B.werkt];
+    const w = B.werkt && { hout: ['boom'], voedsel: ['bes', 'schaap'], mijn: ['goud', 'steen'] }[B.werkt];
     if (w) { const r = this.dichtsteBron(e, w, g.x, g.z, 9); if (r != null) this.geefVerzamel(e, r); }
   }
   boerVan(g) { for (const e of this.eenheden.values()) if (e.taak?.soort === 'verzamel' && e.taak.doel === 'a' + g.id) return e; return null; }
@@ -931,7 +1219,7 @@ class Spel {
     const vak = new Map(); for (const e of this.eenheden.values()) { const s = Math.floor(e.x) + Math.floor(e.z) * this.N; if (!vak.has(s)) vak.set(s, []); vak.get(s).push(e); }
     for (const e of this.eenheden.values()) {
       if (e.pad && e.pad.length) continue; const i = Math.floor(e.x), j = Math.floor(e.z); let dx = 0, dz = 0;
-      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) for (const o of vak.get(i + a + (j + b) * this.N) || []) { if (o === e || (o.pad && o.pad.length)) continue; let x = e.x - o.x, z = e.z - o.z, d = Math.hypot(x, z); if (d > 0.46) continue; if (d < 0.01) { x = Math.cos(e.id); z = Math.sin(e.id); d = 1; } dx += x / d * 0.02; dz += z / d * 0.02; }
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) for (const o of vak.get(i + a + (j + b) * this.N) || []) { if (o === e || (o.pad && o.pad.length)) continue; let x = e.x - o.x, z = e.z - o.z, d = Math.hypot(x, z); if (d > 0.52) continue; if (d < 0.01) { x = Math.cos(e.id); z = Math.sin(e.id); d = 1; } dx += x / d * 0.02; dz += z / d * 0.02; }
       if (dx || dz) { const nx = e.x + dx, nz = e.z + dz; if (this.vrij(tegelVan(this.kaart, nx, nz))) { e.x = nx; e.z = nz; } }
     }
   }
@@ -945,26 +1233,37 @@ class Spel {
 
   // ---------- Opslaan en laden ----------
   bewaar() {
+    this.werkZichtBij();
     const bomen = []; this.boomHout.forEach((h, n) => { if (h < BALANS.bronnen.boom.aantal) bomen.push([n, +h.toFixed(2)]); });
     const kaal = (m) => [...m.values()].map((o) => { const { pad, plek, padNr, ...r } = o; return r; });
-    return JSON.stringify({ v: 1, kiem: this.kiem, tegels: this.N, tik: this.tik, volgId: this.volgId, zaad: this.zaad, spelers: this.spelers, eenheden: kaal(this.eenheden), gebouwen: kaal(this.gebouwen), bronnen: kaal(this.bronnen), bomen });
+    const spelers = this.spelers.map((s) => ({ ...s, zicht: pakIn(s.zicht) }));
+    return JSON.stringify({ v: 2, niveau: this.niveau, mist: this.mist, uitslag: this.uitslag, pijlen: this.pijlen, ai: this.ai?.g, kiem: this.kiem, tegels: this.N, tik: this.tik, volgId: this.volgId, zaad: this.zaad, spelers, eenheden: kaal(this.eenheden), gebouwen: kaal(this.gebouwen), bronnen: kaal(this.bronnen), bomen });
   }
   static laad(tekst) {
-    const d = JSON.parse(tekst); if (d.v !== 1) throw new Error('Onbekende opslag'); const s = new Spel({ kiem: d.kiem, tegels: d.tegels, leeg: true });
-    Object.assign(s, { tik: d.tik, volgId: d.volgId, zaad: d.zaad, spelers: d.spelers });
+    let d = JSON.parse(tekst); if (d.v === 1) d = vanV1(tekst); if (d.v !== 2) throw new Error('Onbekende opslag');
+    const s = new Spel({ kiem: d.kiem, tegels: d.tegels, leeg: true, tegenstander: d.niveau, mist: d.mist });
+    d.spelers.forEach((p) => { p.zicht = p.zicht ? pakUit(p.zicht, d.tegels * d.tegels) : new Uint8Array(d.tegels * d.tegels); });
+    Object.assign(s, { tik: d.tik, volgId: d.volgId, zaad: d.zaad, spelers: d.spelers, uitslag: d.uitslag || null, pijlen: d.pijlen || [] }); if (s.ai && d.ai) s.ai.g = d.ai;
     for (const b of d.bronnen) { s.bronnen.set(b.id, b); if (b.soort !== 'schaap') s.op[tegelVan(s.kaart, b.x, b.z)] = b.id; }
     for (const g of d.gebouwen) { s.gebouwen.set(g.id, g); s.tegels(g, (t) => { s.op[t] = BALANS.gebouwen[g.soort].plat ? -g.id : g.id; }); }
     for (const [n, h] of d.bomen) { s.boomHout[n] = h; if (h <= 0) { const b = s.kaart.bomen[n], t = tegelVan(s.kaart, b.x, b.z); s.kaart.vrij[t] = 1; s.kaart.boomOp[t] = -1; } }
     for (const e of d.eenheden) { e.pad = null; if (e.taak) { if (e.taak.fase !== 'terug') e.taak.fase = 'heen'; } s.eenheden.set(e.id, e); }
-    return s;
+    s.werkZichtBij(); return s;
   }
 }
+Object.assign(Spel.prototype, gevecht);
+
+// Verkend gebied als reeks lengtes: afwisselend onbekend en bekend.
+function pakIn(z) { const u = []; let v = 0, n = 0; for (const q of z) { const b = q ? 1 : 0; if (b === v) n++; else { u.push(n); v = b; n = 1; } } u.push(n); return u; }
+function pakUit(u, n) { const z = new Uint8Array(n); let p = 0; u.forEach((l, i) => { if (i % 2) z.fill(1, p, p + l); p += l; }); return z; }
+// Dorpen uit versie 0.2: zilver heet nu goud, en er was nog geen tegenstander of nevel.
+function vanV1(tekst) { const d = JSON.parse(tekst.replaceAll('zilver', 'goud')); d.v = 2; d.mist = false; d.niveau = null; for (const p of d.spelers) p.telling = maakTelling(); for (const e of d.eenheden) e.klok = 0; for (const g of d.gebouwen) g.klok = 0; return d; }
 
 return { DT, Spel };
 })();
 
 // ===== src/gl/gl.js =====
-const m6 = (() => {
+const m8 = (() => {
 // Dunne laag boven WebGL2.
 function maakGL(canvas) {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
@@ -1033,7 +1332,7 @@ return { maakGL, programma, textuurReeks, textuur2D, schaduwDoel };
 })();
 
 // ===== src/gl/texturen.js =====
-const m8 = (() => {
+const m10 = (() => {
 // Alle texturen worden bij het starten zelf geschilderd, streek voor streek.
 const { maakRng, klem } = m4;
 
@@ -1298,9 +1597,9 @@ function voren(m, rng) {
   for (let i = 0; i < 2600; i++) { const f = 0.5 + rng() * 0.8; x.fillStyle = kl(116 * f, 82 * f, 50 * f, 0.55); const r = 1 + rng() * 3; x.fillRect(rng() * m, rng() * m, r, r); }
   return wolken(pixels(x, m), m, rng, 0.25, 0.05);
 }
-function erts(m, rng) { // donker gesteente met glanzende zilveraders
+function erts(m, rng) { // donker gesteente met glanzende goudaders
   const d = rotsvlak(m, rng), v = ruisVeld(m, 6, rng), w = ruisVeld(m, 15, rng);
-  for (let i = 0; i < m * m; i++) { const q = Math.abs(v[i] * 0.7 + w[i] * 0.3 - 0.5), a = klem((0.05 - q) * 34, 0, 1); for (let k = 0; k < 3; k++) d[i * 4 + k] = klem(d[i * 4 + k] * [0.62, 0.66, 0.74][k] * (1 - a) + [226, 236, 250][k] * a, 0, 255); }
+  for (let i = 0; i < m * m; i++) { const q = Math.abs(v[i] * 0.7 + w[i] * 0.3 - 0.5), a = klem((0.075 - q) * 26, 0, 1); for (let k = 0; k < 3; k++) d[i * 4 + k] = klem(d[i * 4 + k] * [0.7, 0.64, 0.58][k] * (1 - a) + [255, 190, 58][k] * a, 0, 255); }
   return d;
 }
 function bessenblad(m, rng) {
@@ -1338,7 +1637,7 @@ return { grondTexturen, STOF, stofTexturen, golfTextuur };
 })();
 
 // ===== src/gl/wiskunde.js =====
-const m10 = (() => {
+const m12 = (() => {
 // Kleine eigen matrixbibliotheek (kolomvolgorde, zoals WebGL verwacht).
 const M4 = {
   perspectief(fovy, aspect, n, f) {
@@ -1377,12 +1676,12 @@ return { M4, V3 };
 })();
 
 // ===== src/gl/modellen.js =====
-const m9 = (() => {
+const m11 = (() => {
 // Modelbouwer: alle vormen ontstaan hier uit code.
 // Hoekpunt: plek(3) normaal(3) uv+stof(3) zwaai(1) kleur(3) schaduwtoets(1)
 const { maakRng, ruis2 } = m4;
-const { STOF } = m8;
-const { V3 } = m10;
+const { STOF } = m10;
+const { V3 } = m12;
 
 const VELDEN = 14;
 
@@ -1552,10 +1851,10 @@ return { VELDEN, Bouwer, bladkroon, natuurModellen };
 })();
 
 // ===== src/gl/figuren.js =====
-const m12 = (() => {
+const m14 = (() => {
 // Mensen en dieren: modellen met een skelet, en de houdingen waarmee ze lopen en werken.
-const { STOF } = m8;
-const { V3 } = m10;
+const { STOF } = m10;
+const { V3 } = m12;
 const { maakRng } = m4;
 
 // Hoekpunt: plek3 normaal3 uv+stof3 kleur3 schaduwtoets1 bot1 bot2 gewicht spelerskleur
@@ -1611,8 +1910,9 @@ const GEWRICHT = {
 };
 const OUDER = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9, 6, 1, 0];
 
-function mens(vrouw) {
-  const L = new Lijf(), B = BOT;
+// soort: 'man', 'vrouw' of een soldaat; allemaal hetzelfde lichaam met andere kleding.
+function mens(soort) {
+  const L = new Lijf(), B = BOT, vrouw = soort === 'vrouw', leger = soort !== 'man' && !vrouw, WAMBUIS = { knuppelaar: [0.78, 0.66, 0.48], speerdrager: [0.66, 0.62, 0.56], boogschutter: [0.5, 0.5, 0.34] }[soort] || LINNEN;
   for (const [s, dij, sch] of [[1, B.DIJL, B.SCHEENL], [-1, B.DIJR, B.SCHEENR]]) {
     const x = 0.1 * s, h = vrouw ? LINNEN : HOZEN;
     L.buis([{ m: [x, 0.95, 0], rx: 0.095, rz: 0.1, b0: dij, ao: 0.6 }, { m: [x, 0.72, 0.005], rx: 0.084, rz: 0.092, b0: dij, ao: 0.75 }, { m: [x * 1.03, 0.54, 0.008], rx: 0.064, rz: 0.07, b0: dij, b1: sch, w: 0.25 }, { m: [x * 1.05, 0.46, 0.008], rx: 0.06, rz: 0.066, b0: dij, b1: sch, w: 0.75 }, { m: [x * 1.05, 0.34, -0.012], rx: 0.062, rz: 0.07, b0: sch }, { m: [x * 1.05, 0.13, 0], rx: 0.042, rz: 0.046, b0: sch }], 7, STOF.DOEK, h);
@@ -1629,7 +1929,7 @@ function mens(vrouw) {
   if (vrouw) L.buis([{ m: [0, 0.3, 0.02], rx: 0.21, rz: 0.275, b0: B.ROK }, { m: [0, 0.6, 0.02], rx: 0.17, rz: 0.2, b0: B.ROK, b1: B.BEKKEN, w: 0.4 }, { m: [0, 0.99, 0.015], rx: 0.12, rz: 0.112, b0: B.BEKKEN }], 12, STOF.DOEK, LINNEN); // schort
   for (const [s, bo, on] of [[1, B.ARML, B.ONDERL], [-1, B.ARMR, B.ONDERR]]) {
     const x = (d) => (0.2 + d) * s, r = vrouw ? 0.9 : 1;
-    L.buis([{ m: [x(-0.03), 1.455, 0], rx: 0.05, rz: 0.055, b0: B.BORST, b1: bo, w: 0.5 }, { m: [x(0.0), 1.425, 0], rx: 0.066 * r, rz: 0.07 * r, b0: bo }, { m: [x(0.02), 1.3, 0], rx: 0.055 * r, rz: 0.06 * r, b0: bo }, { m: [x(0.035), 1.18, 0], rx: 0.049 * r, rz: 0.053 * r, b0: bo, b1: on, w: 0.25 }, { m: [x(0.04), 1.1, 0], rx: 0.049 * r, rz: 0.052 * r, b0: bo, b1: on, w: 0.75 }, { m: [x(0.045), 1.02, 0], rx: 0.05 * r, rz: 0.053 * r, b0: on }], 7, STOF.DOEK, LINNEN, { dicht0: true });
+    L.buis([{ m: [x(-0.03), 1.455, 0], rx: 0.05, rz: 0.055, b0: B.BORST, b1: bo, w: 0.5 }, { m: [x(0.0), 1.425, 0], rx: 0.066 * r, rz: 0.07 * r, b0: bo }, { m: [x(0.02), 1.3, 0], rx: 0.055 * r, rz: 0.06 * r, b0: bo }, { m: [x(0.035), 1.18, 0], rx: 0.049 * r, rz: 0.053 * r, b0: bo, b1: on, w: 0.25 }, { m: [x(0.04), 1.1, 0], rx: 0.049 * r, rz: 0.052 * r, b0: bo, b1: on, w: 0.75 }, { m: [x(0.045), 1.02, 0], rx: 0.05 * r, rz: 0.053 * r, b0: on }], 7, STOF.DOEK, WAMBUIS, { dicht0: true });
     L.buis([{ m: [x(0.045), 1.04, 0], rx: 0.04 * r, rz: 0.043 * r, b0: on }, { m: [x(0.05), 0.9, 0.004], rx: 0.03, rz: 0.034, b0: on }], 7, STOF.WIT, HUID);
     L.bol([x(0.05), 0.845, 0.012], 0.032, 0.055, 0.044, STOF.WIT, HUID, on, { zij: 6, lagen: 5 });
   }
@@ -1639,7 +1939,8 @@ function mens(vrouw) {
   L.bol([0, 1.645, 0.018], 0.078, 0.108, 0.094, STOF.WIT, HUID, H, { zij: 10, lagen: 8 });
   L.bol([0, 1.638, 0.114], 0.014, 0.024, 0.02, STOF.WIT, HUID, H, { zij: 5, lagen: 4 });
   for (const s of [-1, 1]) L.bol([0.032 * s, 1.662, 0.1], 0.012, 0.01, 0.01, STOF.WIT, [0.22, 0.16, 0.14], H, { zij: 5, lagen: 3 });
-  if (vrouw) {
+  if (leger) uitrusting(L, soort);
+  else if (vrouw) {
     L.bol([0, 1.66, -0.012], 0.096, 0.112, 0.106, STOF.DOEK, LINNEN, H, { zij: 10, lagen: 6, tot: 0.66, draai: -0.4 });
     L.buis([{ m: [0, 1.62, -0.05], rx: 0.085, rz: 0.07, b0: H }, { m: [0, 1.5, -0.055], rx: 0.095, rz: 0.07, b0: H, b1: B.BORST, w: 0.4 }, { m: [0, 1.42, -0.06], rx: 0.12, rz: 0.075, b0: B.BORST }], 9, STOF.DOEK, LINNEN);
   } else {
@@ -1652,10 +1953,31 @@ function mens(vrouw) {
   return L.klaar();
 }
 
+const IJZER = [0.43, 0.45, 0.5];
+function uitrusting(L, soort) {
+  const B = BOT, H = B.HOOFD;
+  if (soort === 'boogschutter') { // kaproen in de spelerskleur, koker op de rug
+    L.bol([0, 1.665, -0.012], 0.1, 0.118, 0.112, STOF.DOEK, [1, 1, 1], H, { sp: 1, zij: 10, lagen: 6, tot: 0.64, draai: -0.42 }); L.staaf([0, 1.7, -0.1], [0, 1.55, -0.24], 0.05, 0.012, 6, STOF.DOEK, [1, 1, 1], H, 1);
+    L.buis([{ m: [0, 1.4, 0], rx: 0.2, rz: 0.125, b0: B.BORST }, { m: [0, 1.5, 0], rx: 0.115, rz: 0.1, b0: B.BORST }, { m: [0, 1.56, -0.01], rx: 0.085, rz: 0.085, b0: B.BORST, b1: H, w: 0.5 }], 10, STOF.DOEK, [0.92, 0.92, 0.92], { sp: 1 });
+    L.staaf([0.1, 1.02, -0.15], [-0.12, 1.48, -0.17], 0.045, 0.055, 7, STOF.WIT, LEER, B.BORST); for (let i = 0; i < 5; i++) L.staaf([-0.11 + (i % 3) * 0.022, 1.46, -0.19 + (i >> 1) * 0.02], [-0.15 + (i % 3) * 0.022, 1.58, -0.19 + (i >> 1) * 0.02], 0.007, 0.016, 4, STOF.WIT, [0.96, 0.94, 0.88], B.BORST);
+    for (const s of [1]) L.buis([{ m: [0.25 * s, 1.0, 0], rx: 0.05, rz: 0.053, b0: B.ONDERL }, { m: [0.25 * s, 0.91, 0], rx: 0.038, rz: 0.042, b0: B.ONDERL }], 7, STOF.WIT, LEER); return;
+  }
+  const speer = soort === 'speerdrager';
+  if (speer) { L.bol([0, 1.665, 0], 0.098, 0.125, 0.112, STOF.WIT, IJZER, H, { zij: 10, lagen: 6, tot: 0.54 }); L.buis([{ m: [0, 1.66, 0.004], rx: 0.17, rz: 0.18, b0: H, ao: 0.8 }, { m: [0, 1.69, 0.002], rx: 0.1, rz: 0.114, b0: H }], 12, STOF.WIT, IJZER); L.bol([0, 1.79, 0], 0.016, 0.02, 0.016, STOF.WIT, IJZER, H, { zij: 5, lagen: 3 }); }
+  else { L.bol([0, 1.665, -0.006], 0.092, 0.118, 0.106, STOF.WIT, [0.46, 0.33, 0.22], H, { zij: 10, lagen: 6, tot: 0.58, draai: -0.2 }); L.buis([{ m: [0, 1.655, 0], rx: 0.096, rz: 0.108, b0: H }, { m: [0, 1.685, 0], rx: 0.095, rz: 0.107, b0: H }], 10, STOF.WIT, IJZER); L.bol([0, 1.575, 0.07], 0.056, 0.055, 0.045, STOF.WIT, HAAR, H, { zij: 7, lagen: 4 }); }
+  // Schild aan de linkerarm: hout met een spelersvlak, ijzeren rand en knop.
+  const r = speer ? 0.27 : 0.24, m = [0.31, 0.98, 0.02], h = speer ? 1.25 : 1, zij = 14, ring = (d, x) => Array.from({ length: zij + 1 }, (_, i) => { const a = i / zij * 6.2832; return [m[0] + x, m[1] + Math.cos(a) * d * h, m[2] + Math.sin(a) * d]; });
+  for (const [t, stof, k, sp] of [[1, STOF.DOEK, [1, 1, 1], 1], [-1, STOF.PLANK, [1, 0.92, 0.82], 0]]) { const e = ring(r, 0), c = L.punt([m[0] + (t > 0 ? 0.05 : -0.01), m[1], m[2]], [t, 0, 0], 0.5, 0.5, stof, k, 1, B.ONDERL, B.ONDERL, 0, sp), q = e.map((p) => L.punt(p, V3.norm([t, (p[1] - m[1]) * 1.4, (p[2] - m[2]) * 1.4]), 0.5 + (p[1] - m[1]) * 1.6, 0.5 + (p[2] - m[2]) * 1.6, stof, k, 0.9, B.ONDERL, B.ONDERL, 0, sp)); for (let i = 0; i < zij; i++) L.i.push(c, q[i], q[i + 1]); }
+  const e = ring(r, 0.004); for (let i = 0; i < zij; i++) L.staaf(e[i], e[i + 1], 0.014, 0.014, 4, STOF.WIT, IJZER, B.ONDERL); L.bol([m[0] + 0.05, m[1], m[2]], 0.035, 0.06, 0.06, STOF.WIT, IJZER, B.ONDERL, { zij: 8, lagen: 5 });
+}
+
 // Gereedschap hangt aan de rechterhand; in rust wijst de steel naar voren (+z).
 function gereedschap() {
-  const T = BOT.TUIG, h = GEWRICHT[T], P = (x, y, z) => [h[0] + x, h[1] + y, h[2] + z], HT = [1.25, 1.1, 0.95], IJ = [0.66, 0.68, 0.72], maak = (f) => { const L = new Lijf(); f(L); return L.klaar(); };
+  const T = BOT.TUIG, h = GEWRICHT[T], P = (x, y, z) => [h[0] + x, h[1] + y, h[2] + z], HT = [1.25, 1.1, 0.95], IJ = [0.56, 0.58, 0.63], maak = (f) => { const L = new Lijf(); f(L); return L.klaar(); };
   return {
+    knuppel: maak((L) => { L.staaf(P(0, 0, -0.08), P(0, 0, 0.34), 0.017, 0.026, 7, STOF.BALK, HT, T); L.staaf(P(0, 0, 0.34), P(0, 0, 0.56), 0.036, 0.048, 7, STOF.BALK, HT, T); for (let i = 0; i < 9; i++) { const a = i * 2.4, z = 0.38 + (i % 3) * 0.07; L.staaf(P(Math.cos(a) * 0.04, Math.sin(a) * 0.04, z), P(Math.cos(a) * 0.075, Math.sin(a) * 0.075, z), 0.009, 0.002, 4, STOF.WIT, IJ, T); } }),
+    speer: maak((L) => { L.staaf(P(0, 0, -0.75), P(0, 0, 1.0), 0.014, 0.015, 6, STOF.BALK, HT, T); L.staaf(P(0, 0, 0.98), P(0, 0, 1.08), 0.018, 0.036, 4, STOF.WIT, IJ, T); L.staaf(P(0, 0, 1.08), P(0, 0, 1.27), 0.036, 0.002, 4, STOF.WIT, [0.88, 0.9, 0.94], T); }),
+    boog: maak((L) => { const b = BOT.ONDERL, X = 0.252, p = []; for (let i = -6; i <= 6; i++) { const t = i / 6; p.push([X, 0.84 - 0.09 + 0.2 * t * t, 0.62 * t]); } for (let i = 0; i < 12; i++) L.staaf(p[i], p[i + 1], 0.017 - Math.abs(i - 5.5) * 0.0016, 0.017 - Math.abs(i - 4.5) * 0.0016, 5, STOF.BALK, [1.4, 1.1, 0.8], b); L.staaf(p[0], p[12], 0.004, 0.004, 3, STOF.WIT, [0.94, 0.9, 0.8], b); }),
     hak: maak((L) => { L.staaf(P(0, 0, -0.16), P(0, 0, 0.62), 0.016, 0.018, 6, STOF.BALK, HT, T); L.doos(P(-0.014, -0.03, 0.52), P(0.014, 0.04, 0.62), STOF.WIT, IJ, T); L.doos(P(-0.008, -0.17, 0.49), P(0.008, -0.03, 0.66), STOF.WIT, [0.86, 0.88, 0.92], T); }),
     mijn: maak((L) => { L.staaf(P(0, 0, -0.16), P(0, 0, 0.64), 0.017, 0.019, 6, STOF.BALK, HT, T); L.staaf(P(0, 0.0, 0.62), P(0, -0.24, 0.55), 0.026, 0.006, 5, STOF.WIT, IJ, T); L.staaf(P(0, 0.0, 0.62), P(0, 0.22, 0.56), 0.026, 0.008, 5, STOF.WIT, IJ, T); }),
     bouw: maak((L) => { L.staaf(P(0, 0, -0.06), P(0, 0, 0.3), 0.014, 0.015, 6, STOF.BALK, HT, T); L.doos(P(-0.03, -0.075, 0.27), P(0.03, 0.06, 0.34), STOF.WIT, IJ, T); }),
@@ -1673,7 +1995,7 @@ function ladingen() {
     voedsel: maak((L) => mand(L, () => { for (let i = 0; i < 9; i++) L.bol(P((r() - 0.5) * 0.24, 0.1 + r() * 0.05, -0.12 + (r() - 0.5) * 0.18), 0.055, 0.05, 0.055, STOF.WIT, i % 3 ? [0.84, 0.2, 0.2] : [0.94, 0.72, 0.36], A, { zij: 6, lagen: 4 }); })),
     vlees: maak((L) => { L.bol(P(0.02, 0.16, -0.02), 0.32, 0.1, 0.13, STOF.WIT, [0.8, 0.36, 0.32], A, { zij: 9, lagen: 6 }); L.staaf(P(-0.28, 0.17, -0.02), P(-0.42, 0.2, -0.02), 0.03, 0.022, 5, STOF.WIT, [0.96, 0.92, 0.84], A); }),
     steen: maak((L) => mand(L, () => { for (let i = 0; i < 6; i++) L.bol(P((r() - 0.5) * 0.24, 0.11 + r() * 0.06, -0.12 + (r() - 0.5) * 0.16), 0.08, 0.065, 0.075, STOF.ROTS, [1.15, 1.13, 1.1], A, { zij: 5, lagen: 3 }); })),
-    zilver: maak((L) => mand(L, () => { for (let i = 0; i < 6; i++) L.bol(P((r() - 0.5) * 0.24, 0.11 + r() * 0.06, -0.12 + (r() - 0.5) * 0.16), 0.08, 0.065, 0.075, STOF.ERTS, [1.35, 1.4, 1.5], A, { zij: 5, lagen: 3 }); })),
+    goud: maak((L) => mand(L, () => { for (let i = 0; i < 6; i++) L.bol(P((r() - 0.5) * 0.24, 0.11 + r() * 0.06, -0.12 + (r() - 0.5) * 0.16), 0.08, 0.065, 0.075, STOF.ERTS, [1.4, 1.3, 1.15], A, { zij: 5, lagen: 3 }); })),
   };
 }
 
@@ -1702,7 +2024,9 @@ function wieken() {
   return L.klaar(0.74);
 }
 
-function figuurModellen() { return { man: mens(false), vrouw: mens(true), schaap: schaap(), wieken: wieken(), tuig: gereedschap(), last: ladingen() }; }
+function pijl() { const L = new Lijf(); L.staaf([0, 0, -0.3], [0, 0, 0.3], 0.012, 0.012, 4, STOF.BALK, [1.5, 1.3, 1.1], 0); L.staaf([0, 0, 0.3], [0, 0, 0.4], 0.03, 0.002, 4, STOF.WIT, [0.8, 0.82, 0.86], 0); for (let i = 0; i < 3; i++) { const a = i * 2.094; L.staaf([0, 0, -0.3], [Math.cos(a) * 0.05, Math.sin(a) * 0.05, -0.26], 0.012, 0.012, 3, STOF.WIT, [0.95, 0.92, 0.86], 0); } return L.klaar(0.8); }
+
+function figuurModellen() { return { man: mens('man'), vrouw: mens('vrouw'), knuppelaar: mens('knuppelaar'), speerdrager: mens('speerdrager'), boogschutter: mens('boogschutter'), pijl: pijl(), schaap: schaap(), wieken: wieken(), tuig: gereedschap(), last: ladingen() }; }
 
 // ---------- Houdingen ----------
 // Een matrix is 12 getallen: drie rijen van vier (draaiing + verschuiving).
@@ -1720,7 +2044,8 @@ const sm = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); retur
 const zet = (b, x, y = 0, z = 0) => { H[b * 3] = x; H[b * 3 + 1] = y; H[b * 3 + 2] = z; };
 
 // doe: stil, loop, hak, mijn, bouw, zaai, pluk, slacht. t = seconden, last = draagt iets.
-function mensHouding(doe, t, last, vrouw) {
+// Bij slag, steek en schiet is t de fase van 0 tot 1; op 0,5 valt de klap. wapen: hoe een soldaat zijn wapen draagt.
+function mensHouding(doe, t, last, vrouw, wapen) {
   H.fill(0); let op = 0, vooruit = 0; const B = BOT;
   if (doe === 'loop') {
     const f = t * 8.6, s = Math.sin(f), c = Math.cos(f), A = vrouw ? 0.27 : 0.52;
@@ -1735,6 +2060,19 @@ function mensHouding(doe, t, last, vrouw) {
     zet(B.ARMR, -0.95 - h * (mij ? 1.65 : 1.15) + klap * 0.2, 0.25, 0.1); zet(B.ONDERR, -0.55 - h * 0.7 + klap * 0.4); zet(B.ARML, -1.05 - h * (mij ? 1.55 : 1.0) + klap * 0.2, -0.55, -0.1); zet(B.ONDERL, -0.6 - h * 0.6 + klap * 0.35);
     zet(B.TUIG, 1.05 - h * 1.35 + klap * 0.15, 0, mij ? 0 : -0.9 * (1 - h)); zet(B.HOOFD, 0.1 + h * 0.15);
     zet(B.DIJL, -0.42, 0.1, 0.12); zet(B.SCHEENL, 0.42); zet(B.DIJR, 0.24, 0, -0.1); zet(B.SCHEENR, 0.2); op = -0.05 - klap * 0.03;
+  } else if (doe === 'slag') {
+    const h = sm(0, 0.34, t) - sm(0.38, 0.5, t), k = sm(0.38, 0.5, t) * (1 - sm(0.55, 0.95, t));
+    zet(B.BORST, 0.1 - h * 0.18 + k * 0.3, -0.25 - h * 0.45 + k * 0.7); zet(B.BEKKEN, 0.04, k * 0.15); zet(B.ARMR, -0.9 - h * 1.7 + k * 0.1, 0.1, -0.15); zet(B.ONDERR, -0.9 - h * 0.6 + k * 0.75); zet(B.TUIG, 0.35 - h * 0.7 + k * 0.6);
+    zet(B.ARML, -0.75 - h * 0.25, -0.55, 0.05); zet(B.ONDERL, -1.15); zet(B.DIJL, -0.5 - k * 0.12, 0, 0.08); zet(B.SCHEENL, 0.5); zet(B.DIJR, 0.32, 0, -0.08); zet(B.SCHEENR, 0.2); op = -0.06 - k * 0.03; vooruit = k * 0.08;
+  } else if (doe === 'steek') {
+    const h = sm(0, 0.36, t), k = sm(0.4, 0.5, t) * (1 - sm(0.58, 0.95, t)), g = h * (1 - k);
+    zet(B.BORST, 0.16 + k * 0.14, -0.45 + k * 0.5 - g * 0.12); zet(B.ARMR, -0.25 + g * 0.55 - k * 0.95, 0.15, -0.2); zet(B.ONDERR, -1.35 - g * 0.35 + k * 0.85); zet(B.TUIG, 1.45 - g * 0.15 - k * 0.02 + 0); zet(B.ARML, -0.7, -0.4, 0.05); zet(B.ONDERL, -1.1);
+    zet(B.DIJL, -0.5 - k * 0.2, 0, 0.07); zet(B.SCHEENL, 0.5 + k * 0.1); zet(B.DIJR, 0.34 + k * 0.1, 0, -0.07); zet(B.SCHEENR, 0.18); op = -0.06 - k * 0.04; vooruit = k * 0.14;
+  } else if (doe === 'schiet') {
+    const s = sm(0.0, 0.42, t) * (1 - sm(0.49, 0.53, t)), y = -1.05;
+    zet(B.BEKKEN, 0, y * 0.45); zet(B.BORST, 0, y * 0.55); zet(B.HOOFD, 0, -y * 0.92); zet(B.ARML, -1.52, -y, 0); zet(B.ONDERL, -0.03); zet(B.ARMR, 0, 0.35 - s * 0.55, -1.2); zet(B.ONDERR, -1.75 - s * 0.55); zet(B.DIJL, -0.14, 0.3, 0.12); zet(B.SCHEENL, 0.08); zet(B.DIJR, 0.1, 0, -0.14); zet(B.SCHEENR, 0.1); op = -0.015;
+  } else if (doe === 'dood') { // valt achterover en blijft liggen
+    const q = sm(0, 1, t), z = Math.sin(q * 3.14); zet(B.BEKKEN, -1.5 * q, 0.25 * q); zet(B.BORST, 0.25 * z - 0.05 * q); zet(B.HOOFD, 0.3 * z - 0.1 * q, 0.5 * q); zet(B.ARML, -0.6 * z, 0, 0.9 * q); zet(B.ARMR, -0.8 * z, 0, -1.1 * q); zet(B.ONDERL, -0.5 * q); zet(B.ONDERR, -0.3 * q); zet(B.DIJL, -0.55 * z - 0.12 * q, 0, 0.14 * q); zet(B.SCHEENL, 0.9 * z + 0.3 * q); zet(B.DIJR, -0.2 * z, 0, -0.12 * q); zet(B.SCHEENR, 0.5 * z); op = -0.84 * q;
   } else if (doe === 'bouw') {
     const p = (t * 1.7) % 1, h = sm(0, 0.5, p) - sm(0.55, 0.7, p);
     zet(B.BORST, 0.3, 0.12 - h * 0.12); zet(B.ARMR, -1.0 - h * 0.85, 0.1, 0); zet(B.ONDERR, -0.75 - h * 0.65); zet(B.TUIG, 0.75 - h * 0.7); zet(B.ARML, -0.95, -0.2, 0.05); zet(B.ONDERL, -0.7); zet(B.HOOFD, 0.1);
@@ -1752,6 +2090,7 @@ function mensHouding(doe, t, last, vrouw) {
     zet(B.BORST, 0.02 + a); zet(B.HOOFD, 0, k * 0.55); zet(B.ARML, 0.04 + a, 0, 0.1); zet(B.ARMR, 0.04 + a, 0, -0.1); zet(B.ONDERL, -0.18); zet(B.ONDERR, -0.18); zet(B.DIJL, -0.03, 0, 0.05); zet(B.DIJR, 0.02, 0, -0.05); zet(B.SCHEENL, 0.05); zet(B.SCHEENR, 0.03);
     if (last) { zet(B.ARMR, -2.05, 0.2, -0.35); zet(B.ONDERR, -1.35); }
   }
+  if (wapen && (doe === 'loop' || doe === 'stil')) { if (wapen === 'boog') { H[B.ONDERL * 3] = -0.75; H[B.ARML * 3] *= 0.4; } else { H[B.ARMR * 3] = -0.12 + H[B.ARMR * 3] * 0.25; H[B.ONDERR * 3] = -1.4; H[B.TUIG * 3] = wapen === 'speer' ? -0.12 : -0.45; H[B.ARML * 3] = -0.3 + H[B.ARML * 3] * 0.3; H[B.ONDERL * 3] = -0.95; } }
   H[B.ROK * 3] = (H[B.DIJL * 3] + H[B.DIJR * 3]) * 0.4;
   for (let b = 0; b < BOTTEN; b++) { const m = omGewricht(GEWRICHT[b], H[b * 3], H[b * 3 + 1], H[b * 3 + 2], 0, b ? 0 : op, b ? 0 : vooruit); keer(b ? uit[OUDER[b]] : I, m, uit[b]); }
   return uit;
@@ -1763,18 +2102,19 @@ function schaapHouding(t, loopt, dood, graast) {
   for (let i = 2; i < 6; i++) keer(uit[0], omGewricht(G[i], dood ? (i % 2 ? 0.3 : -0.3) : (i === 2 || i === 5 ? s : -s), 0, 0, 0, 0, 0, S), uit[i]);
   return uit;
 }
+function pijlHouding(helling) { keer(I, omGewricht([0, 0, 0], -helling, 0, 0), uit[0]); return uit; }
 function wiekHouding(hoek) { keer(I, omGewricht([0, 0, 0], 0, 0, hoek), uit[0]); return uit; }
 
-return { FVELD, BOTTEN, BOT, GEWRICHT, SCHAAP_GEWRICHT, figuurModellen, mensHouding, schaapHouding, wiekHouding };
+return { FVELD, BOTTEN, BOT, GEWRICHT, SCHAAP_GEWRICHT, figuurModellen, mensHouding, schaapHouding, pijlHouding, wiekHouding };
 })();
 
 // ===== src/gl/gebouwen.js =====
-const m13 = (() => {
+const m15 = (() => {
 // Gebouwen van de Hoevetijd, bronnen en bouwsteigers. Alles in tegels, midden van het grondvlak is (0,0,0).
-const { STOF: S } = m8;
-const { V3 } = m10;
+const { STOF: S } = m10;
+const { V3 } = m12;
 const { maakRng } = m4;
-const { Bouwer, bladkroon } = m9;
+const { Bouwer, bladkroon } = m11;
 
 const W = [1, 1, 1], EIK = [1.15, 1.05, 0.95], LICHT = [1.3, 1.2, 1.05], DONKER = [0.8, 0.74, 0.68], KALK = [1.12, 1.1, 1.04];
 
@@ -1915,8 +2255,8 @@ function mijnhut() {
   B.gevel('x', 0.215, -0.82, 0.04, 0.7, 1.12, 1, S.PLANK, W); B.gevel('x', -0.835, -0.82, 0.04, 0.7, 1.12, -1, S.PLANK, W); B.dak('x', -1.0, 0.38, -1.0, 0.22, 0.66, 1.24, { stof: S.PLANK, k: [0.86, 0.8, 0.74], dik: 0.05, door: 0.02, uv: 1 });
   B.deur('x', 0.23, -0.4, 0.34, 0.48, 0.08); B.blok(-0.62, 0.3, 0.05, -0.36, 0.52, 0.07, S.WIT, [0.18, 0.14, 0.12]);
   // Hijsdriepoot met emmer erts.
-  const t = [0.52, 1.24, 0.42]; for (const [x, z] of [[0.1, 0.62], [0.9, 0.62], [0.56, -0.14]]) B.paal([x, 0, z], t, 0.032); B.paal([0.52, 0.48, 0.42], [0.52, 1.2, 0.42], 0.009, S.VLECHT, LICHT); B.buis([0.52, 0.32, 0.42], [0.52, 0.5, 0.42], 0.085, 0.11, 9, S.PLANK, EIK); for (let i = 0; i < 4; i++) B.kei(0.52 + (r() - 0.5) * 0.1, 0.45, 0.42 + (r() - 0.5) * 0.1, 0.055, S.ERTS, [1.3, 1.35, 1.45], r);
-  for (let i = 0; i < 13; i++) { const a = r() * 6.28, d = r() * 0.26; B.kei(-0.5 + Math.cos(a) * d, (0.26 - d) * 0.6 - 0.02, 0.58 + Math.sin(a) * d * 0.85, 0.09 + r() * 0.05, S.ROTS, [1.2, 1.17, 1.12], r); } for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * 0.17; B.kei(0.74 + Math.cos(a) * d, (0.17 - d) * 0.6 - 0.02, 0.82 + Math.sin(a) * d * 0.6, 0.07 + r() * 0.04, S.ERTS, [1.35, 1.4, 1.5], r); }
+  const t = [0.52, 1.24, 0.42]; for (const [x, z] of [[0.1, 0.62], [0.9, 0.62], [0.56, -0.14]]) B.paal([x, 0, z], t, 0.032); B.paal([0.52, 0.48, 0.42], [0.52, 1.2, 0.42], 0.009, S.VLECHT, LICHT); B.buis([0.52, 0.32, 0.42], [0.52, 0.5, 0.42], 0.085, 0.11, 9, S.PLANK, EIK); for (let i = 0; i < 4; i++) B.kei(0.52 + (r() - 0.5) * 0.1, 0.45, 0.42 + (r() - 0.5) * 0.1, 0.055, S.ERTS, [1.4, 1.3, 1.15], r);
+  for (let i = 0; i < 13; i++) { const a = r() * 6.28, d = r() * 0.26; B.kei(-0.5 + Math.cos(a) * d, (0.26 - d) * 0.6 - 0.02, 0.58 + Math.sin(a) * d * 0.85, 0.09 + r() * 0.05, S.ROTS, [1.2, 1.17, 1.12], r); } for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * 0.17; B.kei(0.74 + Math.cos(a) * d, (0.17 - d) * 0.6 - 0.02, 0.82 + Math.sin(a) * d * 0.6, 0.07 + r() * 0.04, S.ERTS, [1.4, 1.3, 1.15], r); }
   B.paal([-0.92, 0, 0.16], [-0.92, 1.36, 0.16], 0.026); B.doek([-0.9, 0.98, 0.17], [-0.56, 1.02, 0.21], [-0.56, 1.28, 0.21], [-0.9, 1.32, 0.17]);
   return { g: B.klaar(), hoogte: 1.45, rook: [] };
 }
@@ -1930,6 +2270,48 @@ function akker() {
 function graan() {
   const B = new Bouwer(), r = maakRng(4);
   for (let j = 0; j < 14; j++) for (let i = 0; i < 11; i++) { const x = -1.26 + i * 0.25 + (r() - 0.5) * 0.08, z = -1.29 + j * 0.198, f = 0.88 + r() * 0.24, h = 0.14 + r() * 0.04; B.kaart([x, 0.03, z], [0.19, 0, (r() - 0.5) * 0.12], [0, h, 0.03], S.GRAAN, [f, f, f], [0, 1, 0], { voet: true, zwaai: 1.1, zw0: 0, ao0: 0.45 }); if (i % 2 === j % 2) B.kaart([x + 0.1, 0.03, z], [(r() - 0.5) * 0.1, 0, 0.17], [0, h, 0], S.GRAAN, [f, f, f], [0, 1, 0], { voet: true, zwaai: 1.1, zw0: 0, ao0: 0.45 }); }
+  return B.klaar();
+}
+function schild(B, as, l, m, y, r) { // rond schild tegen een muur
+  const n = 12, P = (a, d, u) => (as === 'x' ? [l + u, y + Math.cos(a) * d, m - Math.sin(a) * d] : [m + Math.sin(a) * d, y + Math.cos(a) * d, l + u]), nn = as === 'x' ? [1, 0, 0] : [0, 0, 1], c = B.punt(P(0, 0, 0.05), nn, 0.5, 0.5, S.DOEK, 0, W, 1), e = []; for (let i = 0; i <= n; i++) e.push(B.punt(P(i / n * 6.283, r, 0.02), nn, 0.5, 0.5, S.DOEK, 0, W, 0.9)); for (let i = 0; i < n; i++) B.i.push(c, e[i], e[i + 1]);
+  for (let i = 0; i < n; i++) B.buis(P(i / n * 6.283, r, 0.02), P((i + 1) / n * 6.283, r, 0.02), 0.012, 0.012, 4, S.WIT, [0.7, 0.72, 0.76]); B.buis(P(0, 0, 0.03), P(0, 0, 0.09), 0.04, 0.012, 7, S.WIT, [0.7, 0.72, 0.76]);
+}
+function pop(B, x, z) { B.paal([x, -0.1, z], [x, 0.74, z], 0.028); B.paal([x - 0.2, 0.5, z], [x + 0.2, 0.5, z], 0.022); B.buis([x, 0.26, z], [x, 0.56, z], 0.07, 0.095, 8, S.RIET, [1.05, 0.95, 0.8]); B.buis([x, 0.62, z], [x, 0.78, z], 0.055, 0.05, 7, S.RIET, [1.05, 0.95, 0.8]); }
+function kazerne() { // langhuis aan een oefenplaats, met schilden, wapenrek en stropoppen
+  const B = new Timmer(); voet(B, -1.38, -1.38, 1.1, -0.2, 0.14); B.leemhuis(-1.3, -1.3, 1.02, -0.28, 0.14, 0.76, [6, 3]); B.gevel('x', 1.01, -1.3, -0.28, 0.76, 1.42, 1, S.PLANK, [1.05, 0.95, 0.85]);
+  B.dak('x', -1.5, 1.24, -1.52, -0.06, 0.7, 1.62, { dik: 0.14, s0: 0.3 }); B.deur('z', -0.27, 0.42, 0.34, 0.5, 0.14); for (const s of [-1, 1]) B.paal([1.26, 0.62, -0.79 + s * 0.78], [1.26, 1.86, -0.79 - s * 0.16], 0.032, S.BALK, LICHT);
+  for (const x of [-1.02, -0.62, -0.22, 0.82]) schild(B, 'z', -0.27, x, 0.45, 0.13); schild(B, 'x', 1.03, -0.98, 0.45, 0.13); schild(B, 'x', 1.03, -0.6, 0.45, 0.13);
+  // Aangestampte plaats met hek van palen
+  for (let i = 0; i < 11; i++) { const h = 0.34 + (i % 3) * 0.03; B.paal([-1.4, -0.1, -0.02 + i * 0.138], [-1.4, h, -0.02 + i * 0.138], 0.045, S.SCHORS, LICHT); if (i < 7) B.paal([-1.4 + i * 0.138, -0.1, 1.4], [-1.4 + i * 0.138, h, 1.4], 0.045, S.SCHORS, LICHT); }
+  pop(B, -0.85, 0.72); pop(B, -0.15, 0.98);
+  for (const x of [0.62, 1.28]) B.paal([x, 0, 0.42], [x, 0.56, 0.42], 0.03); B.paal([0.56, 0.5, 0.42], [1.34, 0.5, 0.42], 0.022); B.paal([0.56, 0.16, 0.46], [1.34, 0.16, 0.46], 0.02);
+  for (let i = 0; i < 5; i++) { const x = 0.7 + i * 0.13; B.paal([x, 0.02, 0.58], [x, 1.06, 0.4], 0.011, S.BALK, LICHT); B.buis([x, 1.06, 0.4], [x, 1.2, 0.376], 0.024, 0.002, 4, S.WIT, [0.82, 0.85, 0.9]); }
+  B.vat(1.24, 0, 0.98); B.vat(1.05, 0, 1.16, 0.08, 0.2); vlag(B, 1.28, 0, 0.02, 1.95); return { g: B.klaar(), hoogte: 2.4, rook: [[-0.5, 1.6, -0.79]] };
+}
+function doelschijf(B, x, z) { // strobaal met geverfde ringen, schuin naar de schutter (+z) gekeerd
+  for (const s of [-1, 1]) B.paal([x + s * 0.2, 0, z - 0.03], [x + s * 0.05, 0.86, z - 0.12], 0.022); B.paal([x, 0, z - 0.42], [x, 0.8, z - 0.12], 0.02); const c = [x, 0.5, z], as = V3.norm([0, 0.22, 1]); B.buis(V3.plus(c, V3.maal(as, -0.1)), c, 0.27, 0.27, 14, S.VLECHT, [1.3, 1.15, 0.85]);
+  for (const [r, k, d] of [[0.27, [1.25, 1.1, 0.8], 0], [0.21, [0.98, 0.95, 0.88], 0.004], [0.145, [0.72, 0.16, 0.12], 0.008], [0.08, [0.98, 0.95, 0.88], 0.012], [0.038, [0.72, 0.16, 0.12], 0.016]]) B.kop(V3.plus(c, V3.maal(as, d)), as, r, k, 14, r > 0.25 ? S.VLECHT : S.LEEM);
+  for (const [a, b] of [[0.03, 0.05], [-0.08, -0.02], [0.1, -0.09]]) { const p = V3.plus(c, [a, b, 0.0]); B.buis(p, V3.plus(p, [0.03, 0.08, 0.26]), 0.008, 0.008, 4, S.BALK, LICHT); B.buis(V3.plus(p, [0.027, 0.07, 0.22]), V3.plus(p, [0.03, 0.08, 0.28]), 0.022, 0.018, 3, S.WIT, [0.95, 0.92, 0.86]); }
+}
+function schietbaan() { // open schuur, lange baan en drie schijven
+  const B = new Timmer(); voet(B, -1.38, -1.38, -0.42, 1.2, 0.08); B.blok(-1.32, 0.08, -1.3, -1.24, 0.95, 1.12, S.PLANK, W, { uv: 1.1 }); for (const z of [-1.3, -0.5, 0.31, 1.12]) { B.paal([-0.5, 0, z], [-0.5, 0.84, z], 0.045); B.paal([-1.28, 0, z], [-1.28, 0.95, z], 0.045); } B.paal([-0.5, 0.82, -1.36], [-0.5, 0.82, 1.18], 0.038);
+  B.gevel('z', 1.12, -1.3, -0.48, 0.84, 1.4, 1, S.PLANK, [1.05, 0.95, 0.85]); B.dak('z', -1.52, 1.34, -1.5, -0.28, 0.78, 1.5, { dik: 0.12, s0: 0.22 });
+  for (let i = 0; i < 3; i++) { const z = -0.9 + i * 0.75; B.paal([-1.2, 0.5, z], [-1.2, 0.5, z + 0.5], 0.016); for (let k = 0; k < 3; k++) { const q = z + 0.1 + k * 0.15; for (let j = 0; j < 6; j++) { const y = (t) => 0.2 + t * 0.62, x = (t) => -1.14 + Math.sin(t * 3.14) * 0.12; B.buis([x(j / 6), y(j / 6), q], [x((j + 1) / 6), y((j + 1) / 6), q], 0.012, 0.012, 4, S.BALK, LICHT); } } }
+  doelschijf(B, -0.02, -1.0); doelschijf(B, 0.62, -1.0); doelschijf(B, 1.22, -1.0);
+  B.paal([-0.3, 0.3, 0.98], [1.36, 0.3, 0.98], 0.022); for (const x of [-0.28, 0.54, 1.34]) B.paal([x, -0.1, 0.98], [x, 0.36, 0.98], 0.03); for (const x of [0.2, 0.95]) { B.buis([x, 0, 1.2], [x, 0.24, 1.2], 0.075, 0.09, 8, S.VLECHT, W); for (let i = 0; i < 7; i++) { const a = i * 0.9; B.buis([x + Math.cos(a) * 0.04, 0.1, 1.2 + Math.sin(a) * 0.04], [x + Math.cos(a) * 0.07, 0.42, 1.2 + Math.sin(a) * 0.07], 0.007, 0.014, 4, S.WIT, [0.95, 0.92, 0.86]); } }
+  B.doek([-0.46, 0.4, 0.8], [-0.46, 0.4, 0.45], [-0.46, 0.8, 0.45], [-0.46, 0.8, 0.8]); vlag(B, -0.24, 0, 1.3, 1.8); return { g: B.klaar(), hoogte: 2.2, rook: [] };
+}
+function toren() {
+  const B = new Timmer(), q = 0.46; voet(B, -0.7, -0.7, 0.7, 0.7, 0.34); B.blok(-0.62, 0.34, -0.62, 0.62, 0.9, 0.62, S.STEEN, W, { uv: 1.1, ao0: 0.8 }); B.blok(-q, 0.9, -q, q, 2.34, q, S.PLANK, [1.0, 0.92, 0.82], { sta: true }); for (const a of [-q, q]) for (const b of [-q, q]) B.paal([a, 0.85, b], [a, 3.0, b], 0.055);
+  for (const y of [1.35, 1.85]) for (const [a, b, c, d] of [[-q, q, q, q], [q, -q, q, q]]) B.paal([a, y, b], [c, y, d], 0.032); B.deur('z', 0.63, 0, 0.3, 0.46, 0.34); B.raam('x', 0.47, 0, 1.5, 0.09, 0.24); B.raam('z', 0.47, 0, 1.5, 0.09, 0.24);
+  const e = q + 0.18; B.blok(-e, 2.3, -e, e, 2.4, e, S.PLANK, EIK); for (const [a, b, c, d] of [[-e, e, e, e], [e, -e, e, e], [-e, -e, e, -e], [-e, -e, -e, e]]) { for (let i = 0; i <= 5; i++) B.paal([a + (c - a) * i / 5, 2.36, b + (d - b) * i / 5], [a + (c - a) * i / 5, 2.68, b + (d - b) * i / 5], 0.024); B.paal([a, 2.68, b], [c, 2.68, d], 0.028); }
+  B.doek([-0.24, 1.95, e + 0.02], [0.24, 1.95, e + 0.02], [0.24, 2.6, e + 0.02], [-0.24, 2.6, e + 0.02]); B.doek([e + 0.02, 1.95, 0.24], [e + 0.02, 1.95, -0.24], [e + 0.02, 2.6, -0.24], [e + 0.02, 2.6, 0.24]);
+  B.dak('x', -0.82, 0.82, -0.82, 0.82, 2.98, 3.7, { s0: 0.72, s1: 0.72, dik: 0.12, door: 0 }); vlag(B, 0, 3.66, 0, 0.62); return { g: B.klaar(), hoogte: 4.3, rook: [] };
+}
+function puin(m) {
+  const B = new Timmer(), r = maakRng(m * 7), R = m / 2 - 0.15; for (let i = 0; i < m * 9; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * R; B.kei(Math.cos(a) * d, -0.06, Math.sin(a) * d, 0.08 + r() * 0.13, r() < 0.5 ? S.STEEN : S.LEEM, [0.72, 0.68, 0.64], r); }
+  for (let i = 0; i < m * 6; i++) { const a = r() * 6.28, d = r() * R, h = r() * 3.14, l = 0.25 + r() * 0.35, p = [Math.cos(a) * d, 0.1 + r() * 0.15, Math.sin(a) * d]; B.paal([p[0] - Math.cos(h) * l, p[1] - 0.05, p[2] - Math.sin(h) * l], [p[0] + Math.cos(h) * l, p[1] + r() * 0.25, p[2] + Math.sin(h) * l], 0.035, S.BALK, [0.5, 0.42, 0.36]); }
+  for (let i = 0; i < m * 3; i++) { const a = r() * 6.28, d = r() * R * 0.8, x = Math.cos(a) * d, z = Math.sin(a) * d, s = 0.25 + r() * 0.25, h = r() * 6.28, c = Math.cos(h) * s, q = Math.sin(h) * s, y = 0.1 + r() * 0.12; B.vier([x - c, y, z - q], [x + q, y + 0.05, z - c], [x + c, y + 0.1, z + q], [x - q, y + 0.03, z + c], S.RIET, [0.62, 0.54, 0.44], [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]], undefined, [0, 1, 0]); }
   return B.klaar();
 }
 function steiger(m, h) {
@@ -1951,22 +2333,22 @@ function stronk() { const B = new Timmer(); B.stam([0, -0.2, 0], [0.01, 0.15, 0]
 function stapel() { const B = new Timmer(); for (const [y, n] of [[0, 3], [0.19, 2], [0.37, 1]]) for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.225; B.stam([x, y, -0.36], [x, y, 0.36], 0.112, [1.4, 1.25, 1.1]); } return B.klaar(); }
 
 function gebouwModellen() {
-  return { gebouwen: { hof: hof(), huis: huis(), houtloods: houtloods(), molen: molen(), mijnhut: mijnhut(), akker: akker() }, graan: graan(), steiger: { 2: steiger(2, 1.7), 4: steiger(4, 2.4) },
-    bes: struik(), steen: groeve(S.ROTS, [1.42, 1.36, 1.26], 14, true), zilver: groeve(S.ERTS, [1.3, 1.36, 1.48], 21, false), stronk: stronk(), stapel: stapel() };
+  return { gebouwen: { hof: hof(), huis: huis(), houtloods: houtloods(), molen: molen(), mijnhut: mijnhut(), akker: akker(), kazerne: kazerne(), schietbaan: schietbaan(), toren: toren() }, graan: graan(), steiger: { 2: steiger(2, 1.7), 3: steiger(3, 1.8), 4: steiger(4, 2.4) }, puin: { 2: puin(2), 3: puin(3), 4: puin(4) },
+    bes: struik(), steen: groeve(S.ROTS, [1.42, 1.36, 1.26], 14, true), goud: groeve(S.ERTS, [1.36, 1.28, 1.16], 21, false), stronk: stronk(), stapel: stapel() };
 }
 
 return { gebouwModellen };
 })();
 
 // ===== src/gl/schaders.js =====
-const m14 = (() => {
+const m16 = (() => {
 // Alle schaderprogramma's. Licht, schaduw en kleurbewerking zijn voor alles gelijk.
 const KOP = `#version 300 es
 precision highp float; precision highp int; precision mediump sampler2DArray; precision highp sampler2DShadow;
 `;
 const LICHT = `
 uniform vec3 uZon, uOog; uniform float uTijd, uN;
-uniform sampler2DShadow uSchaduw; uniform float uTexel;
+uniform sampler2DShadow uSchaduw; uniform float uTexel; uniform sampler2D uMist;
 in vec4 vSch; in vec3 vWereld;
 out vec4 uit;
 float schaduw(){
@@ -1992,6 +2374,9 @@ vec3 belicht(vec3 alb, vec3 n, float s, float ao){
 }
 vec3 rand(vec3 c){ // buiten de kaart vervaagt de wereld in het donker
   vec2 q = max(max(-vWereld.xz, vWereld.xz - uN), 0.);
+  // Nevel: onbekend land is donker, verkend maar onbewaakt land is flets.
+  float m = texture(uMist, vWereld.xz / uN).r, l = dot(c, vec3(.3,.59,.11));
+  c = mix(vec3(.0045,.0065,.0105), mix(mix(vec3(l) * vec3(.85,.95,1.1), c, .4), c, smoothstep(.5, .95, m)) * pow(m, 1.35), smoothstep(.02, .4, m));
   return mix(c, vec3(.0045,.0065,.0105), smoothstep(0., 6.5, length(q)));
 }
 vec3 toon(vec3 c){
@@ -2058,9 +2443,9 @@ float knip(){ return (uKnipZ > .5 ? aPos.z / 2.9 + .5 : (aPos.y + .25) / (iExtra
 `;
 
 const MODEL_VS = KOP + INST + `
-uniform mat4 uVP, uSchVP; uniform float uTeam; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint; out float vKnip;
+uniform mat4 uVP, uSchVP; uniform float uTeam; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint; out float vKnip; out float vSchade;
 void main(){
-  vec3 p = plaats();
+  vec3 p = plaats(); vSchade = iExtra.w;
   vNor = draai(kantel(aNor), iPlek.w); vWereld = p; vUv = aUv.xyz; vKleur = aKleur; vKnip = knip();
   vTint = uTeam < .5 || abs(aUv.z - 11.) < .5 ? iTint.rgb : vec3(1.);
   vSch = uSchVP * vec4(p + vNor * .06, 1.); gl_Position = uVP * vec4(p, 1.);
@@ -2083,7 +2468,8 @@ void verf(){
   if (uSpook.a > 0.) uit = vec4(mix(uit.rgb, uSpook.rgb, .42), uSpook.a);
 }
 `;
-const MODEL_FS = KOP + LICHT + STOF_FS + `in float vKnip; void main(){ if (vKnip > 0.) discard; verf(); }`;
+const MODEL_FS = KOP + LICHT + STOF_FS.replace('void verf(){', 'in float vSchade; void verf(){').replace('vec3 n = normalize(vNor);', `vec3 n = normalize(vNor);
+  if (vSchade > .01) { vec3 q = vWereld * 3.1; float r = sin(q.x + sin(q.y * 1.7) * 1.4) * sin(q.z * 1.2 + sin(q.x * .8) * 1.6) * .5 + .5 + .25 * sin(q.y * 3. + q.x * 2.); c *= mix(1., .16, smoothstep(1. - vSchade * 1.05, 1.25 - vSchade * .8, r)); }`) + `in float vKnip; void main(){ if (vKnip > 0.) discard; verf(); }`;
 
 const SCHADUW_VS = KOP + INST + `
 uniform mat4 uSchVP; out vec3 vUv; out float vKnip;
@@ -2110,6 +2496,11 @@ const FIGUUR_FS = KOP + LICHT + STOF_FS + `void main(){ verf(); }`;
 const FIGUUR_SCHADUW_VS = KOP + BOTTEN + `uniform mat4 uSchVP; void main(){ gl_Position = uSchVP * vec4(draai(vec4(aPos, 1.) * mengBot(), iPlek.w) + iPlek.xyz, 1.); }`;
 
 // Rook en stof: zachte bolletjes die altijd naar de camera kijken.
+// Levensbalkjes boven eenheden en gebouwen.
+const BALK_VS = KOP + `layout(location=0) in vec2 aPos; layout(location=1) in vec4 iPlek; layout(location=2) in vec4 iKleur; uniform mat4 uVP; uniform vec3 uRe, uOp; uniform float uMaat; out vec2 vP; flat out vec4 vK; flat out float vB;
+void main(){ vP = aPos; vK = iKleur; vB = iPlek.w; gl_Position = uVP * vec4(iPlek.xyz + uRe * aPos.x * iPlek.w + uOp * aPos.y * .046 * uMaat, 1.); }`;
+const BALK_FS = KOP + `in vec2 vP; flat in vec4 vK; flat in float vB; uniform float uMaat; out vec4 uit; void main(){ vec2 q = abs(vP); bool rand = q.y > .55 || q.x > 1. - .03 * uMaat / vB; vec3 c = vP.x * .5 + .5 < vK.a ? vK.rgb * (1.1 + vP.y * .5) : vec3(.12,.05,.04); uit = vec4(rand ? vec3(.03,.02,.02) : c, .94); }`;
+
 const ROOK_VS = KOP + `layout(location=0) in vec2 aPos; layout(location=1) in vec4 iPlek; layout(location=2) in vec4 iKleur; uniform mat4 uVP; uniform vec3 uRe, uOp; out vec2 vP; out vec4 vK;
 void main(){ vP = aPos; vK = iKleur; gl_Position = uVP * vec4(iPlek.xyz + (uRe * aPos.x + uOp * aPos.y) * iPlek.w, 1.); }`;
 const ROOK_FS = KOP + `in vec2 vP; in vec4 vK; out vec4 uit; void main(){ float r = length(vP); float a = 1. - smoothstep(.1, 1., r); uit = vec4(vK.rgb * (1. + .22 * (vP.y - vP.x)), vK.a * a); }`;
@@ -2157,24 +2548,28 @@ const MARK_FS = KOP + `in vec2 vP; uniform float uDek; uniform int uVorm; unifor
   else { vec2 q = abs(vP); float e = max(q.x, q.y); a = e < .94 ? .42 : .0; o = 0.; }
   uit = vec4(mix(vec3(.1,.05,.02), uKl, a / max(max(a, o * .7), .001)), max(a, o * .7) * uDek); }`;
 
-return { TERREIN_VS, TERREIN_FS, MODEL_VS, MODEL_FS, SCHADUW_VS, SCHADUW_FS, FIGUUR_VS, FIGUUR_FS, FIGUUR_SCHADUW_VS, ROOK_VS, ROOK_FS, SCHADUW_TERREIN_VS, SCHADUW_TERREIN_FS, WATER_VS, WATER_FS, MARK_VS, MARK_FS };
+return { TERREIN_VS, TERREIN_FS, MODEL_VS, MODEL_FS, SCHADUW_VS, SCHADUW_FS, FIGUUR_VS, FIGUUR_FS, FIGUUR_SCHADUW_VS, BALK_VS, BALK_FS, ROOK_VS, ROOK_FS, SCHADUW_TERREIN_VS, SCHADUW_TERREIN_FS, WATER_VS, WATER_FS, MARK_VS, MARK_FS };
 })();
 
 // ===== src/gl/levend.js =====
-const m11 = (() => {
+const m13 = (() => {
 // Tekent alles wat beweegt of verandert: mensen, dieren, gebouwen, bronnen, rook en selectieringen.
-const { programma } = m6;
-const S = m14;
-const { figuurModellen, mensHouding, schaapHouding, wiekHouding, BOTTEN, FVELD } = m12;
-const { gebouwModellen } = m13;
-const { VELDEN } = m9;
+const { programma } = m8;
+const S = m16;
+const { figuurModellen, mensHouding, schaapHouding, wiekHouding, pijlHouding, BOTTEN, FVELD } = m14;
+const { gebouwModellen } = m15;
+const { VELDEN } = m11;
 const { hoogteOpKaart } = m3;
 const { BALANS } = m1;
-const { M4, V3 } = m10;
+const { M4, V3 } = m12;
 
 const RIJEN = 1024;
 const KLEUREN = [[0.075, 0.16, 0.47], [0.5, 0.05, 0.04], [0.9, 0.56, 0.06], [0.08, 0.42, 0.16]];
 const WIT = [1, 1, 1];
+// Per soldaat: wapenmodel, houding bij de aanval, en hoe hij het draagt.
+// Waar het dak brandt: midden, hoogte en spreiding langs de nok.
+const BRAND = { hof: [-0.2, 1.8, -0.05, 1.1, 0.2], huis: [0, 1.15, -0.05, 0.5, 0.15], houtloods: [-0.2, 1.0, -0.35, 0.5, 0.25], molen: [0, 2.0, 0, 0.15, 0.4], mijnhut: [-0.3, 1.05, -0.38, 0.45, 0.12], kazerne: [-0.15, 1.42, -0.78, 1.0, 0.15], schietbaan: [-0.9, 1.3, -0.1, 0.15, 1.0], toren: [0, 2.9, 0.1, 0.4, 0.4], akker: [0, 0.2, 0, 1, 1] };
+const WAPEN = { knuppelaar: ['tuig-knuppel', 'slag', 'knuppel'], speerdrager: ['tuig-speer', 'steek', 'speer'], boogschutter: ['tuig-boog', 'schiet', 'boog'], dorpeling: ['tuig-hak', 'slag', null] };
 
 // Lijst met exemplaren die elk beeld opnieuw gevuld wordt.
 class Rij {
@@ -2191,19 +2586,20 @@ class Levend {
   constructor(gl, wereld) {
     this.gl = gl; this.w = wereld; this.pF = programma(gl, S.FIGUUR_VS, S.FIGUUR_FS); this.pFS = programma(gl, S.FIGUUR_SCHADUW_VS, S.SCHADUW_TERREIN_FS); this.pR = programma(gl, S.ROOK_VS, S.ROOK_FS);
     const f = figuurModellen(), g = gebouwModellen();
-    this.fig = { man: this.figuur(f.man), vrouw: this.figuur(f.vrouw), schaap: this.figuur(f.schaap), wieken: this.figuur(f.wieken) };
+    this.fig = { man: this.figuur(f.man), vrouw: this.figuur(f.vrouw), knuppelaar: this.figuur(f.knuppelaar), speerdrager: this.figuur(f.speerdrager), boogschutter: this.figuur(f.boogschutter), pijl: this.figuur(f.pijl), schaap: this.figuur(f.schaap), wieken: this.figuur(f.wieken) };
     for (const [k, m] of Object.entries(f.tuig)) this.fig['tuig-' + k] = this.figuur(m); for (const [k, m] of Object.entries(f.last)) this.fig['last-' + k] = this.figuur(m);
     this.geb = {}; for (const [k, m] of Object.entries(g.gebouwen)) this.geb[k] = Object.assign(this.model(m.g), { hoogte: m.hoogte, rook: m.rook, wieken: m.wieken });
-    this.graan = this.model(g.graan); this.steiger = { 2: this.model(g.steiger[2]), 4: this.model(g.steiger[4]) }; this.bes = this.model(g.bes); this.steen = this.model(g.steen); this.zilver = this.model(g.zilver); this.stronk = this.model(g.stronk); this.stapel = this.model(g.stapel);
+    this.graan = this.model(g.graan); this.steiger = { 2: this.model(g.steiger[2]), 3: this.model(g.steiger[3]), 4: this.model(g.steiger[4]) }; this.puin = { 2: this.model(g.puin[2]), 3: this.model(g.puin[3]), 4: this.model(g.puin[4]) }; this.bes = this.model(g.bes); this.steen = this.model(g.steen); this.goud = this.model(g.goud); this.stronk = this.model(g.stronk); this.stapel = this.model(g.stapel);
     this.bomen = wereld.m.bomen.map((v) => v.map((s) => this.model(null, s)));
-    this.vast = [...Object.values(this.geb).filter((q) => q !== this.geb.akker), ...Object.values(this.steiger), this.steen, this.zilver, this.stronk]; this.blad = [this.bes, ...this.bomen.flat()];
+    this.vast = [...Object.values(this.geb).filter((q) => q !== this.geb.akker), ...Object.values(this.steiger), ...Object.values(this.puin), this.steen, this.goud, this.stronk]; this.blad = [this.bes, ...this.bomen.flat()];
     // Bottentextuur: elke figuur een rij.
     this.botData = new Float32Array(RIJEN * BOTTEN * 12); this.botT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.botT); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, BOTTEN * 3, RIJEN);
     for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
     // Rook
     const vao = gl.createVertexArray(), b = gl.createBuffer(), ib = gl.createBuffer(), inst = gl.createBuffer(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, 1, 1, -1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, inst); for (const l of [1, 2]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, (l - 1) * 16); gl.vertexAttribDivisor(l, 1); } gl.bindVertexArray(null);
-    this.rookRij = new Rij(gl, vao, inst, 6, 8); this.deeltjes = []; this.vallend = []; this.spel = null; this.spook = null; this.ringen = [];
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array([0, 1, 2, 0, 2, 3]), gl.STATIC_DRAW); const inst2 = gl.createBuffer(), vao2 = gl.createVertexArray();
+    for (const [va, ins] of [[vao, inst], [vao2, inst2]]) { gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bindBuffer(gl.ARRAY_BUFFER, ins); for (const l of [1, 2]) { gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, (l - 1) * 16); gl.vertexAttribDivisor(l, 1); } } gl.bindVertexArray(null);
+    this.rookRij = new Rij(gl, vao, inst, 6, 8); this.balkRij = new Rij(gl, vao2, inst2, 6, 8); this.pB = programma(gl, S.BALK_VS, S.BALK_FS); this.lijken = []; this.instort = []; this.gekozen = new Set(); this.deeltjes = []; this.vallend = []; this.spel = null; this.spook = null; this.ringen = [];
   }
   figuur(m) {
     const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, m.p, gl.STATIC_DRAW);
@@ -2220,12 +2616,16 @@ class Levend {
   }
 
   laad(spel) {
-    this.spel = spel; this.deeltjes.length = 0; this.vallend.length = 0; this.spook = null; this.ringen = []; this.stronken = [];
+    this.spel = spel; this.deeltjes.length = 0; this.vallend.length = 0; this.lijken = []; this.instort = []; this.spook = null; this.ringen = []; this.stronken = [];
     spel.boomHout.forEach((h, n) => { if (h <= 0) { this.w.wisBoom(n); this.stronken.push(n); } });
     for (const g of spel.gebouwen.values()) this.w.maakErf(g); for (const b of spel.bronnen.values()) if (b.soort !== 'schaap') this.w.wisPlanten(b.x - 0.6, b.z - 0.6, b.x + 0.6, b.z + 0.6);
   }
   gebeurtenis(v) {
+    const ziet = (x, z) => this.spel.ziet(0, x, z) === 2;
     if (v.soort === 'gebouw') this.w.maakErf(v.g);
+    else if (v.soort === 'dood') { if (ziet(v.e.x, v.e.z)) this.lijken.push({ e: v.e, t: 0 }); }
+    else if (v.soort === 'weg') { if (v.ingestort && v.g.soort !== 'akker' && this.spel.zietDing(0, v.g)) { this.instort.push({ g: v.g, t: 0, y: this.grondY(v.g) }); for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, r = Math.random() * v.g.maat * 0.7; this.stof(v.g.x + Math.cos(a) * r, this.y(v.g.x, v.g.z) + Math.random() * 1.2, v.g.z + Math.sin(a) * r, 0.7); } } }
+    else if (v.soort === 'raak') { const d = v.d; if (!ziet(d.x, d.z)) return; if (d.maat) this.stof(d.x + (Math.random() - 0.5) * d.maat, this.y(d.x, d.z) + 0.4 + Math.random() * 0.7, d.z + (Math.random() - 0.2) * d.maat * 0.8, 0.12); else for (let i = 0; i < 3; i++) this.deeltjes.push({ x: d.x, y: this.y(d.x, d.z) + 0.55, z: d.z, vx: (Math.random() - 0.5) * 1.1, vy: 0.5 + Math.random() * 0.5, vz: (Math.random() - 0.5) * 1.1, m: 0.03, g: 0.03, t: 0, d: 0.35, k: [0.75, 0.68, 0.55], a: 0.8 }); }
     else if (v.soort === 'boomOm') { this.w.wisBoom(v.boom); this.vallend.push({ n: v.boom, t: 0 }); this.stronken.push(v.boom); }
     else if (v.soort === 'klaar') { const g = v.g; for (let i = 0; i < 26; i++) { const a = Math.random() * 6.28, r = g.maat * 0.55; this.stof(g.x + Math.cos(a) * r, this.y(g.x, g.z) + 0.15, g.z + Math.sin(a) * r, 0.5); } }
   }
@@ -2234,53 +2634,64 @@ class Levend {
   grondY(g) { let h = -9; for (const a of [0, 0.5, 1]) for (const b of [0, 0.5, 1]) h = Math.max(h, this.y(g.i + a * g.maat, g.j + b * g.maat)); return h; }
 
   vul(alfa, dt, tijd, zicht) {
-    const s = this.spel; for (const q of [...Object.values(this.fig), ...this.vast, ...this.blad, this.geb.akker, this.graan, this.rookRij]) q.leeg(); if (!s) return;
+    const s = this.spel; for (const q of [...Object.values(this.fig), ...this.vast, ...this.blad, this.geb.akker, this.graan, this.rookRij, this.balkRij]) q.leeg(); if (!s) return;
+    const balk = (x, y, z, br, deel, sp) => this.balkRij.zet(x, y, z, br, ...(sp ? [0.86, 0.16, 0.12] : deel > 0.55 ? [0.3, 0.78, 0.25] : deel > 0.28 ? [0.92, 0.68, 0.14] : [0.9, 0.26, 0.12]), Math.max(0.02, deel));
     let rij = 0; const D = this.botData, botten = (h, n) => { const o = rij * BOTTEN * 12; for (let b = 0; b < n; b++) D.set(h[b], o + b * 12); return rij++; };
     for (const e of s.eenheden.values()) {
-      const x = e.px + (e.x - e.px) * alfa, z = e.pz + (e.z - e.pz) * alfa; if (!zicht(x, z, 1.2) || rij >= RIJEN - 8) continue;
+      const x = e.px + (e.x - e.px) * alfa, z = e.pz + (e.z - e.pz) * alfa; if (!zicht(x, z, 1.2) || rij >= RIJEN - 90 || (e.speler && s.ziet(0, e.x, e.z) !== 2)) continue;
       const beweegt = Math.abs(e.x - e.px) + Math.abs(e.z - e.pz) > 0.012, last = !e.werk && e.lading && e.lading.aantal >= 1, t = e.anim + alfa / BALANS.tikkenPerSeconde + e.id * 0.37;
-      const doe = beweegt ? 'loop' : e.werk || 'stil', r = botten(mensHouding(doe, t, last, e.vrouw), BOTTEN), y = Math.max(-0.24, this.y(x, z)), k = KLEUREN[e.speler];
-      this.fig[e.vrouw ? 'vrouw' : 'man'].zet(x, y, z, e.kijk, k[0], k[1], k[2], r); const erbij = (n) => this.fig[n].zet(x, y, z, e.kijk, 1, 1, 1, r);
-      if (!beweegt && e.werk) erbij('tuig-' + e.werk); if (last) erbij('last-' + (e.lading.van === 'schaap' ? 'vlees' : e.lading.soort));
+      const E = BALANS.eenheden[e.soort], wp = WAPEN[e.soort], vecht = !beweegt && e.werk === 'val', doe = beweegt ? 'loop' : vecht ? wp[1] : e.werk || 'stil', r = botten(mensHouding(doe, vecht ? 1 - Math.max(0, e.klok - alfa / BALANS.tikkenPerSeconde) / E.val.tempo : t, last, e.vrouw, E.leger && wp[2]), BOTTEN), y = Math.max(-0.24, this.y(x, z)), k = KLEUREN[e.speler];
+      this.fig[E.leger ? e.soort : e.vrouw ? 'vrouw' : 'man'].zet(x, y, z, e.kijk, k[0], k[1], k[2], r); const erbij = (n) => this.fig[n].zet(x, y, z, e.kijk, 1, 1, 1, r);
+      if (E.leger || vecht) erbij(wp[0]); else if (!beweegt && e.werk) erbij('tuig-' + e.werk); if (e.leven < E.leven || (this.gekozen.has(e.id) && E.leger)) balk(x, y + 1.24, z, 0.3, e.leven / E.leven, e.speler); if (last) erbij('last-' + (e.lading.van === 'schaap' ? 'vlees' : e.lading.soort));
       if (e.werk === 'mijn' || e.werk === 'hak' || e.werk === 'bouw') { const f = e.werk === 'hak' ? 0.92 : e.werk === 'mijn' ? 0.78 : 1.7, p = (t * f) % 1; if (p > 0.66 && p < 0.66 + dt * f * 1.02) for (let i = 0; i < 3; i++) this.stof(x + Math.sin(e.kijk) * 0.4, y + (e.werk === 'mijn' ? 0.15 : 0.34), z + Math.cos(e.kijk) * 0.4, 0.05); }
     }
+    for (const p of s.pijlen) { if (s.ziet(0, p.x, p.z) !== 2 && s.ziet(0, p.nx, p.nz) !== 2) continue; const q = Math.min(1, (p.t + alfa / BALANS.tikkenPerSeconde) / p.duur), L = Math.hypot(p.nx - p.x, p.nz - p.z), y0 = this.y(p.x, p.z) + p.h, y1 = this.y(p.nx, p.nz) + p.nh, b = L * 0.16; this.fig.pijl.zet(p.x + (p.nx - p.x) * q, y0 + (y1 - y0) * q + 4 * b * q * (1 - q), p.z + (p.nz - p.z) * q, Math.atan2(p.nx - p.x, p.nz - p.z), 1, 1, 1, botten(pijlHouding(Math.atan2(y1 - y0 + 4 * b * (1 - 2 * q), L)), 1)); }
+    this.lijken = this.lijken.filter((l) => (l.t += dt) < 9); for (const { e, t } of this.lijken) { if (!zicht(e.x, e.z, 1.2) || rij >= RIJEN - 80) continue; const L = BALANS.eenheden[e.soort].leger, k = KLEUREN[e.speler], y = this.y(e.x, e.z) - Math.max(0, t - 6.5) * 0.12, r = botten(mensHouding('dood', Math.min(1, t / 0.75), false, e.vrouw), BOTTEN); this.fig[L ? e.soort : e.vrouw ? 'vrouw' : 'man'].zet(e.x, y, e.z, e.kijk, ...k, r); if (L) this.fig[WAPEN[e.soort][0]].zet(e.x, y, e.z, e.kijk, 1, 1, 1, r); }
     for (const b of s.bronnen.values()) {
-      if (!zicht(b.x, b.z, 1.2)) continue; const deel = Math.max(0, b.rest / BALANS.bronnen[b.soort].aantal);
+      if (!zicht(b.x, b.z, 1.2) || !s.ziet(0, b.x, b.z)) continue; const deel = Math.max(0, b.rest / BALANS.bronnen[b.soort].aantal);
       if (b.soort === 'schaap') { const x = b.px + (b.x - b.px) * alfa, z = b.pz + (b.z - b.pz) * alfa, h = schaapHouding(tijd + b.id, b.levend && b.loopt, !b.levend, b.levend && !b.loopt && Math.sin(tijd * 0.3 + b.id) > -0.2); this.fig.schaap.zet(x, this.y(x, z), z, b.draai, 1, 1, 1, botten(h, 6)); }
       else if (b.soort === 'bes') this.bes.zet(b.x, this.y(b.x, b.z) - 0.04, b.z, b.draai, 1, 1, 1, 0.92 + (b.id % 5) * 0.05, 9, 1, 0, 0);
       else this[b.soort].zet(b.x, this.y(b.x, b.z) - 0.06 - (1 - deel) * 0.18, b.z, b.draai, 1, 1, 1, 0.82 + deel * 0.3, 9, 1, 0, 0);
     }
     for (const g of s.gebouwen.values()) {
-      if (!zicht(g.x, g.z, g.maat + 1.5)) continue; const m = this.geb[g.soort], k = KLEUREN[g.speler];
+      if (!zicht(g.x, g.z, g.maat + 1.5) || (g.speler && !s.zietDing(0, g))) continue; const heel = g.leven / BALANS.gebouwen[g.soort].leven, sch = g.bouw < 1 ? 0 : Math.max(0, 1 - heel) * 0.95; const m = this.geb[g.soort], k = KLEUREN[g.speler];
       if (g.soort === 'akker') { m.zet(g.x, 0, g.z, 0, ...k, 1, g.bouw >= 1 ? 9 : g.bouw, 1, 0, 0); if (g.bouw >= 1 && g.rest > 0) this.graan.zet(g.x, 0, g.z, 0, 1, 1, 1, 1, g.rest / BALANS.bronnen.akker.aantal, 1, 0, 0); continue; }
-      const y = this.grondY(g); m.zet(g.x, y, g.z, 0, ...k, 1, g.bouw >= 1 ? 9 : 0.08 + g.bouw * 0.94, m.hoogte, 0, 0); if (g.bouw < 1) this.steiger[g.maat]?.zet(g.x, y, g.z, 0, 1, 1, 1, 1, 9, 1, 0, 0);
+      const y = this.grondY(g); m.zet(g.x, y, g.z, 0, ...k, 1, g.bouw >= 1 ? 9 : 0.08 + g.bouw * 0.94, m.hoogte, 0, sch); if (g.bouw < 1 || heel < 0.995) balk(g.x, y + Math.min(3, m.hoogte) + 0.35, g.z, g.maat * 0.32, g.bouw < 1 ? g.bouw : heel, g.speler);
+      if (heel < 0.62 && g.bouw >= 1 && s.ziet(0, g.x, g.z) === 2) this.vlammen(g, y, heel, dt, m); if (g.bouw < 1) this.steiger[g.maat]?.zet(g.x, y, g.z, 0, 1, 1, 1, 1, 9, 1, 0, 0);
       if (m.wieken && g.bouw >= 1) this.fig.wieken.zet(g.x + m.wieken[0], y + m.wieken[1], g.z + m.wieken[2], 0, 1, 1, 1, botten(wiekHouding(tijd * 0.75 + g.id), 1));
       if (g.bouw >= 1) for (const [a, b, c] of m.rook) if (Math.random() < dt * 5) this.deeltjes.push({ x: g.x + a, y: y + b, z: g.z + c, vx: 0.13 + Math.random() * 0.06, vy: 0.42 + Math.random() * 0.12, vz: -0.03, m: 0.09, g: 0.14, t: 0, d: 4.2, k: [0.78, 0.77, 0.75], a: 0.34 });
     }
+    this.instort = this.instort.filter((i) => (i.t += dt) < 40); for (const i of this.instort) { const g = i.g, m = this.geb[g.soort], q = Math.min(1, i.t / 1.3); if (!zicht(g.x, g.z, g.maat + 1)) continue; if (q < 1) m.zet(g.x, i.y - q * q * m.hoogte * 0.5, g.z, 0, ...KLEUREN[g.speler], 1, 1.02 - q * 0.75, m.hoogte, q * q * 0.12, 1); if (i.t > 0.5) this.puin[g.maat].zet(g.x, i.y - (1 - Math.min(1, (i.t - 0.5) * 1.6)) * 0.3 - Math.max(0, i.t - 32) * 0.06, g.z, 0, 1, 1, 1, 1, 9, 1, 0, 0); }
     for (const n of this.stronken) { const b = s.kaart.bomen[n]; if (zicht(b.x, b.z, 1)) this.stronk.zet(b.x, this.y(b.x, b.z), b.z, b.draai, 1, 1, 1, b.maat, 9, 1, 0, 0); }
     this.vallend = this.vallend.filter((v) => (v.t += dt) < 3.2);
     for (const v of this.vallend) { const b = s.kaart.bomen[v.n], r = this.w.boomRef[v.n], q = Math.min(1, v.t / 1.15); if (v.t > 1.1 && !v.plof) { v.plof = true; for (let i = 0; i < 14; i++) this.stof(b.x + Math.sin(b.draai) * Math.random() * 2, this.y(b.x, b.z) + 0.1, b.z + Math.cos(b.draai) * Math.random() * 2, 0.3); } this.bomen[b.soort][r.q].zet(b.x, this.y(b.x, b.z) - Math.max(0, v.t - 2.2) * 0.9, b.z, b.draai, r.t[0], r.t[1], r.t[2], b.maat * this.w.boomSchaal, 9, 1, q * q * 1.48, 0); }
     this.deeltjes = this.deeltjes.filter((p) => (p.t += dt) < p.d);
     for (const p of this.deeltjes) { p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const q = p.t / p.d; this.rookRij.zet(p.x, p.y, p.z, p.m + p.g * p.t, ...p.k, p.a * Math.min(1, q * 8) * (1 - q)); }
-    for (const q of [...Object.values(this.fig), ...this.vast, ...this.blad, this.geb.akker, this.graan, this.rookRij]) q.stuur();
+    for (const q of [...Object.values(this.fig), ...this.vast, ...this.blad, this.geb.akker, this.graan, this.rookRij, this.balkRij]) q.stuur();
     const gl = this.gl; gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.botT); if (rij) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, BOTTEN * 3, rij, gl.RGBA, gl.FLOAT, D);
   }
   // Tekent een model los op een doorzichtige achtergrond: zo komen alle knopiconen uit het spel zelf.
   icoon(naam, S = 144) {
-    const gl = this.gl, fig = this.fig[naam], q = fig || this.geb[naam] || this[naam], mens = naam === 'man' || naam === 'vrouw', K = mens ? { m: [0, 0.76, 0] } : q.kader, r = mens ? 0.33 : K.r * (fig ? 0.86 : 0.8);
+    const gl = this.gl, fig = this.fig[naam], q = fig || this.geb[naam] || this[naam] || this.puin[naam.slice(4)], krijger = WAPEN[naam], mens = naam === 'man' || naam === 'vrouw' || !!krijger, K = mens ? { m: [0, 0.76, 0] } : q.kader, r = krijger ? 0.4 : mens ? 0.33 : K.r * (fig ? 0.86 : 0.8);
     if (!this.icFb) { const ms = gl.createRenderbuffer(), d = gl.createRenderbuffer(), t = gl.createRenderbuffer(); this.icFb = gl.createFramebuffer(); this.icUit = gl.createFramebuffer(); const n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES)); gl.bindRenderbuffer(gl.RENDERBUFFER, ms); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.RGBA8, S, S); gl.bindRenderbuffer(gl.RENDERBUFFER, d); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, gl.DEPTH_COMPONENT24, S, S); gl.bindFramebuffer(gl.FRAMEBUFFER, this.icFb); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, ms); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, d); gl.bindRenderbuffer(gl.RENDERBUFFER, t); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, S, S); gl.bindFramebuffer(gl.FRAMEBUFFER, this.icUit); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, t); }
     const naakt = naam === 'bes', VP = M4.keer(M4.recht(-r, r, -r, r, 0.1, 40), M4.kijk(V3.plus(K.m, naam === 'stapel' ? [7, 6, 14] : fig ? [7, 6, 14] : [10, 11, 10]), K.m, [0, 1, 0])), ver = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 9, 9, 9, 1]);
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.icFb); gl.viewport(0, 0, S, S); gl.clearColor(0, 0, 0, 0); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const P = fig ? this.pF : this.w.pM, u = P.u; gl.useProgram(P.p); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.w.schaduw.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.w.stof); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, this.w.hoogteT);
-    gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uSchVP, false, ver); gl.uniform3f(u.uZon, -0.35, 0.72, 0.6); gl.uniform1f(u.uTijd, 0); gl.uniform1f(u.uN, 99); gl.uniform1i(u.uSchaduw, 0); gl.uniform1f(u.uTexel, 0); gl.uniform1i(u.uStof, 1); gl.uniform4f(u.uSpook, 0, 0, 0, 0);
+    gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix4fv(u.uSchVP, false, ver); gl.uniform3f(u.uZon, -0.35, 0.72, 0.6); gl.uniform1f(u.uTijd, 0); gl.uniform1f(u.uN, 99); gl.uniform1i(u.uSchaduw, 0); gl.uniform1f(u.uTexel, 0); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.w.witT); gl.uniform1i(u.uMist, 6); gl.uniform1i(u.uStof, 1); gl.uniform4f(u.uSpook, 0, 0, 0, 0);
     q.leeg(); const k = KLEUREN[0];
-    if (fig) { const h = mensHouding('stil', 0.3, false, naam === 'vrouw'); if (naam.startsWith('last')) for (let b = 0; b < BOTTEN; b++) this.botData.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], b * 12); else for (let b = 0; b < BOTTEN; b++) this.botData.set(h[b], b * 12); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.botT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, BOTTEN * 3, 1, gl.RGBA, gl.FLOAT, this.botData); gl.uniform1i(u.uBot, 5); gl.uniform1f(u.uBlad, 0); q.zet(0, 0, 0, 0.3, ...k, 0); }
+    if (fig) { const h = mensHouding('stil', 0.3, false, naam === 'vrouw', krijger?.[2]); if (naam.startsWith('last')) for (let b = 0; b < BOTTEN; b++) this.botData.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0], b * 12); else for (let b = 0; b < BOTTEN; b++) this.botData.set(h[b], b * 12); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, this.botT); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, BOTTEN * 3, 1, gl.RGBA, gl.FLOAT, this.botData); gl.uniform1i(u.uBot, 5); gl.uniform1f(u.uBlad, 0); q.zet(0, 0, 0, 0.3, ...k, 0); }
     else { gl.uniform1i(u.uHoogte, 3); gl.uniform1f(u.uVolg, 0); gl.uniform1f(u.uKnipZ, 0); gl.uniform1f(u.uTeam, naakt ? 0 : 1); gl.uniform1f(u.uBlad, naakt ? 1 : 0); q.zet(0, 0, 0, 0, ...(naakt ? WIT : k), 1, 9, 1, 0, 0); }
-    q.stuur(); q.teken(); if (naam === 'akker') { this.graan.leeg(); this.graan.zet(0, 0, 0, 0, 1, 1, 1, 1, 9, 1, 0, 0); this.graan.stuur(); gl.uniform1f(u.uBlad, 1); gl.uniform1f(u.uTeam, 0); this.graan.teken(); this.graan.leeg(); } q.leeg();
+    q.stuur(); q.teken(); if (krijger) { const w = this.fig[krijger[0]]; w.leeg(); w.zet(0, 0, 0, 0.3, 1, 1, 1, 0); w.stuur(); w.teken(); w.leeg(); } if (naam === 'akker') { this.graan.leeg(); this.graan.zet(0, 0, 0, 0, 1, 1, 1, 1, 9, 1, 0, 0); this.graan.stuur(); gl.uniform1f(u.uBlad, 1); gl.uniform1f(u.uTeam, 0); this.graan.teken(); this.graan.leeg(); } q.leeg();
     gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.icFb); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.icUit); gl.blitFramebuffer(0, 0, S, S, 0, 0, S, S, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, this.icUit);
     const px = new Uint8Array(S * S * 4); gl.readPixels(0, 0, S, S, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     const c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), d = x.createImageData(S, S); for (let y = 0; y < S; y++) for (let i = 0; i < S * 4; i += 4) { const o = (S - 1 - y) * S * 4 + i, a = px[o + 3]; for (let n = 0; n < 3; n++) d.data[y * S * 4 + i + n] = a ? Math.min(255, px[o + n] * 255 / a) : 0; d.data[y * S * 4 + i + 3] = a; }
     x.putImageData(d, 0, 0); return c.toDataURL('image/png');
+  }
+  // Brand op een beschadigd gebouw: vlammen op vaste plekken en donkere rook erboven.
+  vlammen(g, y, heel, dt, m) {
+    const n = heel < 0.3 ? 4 : heel < 0.45 ? 3 : 2, [bx, h, bz, sx, sz] = BRAND[g.soort] || [0, m.hoogte * 0.7, 0, 0.3, 0.3]; for (let i = 0; i < n; i++) { const a = g.id * 1.7 + i * 2.4, x = g.x + bx + Math.cos(a) * sx, z = g.z + bz + Math.sin(a) * sz;
+      if (Math.random() < dt * 15) this.deeltjes.push({ x: x + (Math.random() - 0.5) * 0.24, y: y + h, z: z + (Math.random() - 0.5) * 0.24, vx: 0.05, vy: 0.75 + Math.random() * 0.4, vz: 0, m: 0.2, g: -0.17, t: 0, d: 0.75, k: Math.random() < 0.5 ? [1, 0.55, 0.12] : [1, 0.82, 0.3], a: 0.95 });
+      if (Math.random() < dt * 4) this.deeltjes.push({ x, y: y + h + 0.5, z, vx: 0.2, vy: 0.65, vz: -0.05, m: 0.16, g: 0.2, t: 0, d: 2.8, k: [0.16, 0.14, 0.13], a: 0.5 }); }
   }
   // Schaduwronde: modelprogramma staat al aan.
   schaduwModellen(u) { const gl = this.gl; for (const q of [...this.vast, ...this.blad]) q.teken(); gl.uniform1f(u.uVolg, 1); gl.uniform1f(u.uKnipZ, 1); this.graan.teken(); gl.uniform1f(u.uVolg, 0); gl.uniform1f(u.uKnipZ, 0); }
@@ -2291,6 +2702,7 @@ class Levend {
   }
   figuren(begin) { const gl = this.gl, u = begin(this.pF); gl.uniform1i(u.uStof, 1); gl.uniform1i(u.uBot, 5); gl.uniform1f(u.uBlad, 0); gl.uniform4f(u.uSpook, 0, 0, 0, 0); for (const q of Object.values(this.fig)) q.teken(); }
   rook(cam) { if (!this.rookRij.aantal) return; const gl = this.gl, P = this.pR, V = cam.V; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, cam.vp); gl.uniform3f(P.u.uRe, V[0], V[4], V[8]); gl.uniform3f(P.u.uOp, V[1], V[5], V[9]); this.rookRij.teken(); }
+  balken(cam) { if (!this.balkRij.aantal) return; const gl = this.gl, P = this.pB, V = cam.V; gl.useProgram(P.p); gl.uniformMatrix4fv(P.u.uVP, false, cam.vp); gl.uniform3f(P.u.uRe, V[0], V[4], V[8]); gl.uniform3f(P.u.uOp, V[1], V[5], V[9]); gl.uniform1f(P.u.uMaat, Math.max(0.9, cam.afstand / 26)); gl.disable(gl.DEPTH_TEST); this.balkRij.teken(); gl.enable(gl.DEPTH_TEST); }
   // Doorschijnend voorbeeld van een te plaatsen gebouw.
   spookbeeld(begin) {
     const p = this.spook; if (!p) return; const gl = this.gl, B = BALANS.gebouwen[p.soort], m = this.geb[p.soort], g = { i: p.i, j: p.j, maat: B.maat }, u = begin(this.w.pM), oud = m.aantal, k = p.ok ? [0.35, 0.95, 0.4] : [1, 0.2, 0.12];
@@ -2300,20 +2712,20 @@ class Levend {
   }
 }
 
-return { KLEUREN, Levend };
+return { KLEUREN, WAPEN, Levend };
 })();
 
 // ===== src/gl/wereld.js =====
-const m7 = (() => {
+const m9 = (() => {
 // Zet een kaart uit de simulatie om in teken-klare gegevens en tekent de wereld.
-const { programma, textuurReeks, textuur2D, schaduwDoel } = m6;
-const S = m14;
-const { grondTexturen, stofTexturen, golfTextuur } = m8;
-const { natuurModellen, VELDEN } = m9;
+const { programma, textuurReeks, textuur2D, schaduwDoel } = m8;
+const S = m16;
+const { grondTexturen, stofTexturen, golfTextuur } = m10;
+const { natuurModellen, VELDEN } = m11;
 const { hoogteOpKaart } = m3;
-const { M4, V3 } = m10;
+const { M4, V3 } = m12;
 const { maakRng, glad } = m4;
-const { Levend } = m11;
+const { Levend } = m13;
 
 const BLOK = 8; // tegels per blok; alleen zichtbare blokken worden getekend
 const ZON = V3.norm([-0.62, 1.0, 0.72]);
@@ -2340,6 +2752,7 @@ class Wereld {
       riet: maak(m.riet, { blad: true, schaduw: false, ver: 999 }),
       planten: maak(m.planten, { blad: true, schaduw: false, ver: 36 }),
     };
+    this.witT = textuur2D(gl, 1, 1, new Uint8Array([255, 255, 255, 255]), { intern: gl.RGBA8, formaat: gl.RGBA, type: gl.UNSIGNED_BYTE }); this.mistT = null;
     this.boomSchaal = 1.3; this.levend = new Levend(gl, this);
     this.markering = null; this.markT = 0; this.ringen = [];
     const b = gl.createBuffer(); this.markVao = gl.createVertexArray();
@@ -2416,6 +2829,14 @@ class Wereld {
     this.sleutel = '';
   }
 
+  // Nevel: het zicht van de speler, zacht overvloeiend in de tijd.
+  werkMist(spel, dt) {
+    const gl = this.gl, N = this.kaart.N; if (!spel?.mist || spel.uitslag) { gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.witT); return; }
+    if (this.mistVan !== spel) { this.mistVan = spel; this.mistF = new Float32Array(N * N); this.mistB = new Uint8Array(N * N); if (this.mistT) gl.deleteTexture(this.mistT); this.mistT = textuur2D(gl, N, N, this.mistB, { intern: gl.R8, formaat: gl.RED, type: gl.UNSIGNED_BYTE }); dt = 9; this.mistTel = 0; }
+    gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, this.mistT); if (dt < 1 && ++this.mistTel % 3) return;
+    const z = spel.spelers[0].zicht, F = this.mistF, B = this.mistB, q = Math.min(1, dt * 9); for (let t = 0; t < z.length; t++) { const d = z[t] === 2 ? 1 : z[t] ? 0.5 : 0; F[t] += (d - F[t]) * q; B[t] = F[t] * 255; }
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, N, N, gl.RED, gl.UNSIGNED_BYTE, B);
+  }
   wisBoom(n) { const r = this.boomRef[n]; this.m.bomen[this.kaart.bomen[n].soort][r.q].blokken[r.bl][r.o + 7] = 0; this.sleutel = ''; }
   wisPlanten(x0, z0, x1, z1) {
     for (let j = Math.max(0, (z0 / BLOK) | 0); j <= Math.min(this.nb - 1, (z1 / BLOK) | 0); j++) for (let i = Math.max(0, (x0 / BLOK) | 0); i <= Math.min(this.nb - 1, (x1 / BLOK) | 0); i++)
@@ -2454,6 +2875,7 @@ class Wereld {
     const zicht = (x, z, r) => vlakken.every((v) => v[0] * x + v[1] * 0.6 + v[2] * z + v[3] > -r);
     this.kiesZichtbaar(zicht, cam.afstand); const ver = cam.afstand > 36, L = this.levend; L.vul(alfa, dt, tijd, zicht);
 
+    this.werkMist(L.spel, dt);
     // Schaduwkaart rond het beeld, vastgezet op hele texels tegen flikkeren.
     const c = cam.beeldKader(), st = Math.min(46, c.straal + 2.5);
     const sv0 = M4.kijk(V3.maal(ZON, 60), [0, 0, 0], [0, 1, 0]);
@@ -2485,7 +2907,7 @@ class Wereld {
       gl.useProgram(P.p); const u = P.u;
       gl.uniformMatrix4fv(u.uVP, false, cam.vp); gl.uniformMatrix4fv(u.uSchVP, false, schVP);
       gl.uniform3fv(u.uZon, ZON); if (u.uOog) gl.uniform3fv(u.uOog, cam.oog);
-      gl.uniform1f(u.uTijd, tijd); gl.uniform1f(u.uN, k.N); gl.uniform1i(u.uSchaduw, 0); gl.uniform1f(u.uTexel, 1 / this.schaduw.maat);
+      gl.uniform1f(u.uTijd, tijd); gl.uniform1f(u.uN, k.N); gl.uniform1i(u.uSchaduw, 0); gl.uniform1i(u.uMist, 6); gl.uniform1f(u.uTexel, 1 / this.schaduw.maat);
       if (u.uHoogte) { gl.uniform1i(u.uHoogte, 3); gl.uniform2f(u.uRandN, k.RAND + 0.5 / k.R, k.breed / k.R); } if (u.uVolg) { gl.uniform1f(u.uVolg, 0); gl.uniform1f(u.uKnipZ, 0); gl.uniform1f(u.uTeam, 0); gl.uniform4f(u.uSpook, 0, 0, 0, 0); }
       return u;
     };
@@ -2507,7 +2929,7 @@ class Wereld {
     gl.uniform2f(u.uStroom, 0.8, 0.6);
     gl.bindVertexArray(this.waterVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-    L.spookbeeld(begin); L.rook(cam);
+    L.spookbeeld(begin); L.rook(cam); L.balken(cam);
     if (this.markering && this.markT > 0) { gl.disable(gl.DEPTH_TEST); this.tekenMark(cam, this.markering.x, this.markering.z, 0.35 + 0.35 * this.markT, 0, this.markering.kl || [1, 0.86, 0.45], Math.min(1, this.markT * 1.6)); gl.enable(gl.DEPTH_TEST); }
     gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);
   }
@@ -2524,10 +2946,10 @@ return { ZON, Wereld };
 })();
 
 // ===== src/gl/camera.js =====
-const m15 = (() => {
+const m17 = (() => {
 // Camera met vaste kijkrichting (zo blijven gebouwen altijd herkenbaar), schuiven en zoomen.
 const { BALANS } = m1;
-const { M4, V3 } = m10;
+const { M4, V3 } = m12;
 const { klem, meng } = m4;
 const { hoogteOpKaart } = m3;
 
@@ -2593,7 +3015,7 @@ return { Camera };
 })();
 
 // ===== src/invoer.js =====
-const m16 = (() => {
+const m18 = (() => {
 // Vingers en muis. Slepen schuift de kaart, knijpen zoomt, tikken wijst aan, lang drukken en slepen trekt een kader.
 const { BALANS } = m1;
 const { klem } = m4;
@@ -2654,7 +3076,7 @@ return { maakInvoer };
 })();
 
 // ===== src/bediening.js =====
-const m17 = (() => {
+const m19 = (() => {
 // Vertaalt aanrakingen naar keuzes en opdrachten: selecteren, sturen, kader trekken en gebouwen plaatsen.
 const { BALANS } = m1;
 const { hoogteOpKaart, tegelVan } = m3;
@@ -2664,16 +3086,19 @@ const GOUD = [1, 0.86, 0.45], GROEN = [0.5, 1, 0.45], ROOD = [1, 0.25, 0.15];
 
 class Bediening {
   constructor(cam, wereld, kaderVak, meld) { Object.assign(this, { cam, wereld, kaderVak, meld }); this.spel = null; this.wis(); this.kaderModus = false; }
-  wis() { this.wie = new Set(); this.gebouw = null; this.bron = null; this.plaats = null; this.puntModus = false; this.versie = (this.versie || 0) + 1; }
+  wis() { this.wie = new Set(); this.gebouw = null; this.bron = null; this.plaats = null; this.puntModus = false; this.oprukModus = false; this.krijgTab = false; this.sloopZeker = false; this.versie = (this.versie || 0) + 1; }
   kies({ wie, gebouw = null, bron = null }) { this.wis(); if (wie) this.wie = new Set(wie); this.gebouw = gebouw; this.bron = bron; }
   y(x, z) { return Math.max(-0.2, hoogteOpKaart(this.spel.kaart, x, z)); }
   eenheden() { return [...this.wie].map((id) => this.spel.eenheden.get(id)).filter(Boolean); }
 
   // ---------- Wat ligt er onder de vinger? ----------
-  eenheidBij(p, r) { let b = null, bd = r; for (const e of this.spel.eenheden.values()) { const s = this.cam.naarScherm(e.x, this.y(e.x, e.z) + 0.5, e.z), d = Math.hypot(s.x - p.x, (s.y - p.y) * 0.8); if (d < bd) { bd = d; b = e; } } return b; }
+  soldaten() { return this.eenheden().filter((e) => BALANS.eenheden[e.soort].leger); }
+  dorpelingen() { return this.eenheden().filter((e) => e.soort === 'dorpeling'); }
+  eenheidBij(p, r, vijand = false) { let b = null, bd = r; for (const e of this.spel.eenheden.values()) { if (vijand ? e.speler === 0 || !this.spel.zietDing(0, e) : e.speler !== 0) continue; const s = this.cam.naarScherm(e.x, this.y(e.x, e.z) + 0.5, e.z), d = Math.hypot(s.x - p.x, (s.y - p.y) * 0.8); if (d < bd) { bd = d; b = e; } } return b; }
   gebouwBij(p) {
     const o = this.cam.oog, r = this.cam.straal(p.x, p.y); let best = null, bt = 1e9;
     for (const g of this.spel.gebouwen.values()) {
+      if (g.speler && !this.spel.zietDing(0, g)) continue;
       const y = this.y(g.x, g.z), h = BALANS.gebouwen[g.soort].plat ? 0.15 : g.maat > 2 ? 1.7 : 1.15, a = [g.i, y - 0.4, g.j], b = [g.i + g.maat, y + h, g.j + g.maat]; let t0 = 0, t1 = 1e9;
       for (let k = 0; k < 3; k++) { const q = 1 / (r[k] || 1e-9); let u = (a[k] - o[k]) * q, v = (b[k] - o[k]) * q; if (u > v) [u, v] = [v, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, v); }
       if (t0 <= t1 && t0 < bt) { bt = t0; best = g; }
@@ -2695,23 +3120,28 @@ class Bediening {
       const g = s.gebouwen.get(this.gebouw), ref = this.bronBij(p, grond); this.puntModus = false; this.versie++; if (!grond || !g) return; const b = ref != null && s.bron(ref);
       s.opdracht({ doe: 'punt', gebouw: g.id, x: b ? b.x : grond.x, z: b ? b.z : grond.z, doel: b ? ref : null }); mark(b ? b.x : grond.x, b ? b.z : grond.z, GROEN); return;
     }
+    if (this.oprukModus) { this.oprukModus = false; this.versie++; const w = this.soldaten().map((e) => e.id); if (grond && w.length) { const v = this.eenheidBij(p, 26, true); s.opdracht(v ? { doe: 'val', wie: w, doel: v.id } : { doe: 'opruk', wie: w, x: grond.x, z: grond.z }); mark(grond.x, grond.z, ROOD); } return; }
+    const vijand = this.wie.size ? this.eenheidBij(p, 30, true) : null; if (vijand) { s.opdracht({ doe: 'val', wie: [...this.wie], doel: vijand.id }); return mark(vijand.x, vijand.z, ROOD); }
     const mijn = this.eenheidBij(p, this.wie.size ? 21 : 32); if (mijn) return this.kies({ wie: [mijn.id] });
     const g = this.gebouwBij(p), ref = this.bronBij(p, grond), wie = [...this.wie];
     if (wie.length) {
-      if (g && g.speler === 0) {
-        if (g.bouw < 1) { s.opdracht({ doe: 'bouw', wie, doel: g.id }); return mark(g.x, g.z, GROEN); }
+      if (g && g.speler !== 0) { s.opdracht({ doe: 'val', wie, doel: g.id }); return mark(g.x, g.z, ROOD); }
+      const burgers = this.dorpelingen().length;
+      if (g && !burgers) { if (BALANS.gebouwen[g.soort].plat && grond) { s.opdracht({ doe: 'loop', wie, x: grond.x, z: grond.z }); return mark(grond.x, grond.z, GOUD); } return this.kies({ gebouw: g.id }); }
+      if (g) {
+        if (g.bouw < 1 || g.leven < BALANS.gebouwen[g.soort].leven - 1) { s.opdracht({ doe: 'bouw', wie, doel: g.id }); return mark(g.x, g.z, GROEN); }
         if (g.soort === 'akker') { if (!s.boerVan(g) || wie.includes(s.boerVan(g).id)) { s.opdracht({ doe: 'verzamel', wie: wie.slice(0, 1), doel: 'a' + g.id }); mark(g.x, g.z, GROEN); const rest = wie.slice(1); if (rest.length) this.meld('Op een akker werkt één boer'); return; } this.meld('Hier werkt al een boer'); return; }
         const in_ = BALANS.gebouwen[g.soort].inlever, brengers = this.eenheden().filter((e) => e.lading && in_?.includes(e.lading.soort)); if (brengers.length) { s.opdracht({ doe: 'lever', wie: brengers.map((e) => e.id), doel: g.id }); return mark(g.x, g.z, GROEN); }
         return this.kies({ gebouw: g.id });
       }
-      if (ref != null) { const b = s.bron(ref); s.opdracht({ doe: 'verzamel', wie, doel: ref }); return mark(b.x, b.z, GROEN); }
+      if (ref != null && burgers) { const b = s.bron(ref); s.opdracht({ doe: 'verzamel', wie, doel: ref }); return mark(b.x, b.z, GROEN); }
       if (grond && tegelVan(s.kaart, grond.x, grond.z) >= 0) { s.opdracht({ doe: 'loop', wie, x: grond.x, z: grond.z }); mark(grond.x, grond.z, GOUD); } return;
     }
     if (g) return this.kies({ gebouw: g.id }); if (ref != null) return this.kies({ bron: ref }); this.wis();
   }
   dubbel(p) { // dubbeltik kiest alle dorpelingen in beeld
     const e = !this.plaats && this.eenheidBij(p, 34); if (!e) return this.tik(p);
-    this.kies({ wie: [...this.spel.eenheden.values()].filter((q) => { const s = this.cam.naarScherm(q.x, this.y(q.x, q.z), q.z); return s.x > 0 && s.y > 0 && s.x < this.cam.b && s.y < this.cam.h; }).map((q) => q.id) });
+    this.kies({ wie: [...this.spel.eenheden.values()].filter((q) => { if (q.speler !== 0 || q.soort !== e.soort) return false; const s = this.cam.naarScherm(q.x, this.y(q.x, q.z), q.z); return s.x > 0 && s.y > 0 && s.x < this.cam.b && s.y < this.cam.h; }).map((q) => q.id) });
   }
   grijp(p) {
     if (this.plaats) { const q = this.cam.opVlak(p.x, p.y), B = this.plaats, m = BALANS.gebouwen[B.soort].maat, r = Math.max(m / 2 + 0.8, 1.6); if (Math.hypot(q.x - B.i - m / 2, q.z - B.j - m / 2) > r) return null; const dx = B.i + m / 2 - q.x, dz = B.j + m / 2 - q.z; return { sleep: (t) => { const w = this.cam.opVlak(t.x, t.y); this.zetSpook(w.x + dx, w.z + dz); }, los() {}, breek() {} }; }
@@ -2720,7 +3150,7 @@ class Bediening {
   lang(p) { if (this.plaats) return null; navigator.vibrate?.(12); return this.kader(p); }
   kader(a) {
     const k = this.kaderVak, toon = (p) => { k.hidden = false; Object.assign(k.style, { left: Math.min(a.x, p.x) + 'px', top: Math.min(a.y, p.y) + 'px', width: Math.abs(a.x - p.x) + 'px', height: Math.abs(a.y - p.y) + 'px' }); }, weg = () => { k.hidden = true; this.kaderModus = false; this.versie++; }; toon({ x: a.x + 1, y: a.y + 1 });
-    return { sleep: toon, breek: weg, los: (p) => { weg(); const x0 = Math.min(a.x, p.x), x1 = Math.max(a.x, p.x), y0 = Math.min(a.y, p.y), y1 = Math.max(a.y, p.y); const w = [...this.spel.eenheden.values()].filter((e) => { const s = this.cam.naarScherm(e.x, this.y(e.x, e.z) + 0.4, e.z); return s.x >= x0 && s.x <= x1 && s.y >= y0 && s.y <= y1; }); if (w.length) this.kies({ wie: w.map((e) => e.id) }); } };
+    return { sleep: toon, breek: weg, los: (p) => { weg(); const x0 = Math.min(a.x, p.x), x1 = Math.max(a.x, p.x), y0 = Math.min(a.y, p.y), y1 = Math.max(a.y, p.y); let w = [...this.spel.eenheden.values()].filter((e) => { if (e.speler !== 0) return false; const s = this.cam.naarScherm(e.x, this.y(e.x, e.z) + 0.4, e.z); return s.x >= x0 && s.x <= x1 && s.y >= y0 && s.y <= y1; }); const L = w.filter((e) => BALANS.eenheden[e.soort].leger); if (L.length) w = L; /* soldaten gaan voor */ if (w.length) this.kies({ wie: w.map((e) => e.id) }); } };
   }
 
   // ---------- Gebouw plaatsen ----------
@@ -2747,7 +3177,7 @@ class Bediening {
     if (this.gebouw) { const g = s.gebouwen.get(this.gebouw); if (!g) this.wis(); else { R.push({ x: g.x, z: g.z, r: g.maat / 2 + 0.22, vorm: 2, kl: GOUD }); if (g.punt) R.push({ x: g.punt.x, z: g.punt.z, r: 0.5, vorm: 0, kl: GROEN }); } }
     if (this.bron != null) { const b = s.bron(this.bron); if (!b) this.wis(); else R.push({ x: b.ding && b.soort === 'schaap' ? b.ding.x : b.x, z: b.ding && b.soort === 'schaap' ? b.ding.z : b.z, r: 0.62, vorm: 1, kl: GOUD }); }
     if (this.plaats) { const P = this.plaats, m = BALANS.gebouwen[P.soort].maat; this.toetsSpook(); P.tegels.forEach((ok, n) => R.push({ x: P.i + n % m + 0.5, z: P.j + ((n / m) | 0) + 0.5, r: 0.5, vorm: 3, kl: ok ? GROEN : ROOD })); }
-    this.wereld.ringen = R; this.wereld.levend.spook = this.plaats;
+    this.wereld.levend.gekozen = this.wie; this.wereld.ringen = R; this.wereld.levend.spook = this.plaats;
   }
 }
 
@@ -2755,22 +3185,24 @@ return { Bediening };
 })();
 
 // ===== src/ui/paneel.js =====
-const m18 = (() => {
+const m20 = (() => {
 // Het paneel onderin: wat is gekozen, wat kun je ermee, en wat kost het.
 const { BALANS } = m1;
 
-const NAAM = { voedsel: 'voedsel', hout: 'hout', steen: 'steen', zilver: 'zilver' };
-const WERK = { boom: 'Hakt hout', bes: 'Plukt bessen', schaap: 'Slacht een schaap', steen: 'Hakt steen', zilver: 'Delft zilver', akker: 'Bewerkt de akker' };
+const NAAM = { voedsel: 'voedsel', hout: 'hout', steen: 'steen', goud: 'goud' };
+const WERK = { boom: 'Hakt hout', bes: 'Plukt bessen', schaap: 'Slacht een schaap', steen: 'Hakt steen', goud: 'Delft goud', akker: 'Bewerkt de akker' };
 const el = (t, k, tekst) => { const e = document.createElement(t); if (k) e.className = k; if (tekst != null) e.textContent = tekst; return e; };
 
 class Paneel {
   constructor(vak, uitleg, bed, iconen, meld) { Object.assign(this, { vak, uitleg, bed, ic: iconen, meld }); this.sleutel = ''; }
+  volk(w) { const t = {}; for (const e of w) t[e.soort] = (t[e.soort] || 0) + 1; return Object.entries(t).map(([k, n]) => (n > 1 ? `${n} ${BALANS.eenheden[k].meer.toLowerCase()}` : `1 ${BALANS.eenheden[k].naam.toLowerCase()}`)).join(', '); }
+  icoonVan(e) { return e.soort === 'dorpeling' ? (e.vrouw ? 'vrouw' : 'man') : e.soort; }
   beeld(naam) { const i = el('img'); i.src = this.ic[naam]; i.alt = ''; i.draggable = false; return i; }
   kosten(k) { const d = el('span', 'kosten'); for (const [a, b] of Object.entries(k)) { const s = el('span', this.bed.spel.spelers[0].voorraad[a] < b ? 'arm' : ''); s.dataset.stof = a; s.dataset.nodig = b; s.append(this.beeld(a), document.createTextNode(b)); d.append(s); } return d; }
 
   // Opdrachtknop: tikken voert uit, vasthouden toont uitleg.
   knop({ icoon, svg, naam, kosten, uitleg, doe, klas = '' }) {
-    const b = el('button', 'opdracht ' + klas); b.type = 'button'; b.setAttribute('aria-label', naam); if (icoon) b.append(this.beeld(icoon)); if (svg) b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24">${svg}</svg>`); if (kosten) b.append(this.kosten(kosten));
+    const b = el('button', 'opdracht ' + klas); b.type = 'button'; b.setAttribute('aria-label', naam); if (icoon) b.append(this.beeld(icoon)); if (svg) b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24">${svg}</svg>`); if (klas.includes('breed')) b.append(naam); if (kosten) b.append(this.kosten(kosten));
     let w = 0, lang = false; b.addEventListener('pointerdown', () => { lang = false; w = setTimeout(() => { lang = true; this.toonUitleg(naam, kosten, uitleg); }, 330); });
     const stop = () => { clearTimeout(w); if (lang) setTimeout(() => { this.uitleg.hidden = true; }, 250); }; for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, stop);
     b.addEventListener('click', () => { if (!lang) doe(); lang = false; }); return b;
@@ -2792,18 +3224,22 @@ class Paneel {
       const D = BALANS.gebouwen[B.plaats.soort]; uit.push(this.kop(B.plaats.soort, D.naam), el('div', 'rij')); const r = uit[1]; r.append(this.kosten(D.kosten));
       const ja = el('button', 'hoofd', 'Bouw hier'); ja.type = 'button'; ja.id = 'bouwJa'; ja.onclick = () => B.bevestig(); r.append(ja); this.ja = ja;
     } else if (B.wie.size) {
-      const w = B.eenheden(); uit.push(this.kop(w[0]?.vrouw ? 'vrouw' : 'man', w.length > 1 ? `${w.length} dorpelingen` : 'Dorpeling'));
-      uit.push(rooster(...BALANS.bouwlijst.map((q) => { const D = BALANS.gebouwen[q]; return this.knop({ icoon: q, naam: D.naam, kosten: D.kosten, uitleg: `${D.uitleg} Bouwtijd ${D.tijd} seconden voor één bouwer.`, doe: () => { const te = s.tekort(0, D.kosten); if (te.length) this.meld('Niet genoeg ' + te.map((t) => NAAM[t]).join(' en ')); else B.beginPlaats(q); } }); }),
-        this.knop({ svg: '<rect x="6" y="6" width="12" height="12" rx="1"/>', naam: 'Stoppen', uitleg: 'Laat het werk vallen en blijf staan.', doe: () => s.opdracht({ doe: 'stop', wie: [...B.wie] }) })));
+      const w = B.eenheden(), burgers = B.dorpelingen().length, mix = new Set(w.map((e) => e.soort)).size > 1, D0 = w[0] && BALANS.eenheden[w[0].soort];
+      uit.push(this.kop(w[0] && this.icoonVan(w[0]), !w[0] ? '' : w.length === 1 ? D0.naam : mix ? (burgers ? `${w.length} mensen` : `${w.length} soldaten`) : `${w.length} ${D0.meer.toLowerCase()}`));
+      const stop = this.knop({ svg: '<rect x="6" y="6" width="12" height="12" rx="1"/>', naam: 'Stoppen', uitleg: 'Laat alles vallen en blijf staan. Soldaten letten zelf op vijanden in de buurt.', doe: () => s.opdracht({ doe: 'stop', wie: [...B.wie] }) });
+      if (burgers < w.length) uit.push(rooster(this.knop({ svg: '<path d="M4 20L18 6M18 6v5M18 6h-5M4 15l5 5"/>', naam: 'Oprukken', klas: B.oprukModus ? 'breed aan' : 'breed', uitleg: 'Tik hierna op de kaart. Je soldaten lopen erheen en vallen onderweg alles aan wat ze tegenkomen.', doe: () => { B.oprukModus = !B.oprukModus; B.versie++; } }), stop));
+      else uit.push(rooster(...(B.krijgTab ? BALANS.krijgslijst : BALANS.bouwlijst).map((q) => { const D = BALANS.gebouwen[q]; return this.knop({ icoon: q, naam: D.naam, kosten: D.kosten, uitleg: `${D.uitleg} Bouwtijd ${D.tijd} seconden voor één bouwer.`, doe: () => { const te = s.tekort(0, D.kosten); if (te.length) this.meld('Niet genoeg ' + te.map((t) => NAAM[t]).join(' en ')); else B.beginPlaats(q); } }); }),
+        this.knop({ ...(B.krijgTab ? { icoon: 'huis' } : { icoon: 'kazerne' }), svg: '<path d="M9 5l7 7-7 7"/>', naam: B.krijgTab ? 'Dorpsgebouwen' : 'Krijgsgebouwen', klas: 'wissel', uitleg: 'Wisselt tussen gebouwen voor je dorp en voor je leger.', doe: () => { B.krijgTab = !B.krijgTab; B.versie++; } }), stop));
     } else if (g) {
-      const D = BALANS.gebouwen[g.soort]; uit.push(this.kop(g.soort, D.naam));
-      if (g.bouw < 1) uit.push(this.balk(), rooster(this.knop({ svg: '<path d="M6 6l12 12M18 6L6 18"/>', naam: 'Afbreken', klas: 'breed', uitleg: 'Stopt de bouw. Je krijgt de kosten terug.', doe: () => { s.opdracht({ doe: 'sloop', gebouw: g.id }); B.wis(); } })));
+      const D = BALANS.gebouwen[g.soort]; uit.push(this.kop(g.soort, D.naam)); const sloop = () => this.knop({ svg: '<path d="M5 20h14M8 20l1-9M16 20l-2-7M7 9l4-5 3 4 4-2"/>', naam: 'Slopen', klas: B.sloopZeker ? 'aan' : '', uitleg: 'Breekt het gebouw af. Je krijgt niets terug. Tik twee keer.', doe: () => { if (!B.sloopZeker) { B.sloopZeker = true; B.versie++; this.meld('Tik nog eens om te slopen'); return; } s.opdracht({ doe: 'sloop', gebouw: g.id }); B.wis(); } });
+      if (g.speler !== 0) uit.push(el('p', 'tekst', 'Van je tegenstander. Kies soldaten en tik hierop om aan te vallen.'));
+      else if (g.bouw < 1) uit.push(this.balk(), rooster(this.knop({ svg: '<path d="M6 6l12 12M18 6L6 18"/>', naam: 'Afbreken', klas: 'breed', uitleg: 'Stopt de bouw. Je krijgt de kosten terug.', doe: () => { s.opdracht({ doe: 'sloop', gebouw: g.id }); B.wis(); } })));
       else if (D.traint) {
-        const k = D.traint.map((q) => { const E = BALANS.eenheden[q]; return this.knop({ icoon: 'man', naam: E.naam, kosten: E.kosten, uitleg: `${E.uitleg} Kost ${E.tijd} seconden en 1 plaats in een huis.`, doe: () => { const r = s.opdracht({ doe: 'train', gebouw: g.id, soort: q }); if (r.fout) this.meld(r.fout); } }); });
-        k.push(this.knop({ svg: '<path d="M7 21V4M7 5l10 3-10 4"/>', naam: 'Verzamelpunt', klas: B.puntModus ? 'aan' : '', uitleg: 'Tik hierna op de kaart. Nieuwe dorpelingen lopen erheen, of gaan er meteen aan het werk.', doe: () => { B.puntModus = !B.puntModus; B.versie++; } }));
-        uit.push(rooster(...k), this.balk()); const w = el('div', 'wachtrij'); g.rij.forEach((q, n) => { const b = el('button', 'wacht'); b.type = 'button'; b.setAttribute('aria-label', 'Annuleer training ' + (n + 1)); b.append(this.beeld('man')); b.onclick = () => { s.opdracht({ doe: 'annuleer', gebouw: g.id, plek: n }); }; w.append(b); }); uit.push(w);
-      } else uit.push(el('p', 'tekst', D.uitleg));
-    } else if (B.bron != null) { const b = s.bron(B.bron), i = { boom: 'hout', schaap: 'schaap', bes: 'bes', steen: 'steen', zilver: 'zilver' }[b?.soort]; uit.push(this.kop(i, s.bronNaam(B.bron)), el('p', 'tekst', 'Kies eerst een dorpeling en tik daarna hierop om te verzamelen.')); }
+        const k = D.traint.map((q) => { const E = BALANS.eenheden[q]; return this.knop({ icoon: q === 'dorpeling' ? 'man' : q, naam: E.naam, kosten: E.kosten, uitleg: `${E.uitleg}${E.leger ? ` Leven ${E.leven}, schade ${E.val.schade}.` : ''} Kost ${E.tijd} seconden en 1 plaats in een huis.`, doe: () => { const r = s.opdracht({ doe: 'train', gebouw: g.id, soort: q }); if (r.fout) this.meld(r.fout); } }); });
+        k.push(this.knop({ svg: '<path d="M7 21V4M7 5l10 3-10 4"/>', naam: 'Verzamelpunt', klas: B.puntModus ? 'aan' : '', uitleg: 'Tik hierna op de kaart. Wie hier getraind wordt, loopt erheen. Dorpelingen gaan er meteen aan het werk.', doe: () => { B.puntModus = !B.puntModus; B.versie++; } }));
+        if (g.soort !== 'hof') k.push(sloop()); uit.push(rooster(...k), this.balk()); const w = el('div', 'wachtrij'); g.rij.forEach((q, n) => { const b = el('button', 'wacht'); b.type = 'button'; b.setAttribute('aria-label', 'Annuleer training ' + (n + 1)); b.append(this.beeld(q.soort === 'dorpeling' ? 'man' : q.soort)); b.onclick = () => { s.opdracht({ doe: 'annuleer', gebouw: g.id, plek: n }); }; w.append(b); }); uit.push(w);
+      } else { const r = el('div', 'rij'); r.append(el('p', 'tekst', D.uitleg), sloop()); uit.push(r); }
+    } else if (B.bron != null) { const b = s.bron(B.bron), i = { boom: 'hout', schaap: 'schaap', bes: 'bes', steen: 'steen', goud: 'goud' }[b?.soort]; uit.push(this.kop(i, s.bronNaam(B.bron)), el('p', 'tekst', 'Kies eerst een dorpeling en tik daarna hierop om te verzamelen.')); }
     else uit.push(this.kop(null, 'Jouw dorp', false), el('p', 'tekst', 'Tik op een dorpeling of op je Hof. Houd de kaart vast en sleep om een groep te kiezen.'));
     this.vak.replaceChildren(...uit);
   }
@@ -2811,22 +3247,23 @@ class Paneel {
   cijfers(g) {
     const B = this.bed, s = B.spel, v = s.spelers[0].voorraad; for (const q of this.vak.querySelectorAll('[data-stof]')) q.className = v[q.dataset.stof] < +q.dataset.nodig ? 'arm' : '';
     if (B.plaats) { this.regel.textContent = B.plaats.ok ? 'Sleep het gebouw of tik ergens.' : B.plaats.reden; this.regel.className = B.plaats.ok ? '' : 'arm'; this.ja.disabled = !B.plaats.ok; return; }
-    if (B.wie.size) { const w = B.eenheden(), e = w[0]; if (!e) return; if (w.length === 1) this.regel.textContent = this.doet(e) + (e.lading && e.lading.aantal >= 1 ? `, draagt ${Math.floor(e.lading.aantal)} ${NAAM[e.lading.soort]}` : ''); else { const n = w.filter((q) => !q.taak).length; this.regel.textContent = n ? `${n} zonder werk` : 'Allemaal aan het werk'; } return; }
+    if (B.wie.size) { const w = B.eenheden(), e = w[0]; if (!e) return; if (BALANS.eenheden[e.soort].leger || w.some((q) => q.soort !== 'dorpeling')) { const E = BALANS.eenheden[e.soort]; this.regel.textContent = B.oprukModus ? 'Tik op de kaart' : w.length === 1 ? `Leven ${Math.ceil(e.leven)} van ${E.leven}, schade ${E.val.schade}` : new Set(w.map((q) => q.soort)).size > 1 ? this.volk(w) : `Gemiddeld ${Math.round(w.reduce((a, q) => a + q.leven, 0) / w.length)} van ${E.leven} leven`; } else if (w.length === 1) this.regel.textContent = this.doet(e) + (e.lading && e.lading.aantal >= 1 ? `, draagt ${Math.floor(e.lading.aantal)} ${NAAM[e.lading.soort]}` : ''); else { const n = w.filter((q) => !q.taak).length; this.regel.textContent = n ? `${n} zonder werk` : 'Allemaal aan het werk'; } return; }
     if (g) {
-      if (g.bouw < 1) { this.regel.textContent = `In aanbouw, ${Math.floor(g.bouw * 100)}%`; this.balkje.style.width = g.bouw * 100 + '%'; }
+      if (g.speler !== 0) this.regel.textContent = `Leven ${Math.ceil(g.leven)} van ${BALANS.gebouwen[g.soort].leven}`;
+      else if (g.bouw < 1) { this.regel.textContent = `In aanbouw, ${Math.floor(g.bouw * 100)}%`; this.balkje.style.width = g.bouw * 100 + '%'; }
       else if (g.soort === 'akker') this.regel.textContent = `${Math.ceil(g.rest)} voedsel over${s.boerVan(g) ? '' : ', geen boer'}`;
       else if (g.rij.length) { const q = g.rij[0], t = BALANS.eenheden[q.soort].tijd; this.regel.textContent = g.wacht ? 'Wacht op woonruimte' : `Traint, nog ${Math.max(0, Math.ceil(q.rest))} s`; this.balkje.style.width = (1 - Math.max(0, q.rest) / t) * 100 + '%'; }
-      else { this.regel.textContent = B.puntModus ? 'Tik op de kaart' : `${Math.round(g.leven)} levenspunten`; if (this.balkje) this.balkje.style.width = 0; }
+      else { this.regel.textContent = B.puntModus ? 'Tik op de kaart' : `Leven ${Math.ceil(g.leven)} van ${BALANS.gebouwen[g.soort].leven}`; if (this.balkje) this.balkje.style.width = 0; }
     } else if (B.bron != null) { const b = s.bron(B.bron); if (b) this.regel.textContent = `${Math.ceil(b.rest)} ${NAAM[BALANS.bronnen[b.soort].stof]} over`; }
   }
-  doet(e) { const k = e.taak; if (!k) return 'Heeft geen werk'; if (k.soort === 'loop') return 'Loopt'; if (k.soort === 'bouw') return 'Bouwt'; if (k.soort === 'lever' || k.fase === 'terug') return 'Brengt weg'; return WERK[k.bij]; }
+  doet(e) { const k = e.taak; if (!k) return 'Heeft geen werk'; if (k.soort === 'loop') return 'Loopt'; if (k.soort === 'val') return 'Vecht'; if (k.soort === 'bouw') return 'Bouwt'; if (k.soort === 'lever' || k.fase === 'terug') return 'Brengt weg'; return WERK[k.bij]; }
 }
 
 return { Paneel };
 })();
 
 // ===== src/ui/minikaart.js =====
-const m19 = (() => {
+const m21 = (() => {
 // Minikaart, een ruit net als het beeld zelf. Tikken of slepen verplaatst het beeld.
 const { GROND, hoogteOpKaart } = m3;
 
@@ -2848,19 +3285,26 @@ class Minikaart {
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const t = j * N + i, g0 = k.grond[t], g = g0 === GROND.BOS && k.boomOp[t] < 0 ? GROND.GRAS : g0 !== GROND.BOS && k.boomOp[t] >= 0 ? GROND.BOS : g0; let c = KLEUR[g];
       const f = g === GROND.DIEP || g === GROND.ONDIEP ? 1 : 0.9 + (hoogteOpKaart(k, i, j + 1) - hoogteOpKaart(k, i + 1, j)) * 0.9 + hoogteOpKaart(k, i, j) * 0.06, s = spel.op[t] > 0 && spel.bronnen.get(spel.op[t])?.soort;
-      if (s) c = { zilver: [226, 232, 244], steen: [196, 188, 172], bes: [206, 62, 70] }[s];
+      if (s) c = { goud: [250, 200, 70], steen: [196, 188, 172], bes: [206, 62, 70] }[s];
       for (let q = 0; q < 3; q++) d.data[t * 4 + q] = c[q] * (s ? 1 : f); d.data[t * 4 + 3] = 255;
     }
-    x.putImageData(d, 0, 0); for (const g of spel.gebouwen.values()) { x.fillStyle = '#0c1a40'; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); x.fillStyle = g.soort === 'akker' ? '#d9b45a' : '#5f8cf0'; x.fillRect(g.i, g.j, g.maat, g.maat); }
+    x.putImageData(d, 0, 0); this.gebN = 0; for (const g of spel.gebouwen.values()) { if (g.speler && !spel.zietDing(0, g)) continue; x.fillStyle = '#0c1a40'; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); x.fillStyle = g.speler ? '#f0503c' : g.soort === 'akker' ? '#d9b45a' : '#5f8cf0'; x.fillRect(g.i, g.j, g.maat, g.maat); }
     this.beeld = b; this.oud = false; this.t = 0;
   }
+  nevel(x, N) {
+    if (!this.mc || this.mc.width !== N) { this.mc = document.createElement('canvas'); this.mc.width = this.mc.height = N; this.mt = 0; } const nu = performance.now();
+    if (nu - (this.mt || 0) > 400) { this.mt = nu; const c = this.mc.getContext('2d'), d = c.createImageData(N, N), z = this.spel.spelers[0].zicht; for (let t = 0; t < z.length; t++) { d.data[t * 4] = 6; d.data[t * 4 + 1] = 10; d.data[t * 4 + 2] = 20; d.data[t * 4 + 3] = z[t] === 2 ? 0 : z[t] ? 105 : 255; } c.putImageData(d, 0, 0); }
+    x.drawImage(this.mc, 0, 0);
+  }
   teken(cam) {
-    if (this.oud && ++this.t > 40) this.laad(this.spel);
+    this.t2 = (this.t2 || 0) + 1; if ((this.oud && ++this.t > 40) || (this.spel.mist && this.t2 > 200)) { this.t2 = 0; this.laad(this.spel); }
     const r = this.c.clientWidth, dpr = Math.min(3, devicePixelRatio || 1), S = Math.round(r * dpr); if (!S) return;
     if (this.c.width !== S) this.c.width = this.c.height = S;
     const x = this.x, N = this.k.N; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S);
     x.save(); x.setTransform(S / 2 / N, S / 2 / N, -S / 2 / N, S / 2 / N, S / 2, 0); x.drawImage(this.beeld, 0, 0);
-    x.beginPath(); x.rect(0, 0, N, N); x.clip(); x.fillStyle = '#dfe9ff'; for (const e of this.spel.eenheden.values()) x.fillRect(e.x - 0.7, e.z - 0.7, 1.4, 1.4);
+    x.beginPath(); x.rect(0, 0, N, N); x.clip(); if (this.spel.mist && !this.spel.uitslag) this.nevel(x, N);
+    for (const e of this.spel.eenheden.values()) { if (e.speler && this.spel.ziet(0, e.x, e.z) !== 2) continue; x.fillStyle = e.speler ? '#ff5a40' : '#dfe9ff'; x.fillRect(e.x - 0.8, e.z - 0.8, 1.6, 1.6); }
+    if (this.alarm) { const t = (performance.now() - this.alarm.t) / 1000; if (t > 7) this.alarm = null; else { const r = ((t * 1.4) % 1) * N * 0.12 + 1; x.strokeStyle = '#ff4a30'; x.lineWidth = N * 0.02; x.beginPath(); x.arc(this.alarm.x, this.alarm.z, r, 0, 7); x.stroke(); } }
     x.strokeStyle = '#fff6da'; x.lineWidth = N / S * 2.6 * dpr; x.beginPath();
     cam.hoeken().forEach((p, i) => (i ? x.lineTo(p.x, p.z) : x.moveTo(p.x, p.z))); x.closePath(); x.stroke(); x.restore();
   }
@@ -2870,7 +3314,7 @@ return { Minikaart };
 })();
 
 // ===== src/ui/letters.js =====
-const m20 = (() => {
+const m22 = (() => {
 // Eigen titelletters: elke letter is een pad waar een brede ganzenveer langs gaat.
 const L = { // [breedte, paden]; x-hoogte 1, stok 1.62
   T: [1.12, [[[0.02, 1.3], [0.16, 1.56], [0.5, 1.5], [0.86, 1.46], [1.08, 1.66]], [[0.62, 1.48], [0.3, 1.2], [0.16, 0.6], [0.3, 0.1], [0.62, 0.0], [0.96, 0.24]], [[0.66, 1.44], [0.66, 0.42]]]],
@@ -2943,7 +3387,7 @@ return { woordBreedte, woordPad, tekenTitel };
 })();
 
 // ===== src/ui/embleem.js =====
-const m21 = (() => {
+const m23 = (() => {
 // Het embleem: een kroon op de nok van een rieten dak, van hoeve tot troon.
 // Dit is het app-icoon én het beeld op het laadscherm.
 const { maakRng } = m4;
@@ -3010,9 +3454,9 @@ return { tekenEmbleem };
 })();
 
 // ===== src/pwa.js =====
-const m22 = (() => {
+const m24 = (() => {
 // App-deel: installeren, offline en updates.
-const VERSIE = '0.2.0';
+const VERSIE = '0.3.0';
 const inApp = () => location.protocol.startsWith('http') && 'serviceWorker' in navigator && !!document.querySelector('link[rel=manifest]');
 
 const app = { status: 'Speelt in de browser', bijStatus() {}, bijUpdate() {}, bijInstalleer() {}, vraag: null };
@@ -3050,7 +3494,7 @@ return { VERSIE, app, startApp, kijkNaarUpdate };
 })();
 
 // ===== src/opslag.js =====
-const m23 = (() => {
+const m25 = (() => {
 // Lokale opslag op het toestel; het spel blijft werken als de browser dit weigert.
 const VOOR = 'thatch-to-throne/';
 function bewaard(naam, anders) { try { return JSON.parse(localStorage.getItem(VOOR + naam)) ?? anders; } catch { return anders; } }
@@ -3064,21 +3508,23 @@ const m0 = (() => {
 // Start van de app: laden, startscherm, spelen, opslaan.
 const { BALANS } = m1;
 const { Spel, DT } = m2;
-const { maakGL } = m6;
-const { Wereld } = m7;
-const { Camera } = m15;
-const { maakInvoer } = m16;
-const { Bediening } = m17;
-const { Paneel } = m18;
-const { Minikaart } = m19;
-const { tekenTitel } = m20;
-const { tekenEmbleem } = m21;
-const { app, startApp, kijkNaarUpdate, VERSIE } = m22;
-const { bewaard, bewaar } = m23;
+const { maakGL } = m8;
+const { Wereld } = m9;
+const { Camera } = m17;
+const { maakInvoer } = m18;
+const { Bediening } = m19;
+const { Paneel } = m20;
+const { Minikaart } = m21;
+const { tekenTitel } = m22;
+const { tekenEmbleem } = m23;
+const { app, startApp, kijkNaarUpdate, VERSIE } = m24;
+const { bewaard, bewaar } = m25;
 
 const $ = (id) => document.getElementById(id);
 const KWALITEIT = [{ id: 'auto', naam: 'Automatisch' }, { id: 'mooi', naam: 'Mooi' }, { id: 'zuinig', naam: 'Zuinig' }];
-const inst = { grootte: 'klein', kwaliteit: 'auto', ...bewaard('instellingen', {}) };
+const TEGEN = [{ id: 'geen', naam: 'Geen' }, ...Object.entries(BALANS.niveaus).map(([id, n]) => ({ id, naam: n.naam }))];
+const TEGENTEKST = { geen: 'Alleen bouwen, zonder vijand.', makkelijk: 'Bouwt rustig op. De eerste aanval komt na ongeveer tien minuten.', gewoon: 'Bouwt stevig door en valt na ongeveer acht minuten met een echt leger aan.' };
+const inst = { grootte: 'klein', tegen: 'makkelijk', kwaliteit: 'auto', ...bewaard('instellingen', {}) };
 const cam = new Camera(), canvas = $('wereld'), iconen = {};
 let gl, wereld, spel, invoer, bed, paneel, mini, toestand = 'laden', tijd = 0, schaal = 1, duur = 16, vorige = 0, telling = 0, pauze = false, rest = 0, paneelT = 0, bewaarT = 0, menuOpen = false;
 
@@ -3096,7 +3542,7 @@ function pasMaat() {
 function maakTitel() { const lig = innerWidth > innerHeight && innerHeight <= 560; tekenTitel($('titel'), Math.floor(Math.min(lig ? innerWidth - 420 : innerWidth - 24, 560, lig ? 999 : innerHeight * 0.52))); }
 
 function gebruik(s) {
-  spel = s; wereld.laad(s.kaart); wereld.levend.laad(s); mini.laad(s); bed.spel = s; bed.wis(); cam.kaart = s.kaart; cam.y = undefined; rest = 0; wereld.markering = null;
+  spel = s; wereld.laad(s.kaart); wereld.levend.laad(s); mini.laad(s); bed.spel = s; bed.wis(); eindT = 0; cam.kaart = s.kaart; cam.y = undefined; rest = 0; wereld.markering = null;
   const h = [...s.gebouwen.values()].find((g) => g.speler === 0 && g.soort === 'hof') || s.kaart.starts[0]; cam.x = h.x + 0.6; cam.z = h.z + 1.6; cam.afstand = BALANS.camera.afstandStart; cam.werkBij();
 }
 // Achter het startscherm draait een echt dorp.
@@ -3104,17 +3550,26 @@ function voorbeeldDorp(k) {
   const s = new Spel({ kiem: k, tegels: 96 }), w = [...s.eenheden.values()]; ['boom', 'bes', 'boom', 'schaap'].forEach((soort, n) => { const r = s.dichtsteBron(w[n], [soort], w[n].x, w[n].z, 30); if (r != null) s.opdracht({ doe: 'verzamel', wie: [w[n].id], doel: r }); });
   for (let i = 0; i < 160; i++) s.stap(); s.gebeurtenissen.length = 0; gebruik(s);
 }
-function nieuwDorp() { const g = BALANS.kaartgroottes.find((q) => q.id === inst.grootte) || BALANS.kaartgroottes[0]; gebruik(new Spel({ kiem: kiem(), tegels: g.tegels })); toon('spel'); slaOp(); }
+function nieuwDorp() { const g = BALANS.kaartgroottes.find((q) => q.id === inst.grootte) || BALANS.kaartgroottes[0]; gebruik(new Spel({ kiem: kiem(), tegels: g.tegels, tegenstander: inst.tegen === 'geen' ? null : inst.tegen, mist: true })); toon('spel'); slaOp(); }
 function gaDoor() { try { gebruik(Spel.laad(bewaard('opslag', null))); toon('spel'); } catch (e) { console.error(e); meld('Dit opgeslagen dorp kan niet geopend worden'); bewaar('opslag', null); toon('start'); } }
-function slaOp() { if (toestand === 'spel' && spel) { bewaarT = 0; if (!bewaar('opslag', spel.bewaar())) meld('Opslaan lukt niet op dit toestel'); } }
+function slaOp() { if (toestand === 'spel' && spel && !spel.uitslag) { bewaarT = 0; if (!bewaar('opslag', spel.bewaar())) meld('Opslaan lukt niet op dit toestel'); } }
 
-let zeker = 0;
+// ---------- Eindscherm ----------
+let eindT = 0;
+function toonEinde() {
+  const u = spel.uitslag, w = u.winnaar === 0, [a, b] = spel.spelers, som = (p) => Object.values(p.verzameld).reduce((x, y) => x + y, 0); bewaar('opslag', null); bed.wis(); menuOpen = false; $('menu').hidden = true;
+  $('eindTitel').textContent = w ? 'Overwinning' : 'Verslagen'; $('eindBeeld').src = w ? iconen.hof : iconen.puin; const min = Math.floor(u.tik / 1200), sec = Math.floor(u.tik / 20) % 60;
+  $('eindTekst').textContent = (u.reden === 'opgegeven' ? (w ? 'Je tegenstander gaf zich over' : 'Je gaf je over') : w ? 'De vijand heeft geen Hof en geen leger meer' : 'Je Hof en je leger zijn verloren') + `, na ${min}:${String(sec).padStart(2, '0')}.`;
+  $('stand').tBodies[0].replaceChildren(...[['Grondstoffen', som(a), som(b)], ['Meeste inwoners', a.telling.top, b.telling.top], ['Getraind', a.telling.getraind, b.telling.getraind], ['Vijanden verslagen', a.telling.verslagen, b.telling.verslagen], ['Gebouwd', a.telling.gebouwd, b.telling.gebouwd], ['Gebouwen verwoest', a.telling.verwoest, b.telling.verwoest]].map(([n, x, y]) => { const r = document.createElement('tr'); for (const [t, k] of [[n, ''], [x, x > y ? 'meer' : ''], [y, y > x ? 'meer' : '']]) { const c = document.createElement('td'); c.textContent = typeof t === 'number' ? t.toLocaleString('nl-NL') : t; c.className = k; r.append(c); } return r; }));
+  $('einde').hidden = false;
+}
+
 function toon(s) {
   toestand = s; $('start').hidden = s !== 'start'; $('spel').hidden = s !== 'spel'; document.documentElement.dataset.toestand = s;
-  if (s === 'start') { const er = !!bewaard('opslag', null); $('doorgaan').hidden = !er; $('nieuw').className = er ? '' : 'hoofd'; $('nieuw').textContent = 'Nieuw dorp'; zeker = 0; maakTitel(); $('status').textContent = app.status; }
+  if (s === 'start') { const er = !!bewaard('opslag', null); $('doorgaan').hidden = !er; $('nieuw').className = er ? '' : 'hoofd'; $('nieuwSpel').hidden = true; $('einde').hidden = true; maakTitel(); $('status').textContent = app.status; }
 }
 function openMenu(inSpel) {
-  menuOpen = true; $('menu').hidden = false; $('menuTitel').textContent = inSpel ? 'Menu' : 'Instellingen'; $('menuKnoppen').hidden = !inSpel; $('sluitMenu').hidden = inSpel; $('menu').firstElementChild.classList.toggle('metknoppen', inSpel);
+  menuOpen = true; $('menu').hidden = false; $('menuTitel').textContent = inSpel ? 'Menu' : 'Instellingen'; $('menuKnoppen').hidden = !inSpel; $('geefOp').hidden = !inSpel || !spel.spelers[1].actief || !!spel.uitslag; $('geefOp').textContent = 'Geef je over'; $('geefOp').className = ''; $('sluitMenu').hidden = inSpel; $('menu').firstElementChild.classList.toggle('metknoppen', inSpel);
   $('zoekUpdate').textContent = 'Zoek naar een nieuwe versie'; $('meting').textContent = `${Math.round(1000 / duur)} beelden per seconde`; if (inSpel) slaOp();
 }
 const sluit = () => { menuOpen = false; $('menu').hidden = true; };
@@ -3128,10 +3583,12 @@ function maakVoorraad() {
   for (const [k, naam] of [...BALANS.grondstoffen.map((g) => [g.id, g.naam]), ['volk', 'Inwoners']]) { const s = document.createElement('span'), i = document.createElement('img'), t = document.createElement('b'); s.setAttribute('aria-label', naam); i.src = iconen[k]; i.alt = naam; s.append(i, t); $('voorraad').append(s); teller[k] = t; }
 }
 let werklozeNr = 0;
-const werklozen = () => [...spel.eenheden.values()].filter((e) => e.speler === 0 && !e.taak && e.stil > 0.6);
+const werklozen = () => [...spel.eenheden.values()].filter((e) => e.speler === 0 && e.soort === 'dorpeling' && !e.taak && e.stil > 0.6);
+const soldaten = () => [...spel.eenheden.values()].filter((e) => e.speler === 0 && BALANS.eenheden[e.soort].leger);
 function werkBalkBij() {
   const s = spel.spelers[0]; for (const g of BALANS.grondstoffen) teller[g.id].textContent = Math.floor(s.voorraad[g.id]); teller.volk.textContent = `${s.bevolking}/${s.ruimte}`; teller.volk.className = s.bevolking >= s.ruimte ? 'arm' : '';
   const n = werklozen().length; $('werkloos').hidden = !n; $('werkloos').lastElementChild.textContent = n; $('kaderknop').setAttribute('aria-pressed', bed.kaderModus);
+  const L = soldaten().length; $('legerknop').hidden = !L; $('legerknop').lastElementChild.textContent = L;
 }
 
 function beeld(nu) {
@@ -3143,8 +3600,9 @@ function beeld(nu) {
 }
 function stap(dt) {
   const stil = menuOpen && toestand === 'spel'; if (!stil) { rest += dt; tijd += dt; let n = 0; while (rest >= DT && n++ < 6) { spel.stap(); rest -= DT; } if (rest > DT) rest = 0; }
-  for (const v of spel.gebeurtenissen) { wereld.levend.gebeurtenis(v); if (v.soort === 'gebouw' || v.soort === 'weg' || v.soort === 'boomOm' || v.soort === 'bronOp') mini.oud = true; } spel.gebeurtenissen.length = 0;
-  for (const m of spel.meldingen) if (m.speler === 0 && toestand === 'spel') meld(m.tekst); spel.meldingen.length = 0;
+  for (const v of spel.gebeurtenissen) { wereld.levend.gebeurtenis(v); if (v.soort === 'einde') eindT = 2.2; if (v.soort === 'gebouw' || v.soort === 'weg' || v.soort === 'boomOm' || v.soort === 'bronOp') mini.oud = true; } spel.gebeurtenissen.length = 0;
+  for (const m of spel.meldingen) if (m.speler === 0 && toestand === 'spel') { meld(m.tekst); if (m.alarm) { mini.alarm = { x: m.x, z: m.z, t: performance.now() }; navigator.vibrate?.(60); } } spel.meldingen.length = 0;
+  if (eindT > 0 && toestand === 'spel') { eindT -= dt; if (eindT <= 0) toonEinde(); }
   if (toestand === 'start') { const s = spel.kaart.starts[0], a = tijd * 0.06; cam.x = s.x + 0.5 + Math.cos(a) * 3; cam.z = s.z + 3.6 + Math.sin(a) * 2.4; cam.afstand = 21; } else if (!stil) invoer.stap(dt);
   cam.werkBij(); const alfa = Math.min(1, rest / DT); wereld.markT = Math.max(0, wereld.markT - dt * 0.9); bed.werkBij(alfa); if (toestand === 'start') wereld.ringen = [];
   wereld.teken(cam, tijd, canvas.width, canvas.height, alfa, stil ? 0 : dt);
@@ -3158,8 +3616,8 @@ async function begin() {
   await voortgang('Hout zagen', 0.3); wereld = new Wereld(gl); mini = new Minikaart($('minikaart'), (x, z) => { invoer.stop(); cam.x = x; cam.z = z; });
   bed = new Bediening(cam, wereld, $('kader'), meld);
   await voortgang('Rivier graven', 0.65); pasMaat(); voorbeeldDorp(kiem()); await voortgang('Dorpelingen wekken', 0.85);
-  for (const [k, n] of Object.entries({ man: 'man', vrouw: 'vrouw', schaap: 'schaap', hof: 'hof', huis: 'huis', houtloods: 'houtloods', molen: 'molen', mijnhut: 'mijnhut', akker: 'akker', voedsel: 'last-voedsel', hout: 'stapel', steen: 'steen', zilver: 'zilver', bes: 'bes' })) iconen[k] = wereld.levend.icoon(n);
-  iconen.volk = iconen.man; paneel = new Paneel($('keuze'), $('uitleg'), bed, iconen, meld); $('werkloos').firstElementChild.src = iconen.man; maakVoorraad();
+  for (const [k, n] of Object.entries({ man: 'man', vrouw: 'vrouw', schaap: 'schaap', hof: 'hof', huis: 'huis', houtloods: 'houtloods', molen: 'molen', mijnhut: 'mijnhut', akker: 'akker', voedsel: 'last-voedsel', hout: 'stapel', steen: 'steen', goud: 'goud', bes: 'bes', knuppelaar: 'knuppelaar', speerdrager: 'speerdrager', boogschutter: 'boogschutter', kazerne: 'kazerne', schietbaan: 'schietbaan', toren: 'toren', puin: 'puin4' })) iconen[k] = wereld.levend.icoon(n);
+  iconen.volk = iconen.man; paneel = new Paneel($('keuze'), $('uitleg'), bed, iconen, meld); $('werkloos').firstElementChild.src = iconen.man; $('legerknop').firstElementChild.src = iconen.knuppelaar; maakVoorraad();
   invoer = maakInvoer(canvas, cam, { tik: (p) => toestand === 'spel' && bed.tik(p), dubbel: (p) => toestand === 'spel' && bed.dubbel(p), grijp: (p) => (toestand === 'spel' ? bed.grijp(p) : null), lang: (p) => (toestand === 'spel' ? bed.lang(p) : null) });
   addEventListener('resize', pasMaat);
   // Raakt de telefoon het beeldgeheugen kwijt, dan bouwen we alles opnieuw op.
@@ -3170,7 +3628,11 @@ async function begin() {
   keuzes($('groottes'), BALANS.kaartgroottes, inst.grootte, (id) => { inst.grootte = id; bewaar('instellingen', inst); });
   keuzes($('kwaliteiten'), KWALITEIT, inst.kwaliteit, (id) => { inst.kwaliteit = id; schaal = 1; telling = 0; duur = 16; bewaar('instellingen', inst); pasMaat(); });
   $('doorgaan').onclick = gaDoor;
-  $('nieuw').onclick = () => { if (!$('doorgaan').hidden && !zeker) { zeker = 1; $('nieuw').textContent = 'Zeker weten? Je oude dorp verdwijnt'; return; } nieuwDorp(); };
+  keuzes($('niveaus'), TEGEN, inst.tegen, (id) => { inst.tegen = id; bewaar('instellingen', inst); $('niveauTekst').textContent = TEGENTEKST[id]; }); $('niveauTekst').textContent = TEGENTEKST[inst.tegen];
+  $('nieuw').onclick = () => { $('vervangt').hidden = !bewaard('opslag', null); $('nieuwSpel').hidden = false; }; $('terug').onclick = () => { $('nieuwSpel').hidden = true; }; $('begin').onclick = () => { $('nieuwSpel').hidden = true; nieuwDorp(); };
+  $('geefOp').onclick = () => { if (!$('geefOp').className) { $('geefOp').className = 'hoofd'; $('geefOp').textContent = 'Zeker weten? Tik nog eens'; return; } sluit(); spel.opdracht({ doe: 'geefOp' }); };
+  $('kijkRond').onclick = () => { $('einde').hidden = true; }; $('eindStart').onclick = () => { voorbeeldDorp(kiem()); toon('start'); };
+  $('legerknop').onclick = () => { const w = soldaten(); if (!w.length) return; bed.kies({ wie: w.map((e) => e.id) }); invoer.stop(); cam.x = w.reduce((a, e) => a + e.x, 0) / w.length + 1; cam.z = w.reduce((a, e) => a + e.z, 0) / w.length + 1; };
   $('naarInstellingen').onclick = () => openMenu(false); $('menuknop').onclick = () => openMenu(true); $('verder2').onclick = sluit; $('sluitMenu').onclick = sluit;
   $('menu').onclick = (e) => { if (e.target === $('menu')) sluit(); };
   $('naarStart').onclick = () => { slaOp(); sluit(); voorbeeldDorp(kiem()); toon('start'); };
@@ -3182,7 +3644,7 @@ async function begin() {
 
   await voortgang('Klaar', 1); toon('start'); requestAnimationFrame(beeld); $('laden').style.opacity = 0; setTimeout(() => { $('laden').hidden = true; }, 500); startApp();
   // Aanknopingspunt voor de automatische tests.
-  window.__spel = { cam, stap, get spel() { return spel; }, get kaart() { return spel.kaart; }, get toestand() { return toestand; }, get bed() { return bed; }, pauze(v) { pauze = v; }, begin: (k, t = 96) => { gebruik(new Spel({ kiem: k, tegels: t })); toon('spel'); }, slaOp, versie: VERSIE, gl };
+  window.__spel = { cam, stap, get spel() { return spel; }, get kaart() { return spel.kaart; }, get toestand() { return toestand; }, get bed() { return bed; }, pauze(v) { pauze = v; }, begin: (k, t = 96, opt = {}) => { gebruik(new Spel({ kiem: k, tegels: t, ...opt })); toon('spel'); }, slaOp, versie: VERSIE, gl };
 }
 begin().catch((e) => { $('laadtekst').textContent = 'Laden mislukt: ' + e.message; console.error(e); });
 

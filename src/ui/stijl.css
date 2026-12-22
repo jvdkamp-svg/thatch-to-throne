@@ -49,11 +49,16 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .sluit{flex:none;width:44px;height:44px;min-height:44px;padding:0}.sluit svg{width:20px;height:20px}
 .tekst{font-size:15px;line-height:1.3}
 .rooster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.opdracht{position:relative;height:56px;min-height:0;padding:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.opdracht>img{width:42px;height:42px;margin:-3px 0 -5px}.opdracht svg{width:26px;height:26px}.opdracht.breed{grid-column:span 2}
-.opdracht .kosten{flex-wrap:wrap;justify-content:center;gap:0 3px}.opdracht:has(.kosten span+span)>img{width:32px;height:32px}.opdracht:has(.kosten span+span) .kosten{line-height:13px;flex-direction:column;align-items:flex-start;position:absolute;right:2px;bottom:2px}.opdracht:has(.kosten span+span)>img{position:absolute;left:0;top:0}
+.opdracht{position:relative;height:56px;min-height:0;padding:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.opdracht>img{width:42px;height:42px;margin:-3px 0 -5px}.opdracht svg{width:26px;height:26px}.opdracht.breed{grid-column:span 2;flex-direction:row;gap:7px;font-size:16px}.opdracht.breed svg{margin:0}
+.opdracht .kosten{flex-wrap:wrap;justify-content:center;gap:0 3px}.opdracht:has(.kosten span+span)>img{width:42px;height:42px}.opdracht:has(.kosten span+span) .kosten{line-height:13px;flex-direction:column;align-items:flex-start;position:absolute;right:2px;bottom:2px}.opdracht:has(.kosten span+span)>img{position:absolute;left:-6px;top:0}
 .kosten{display:flex;gap:4px;font:700 13px/15px var(--schrift);text-shadow:0 1px 2px #000,0 0 2px #000}.kosten span{display:flex;align-items:center}.kosten img{width:15px;height:15px;margin:0}
 .rij{display:flex;align-items:center;gap:12px}.rij .kosten{font-size:18px;flex:none}.rij .kosten img{width:26px;height:26px}.rij button{flex:1}button:disabled{filter:grayscale(.8) brightness(.7)}
 #keuze .balk{width:100%}.wachtrij{display:flex;gap:4px;min-height:44px}.wacht{width:44px;height:44px;min-height:44px;flex:none;padding:0}.wacht img{width:38px;height:38px;margin:auto}
+.opdracht.wissel>img{opacity:.55}.opdracht.wissel svg{position:absolute;right:2px;stroke-width:3.4;filter:drop-shadow(0 1px 1px #000)}
+.rij .opdracht{flex:none;width:54px}.rij .tekst{flex:1}
+.hulp{margin-top:7px;font-size:15px;line-height:1.35;color:var(--dof);min-height:20px}
+.eindkop{display:flex;align-items:center;gap:14px}.eindkop img{width:104px;height:104px;margin:-8px}.venster .eindkop h2{text-align:left;font-size:30px}
+#stand{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#stand th{font-size:14px;color:var(--dof);font-weight:400;text-align:right;padding:2px 0}#stand td{padding:5px 0;border-top:1px solid rgba(217,164,65,.28);text-align:right;font-weight:700}#stand td:first-child{text-align:left;font-weight:400}#stand .meer{color:var(--goud-licht)}
 #uitleg{position:fixed;z-index:5;left:calc(var(--v-l) + 12px);right:calc(var(--v-r) + 12px);bottom:calc(var(--v-o) + 204px);max-width:400px;padding:14px 16px;display:grid;gap:6px;pointer-events:none}#uitleg .kosten{font-size:18px}#uitleg .kosten img{width:26px;height:26px}
 #kader{position:fixed;border:2px solid var(--goud-licht);background:rgba(246,220,151,.16);pointer-events:none}
 
@@ -68,7 +73,8 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
   .startpaneel{width:330px;flex:none}
   #onder{right:auto;width:min(430px,56vw);min-height:150px;padding:8px 10px}.mini{width:104px;height:104px}#uitleg{bottom:calc(var(--v-o) + 166px)}.opdracht{height:46px}.opdracht>img{width:34px;height:34px}#keuze{gap:5px}
   .venster{width:min(100%,600px);grid-template-columns:1fr 1fr;align-items:start;gap:10px 16px;padding:14px 18px}.venster h2,.venster .voet{grid-column:1/-1}.venster h2{font-size:20px}
-  #menuKnoppen{grid-row:span 3;gap:8px}.venster:not(.metknoppen) fieldset{grid-row:span 2}
+  #menuKnoppen{grid-row:span 3;gap:8px}.venster:not(.metknoppen):not(.smal) fieldset{grid-row:span 2}
+  .venster.smal .rij,.eindkop,.venster.smal .hulp#vervangt{grid-column:1/-1}#einde .venster{grid-template-columns:1fr 1.35fr}#einde #stand{grid-column:2;grid-row:1/3}#einde .eindkop{grid-column:1}#einde .rij{grid-column:1;flex-direction:column;align-items:stretch;gap:8px}#stand td{padding:3px 0;font-size:15px}.eindkop img{width:80px;height:80px}.venster .eindkop h2{font-size:24px}
 }
 @media (min-width:700px) and (min-height:561px){#onder{right:auto;width:470px;left:calc(var(--v-l) + 12px);bottom:calc(var(--v-o) + 12px)}}
 @media (max-width:345px){.keuzes button{font-size:13px}.mini{width:96px;height:96px}}

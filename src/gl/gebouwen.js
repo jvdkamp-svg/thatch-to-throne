@@ -143,8 +143,8 @@ function mijnhut() {
   B.gevel('x', 0.215, -0.82, 0.04, 0.7, 1.12, 1, S.PLANK, W); B.gevel('x', -0.835, -0.82, 0.04, 0.7, 1.12, -1, S.PLANK, W); B.dak('x', -1.0, 0.38, -1.0, 0.22, 0.66, 1.24, { stof: S.PLANK, k: [0.86, 0.8, 0.74], dik: 0.05, door: 0.02, uv: 1 });
   B.deur('x', 0.23, -0.4, 0.34, 0.48, 0.08); B.blok(-0.62, 0.3, 0.05, -0.36, 0.52, 0.07, S.WIT, [0.18, 0.14, 0.12]);
   // Hijsdriepoot met emmer erts.
-  const t = [0.52, 1.24, 0.42]; for (const [x, z] of [[0.1, 0.62], [0.9, 0.62], [0.56, -0.14]]) B.paal([x, 0, z], t, 0.032); B.paal([0.52, 0.48, 0.42], [0.52, 1.2, 0.42], 0.009, S.VLECHT, LICHT); B.buis([0.52, 0.32, 0.42], [0.52, 0.5, 0.42], 0.085, 0.11, 9, S.PLANK, EIK); for (let i = 0; i < 4; i++) B.kei(0.52 + (r() - 0.5) * 0.1, 0.45, 0.42 + (r() - 0.5) * 0.1, 0.055, S.ERTS, [1.3, 1.35, 1.45], r);
-  for (let i = 0; i < 13; i++) { const a = r() * 6.28, d = r() * 0.26; B.kei(-0.5 + Math.cos(a) * d, (0.26 - d) * 0.6 - 0.02, 0.58 + Math.sin(a) * d * 0.85, 0.09 + r() * 0.05, S.ROTS, [1.2, 1.17, 1.12], r); } for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * 0.17; B.kei(0.74 + Math.cos(a) * d, (0.17 - d) * 0.6 - 0.02, 0.82 + Math.sin(a) * d * 0.6, 0.07 + r() * 0.04, S.ERTS, [1.35, 1.4, 1.5], r); }
+  const t = [0.52, 1.24, 0.42]; for (const [x, z] of [[0.1, 0.62], [0.9, 0.62], [0.56, -0.14]]) B.paal([x, 0, z], t, 0.032); B.paal([0.52, 0.48, 0.42], [0.52, 1.2, 0.42], 0.009, S.VLECHT, LICHT); B.buis([0.52, 0.32, 0.42], [0.52, 0.5, 0.42], 0.085, 0.11, 9, S.PLANK, EIK); for (let i = 0; i < 4; i++) B.kei(0.52 + (r() - 0.5) * 0.1, 0.45, 0.42 + (r() - 0.5) * 0.1, 0.055, S.ERTS, [1.4, 1.3, 1.15], r);
+  for (let i = 0; i < 13; i++) { const a = r() * 6.28, d = r() * 0.26; B.kei(-0.5 + Math.cos(a) * d, (0.26 - d) * 0.6 - 0.02, 0.58 + Math.sin(a) * d * 0.85, 0.09 + r() * 0.05, S.ROTS, [1.2, 1.17, 1.12], r); } for (let i = 0; i < 9; i++) { const a = r() * 6.28, d = r() * 0.17; B.kei(0.74 + Math.cos(a) * d, (0.17 - d) * 0.6 - 0.02, 0.82 + Math.sin(a) * d * 0.6, 0.07 + r() * 0.04, S.ERTS, [1.4, 1.3, 1.15], r); }
   B.paal([-0.92, 0, 0.16], [-0.92, 1.36, 0.16], 0.026); B.doek([-0.9, 0.98, 0.17], [-0.56, 1.02, 0.21], [-0.56, 1.28, 0.21], [-0.9, 1.32, 0.17]);
   return { g: B.klaar(), hoogte: 1.45, rook: [] };
 }
@@ -158,6 +158,48 @@ function akker() {
 function graan() {
   const B = new Bouwer(), r = maakRng(4);
   for (let j = 0; j < 14; j++) for (let i = 0; i < 11; i++) { const x = -1.26 + i * 0.25 + (r() - 0.5) * 0.08, z = -1.29 + j * 0.198, f = 0.88 + r() * 0.24, h = 0.14 + r() * 0.04; B.kaart([x, 0.03, z], [0.19, 0, (r() - 0.5) * 0.12], [0, h, 0.03], S.GRAAN, [f, f, f], [0, 1, 0], { voet: true, zwaai: 1.1, zw0: 0, ao0: 0.45 }); if (i % 2 === j % 2) B.kaart([x + 0.1, 0.03, z], [(r() - 0.5) * 0.1, 0, 0.17], [0, h, 0], S.GRAAN, [f, f, f], [0, 1, 0], { voet: true, zwaai: 1.1, zw0: 0, ao0: 0.45 }); }
+  return B.klaar();
+}
+function schild(B, as, l, m, y, r) { // rond schild tegen een muur
+  const n = 12, P = (a, d, u) => (as === 'x' ? [l + u, y + Math.cos(a) * d, m - Math.sin(a) * d] : [m + Math.sin(a) * d, y + Math.cos(a) * d, l + u]), nn = as === 'x' ? [1, 0, 0] : [0, 0, 1], c = B.punt(P(0, 0, 0.05), nn, 0.5, 0.5, S.DOEK, 0, W, 1), e = []; for (let i = 0; i <= n; i++) e.push(B.punt(P(i / n * 6.283, r, 0.02), nn, 0.5, 0.5, S.DOEK, 0, W, 0.9)); for (let i = 0; i < n; i++) B.i.push(c, e[i], e[i + 1]);
+  for (let i = 0; i < n; i++) B.buis(P(i / n * 6.283, r, 0.02), P((i + 1) / n * 6.283, r, 0.02), 0.012, 0.012, 4, S.WIT, [0.7, 0.72, 0.76]); B.buis(P(0, 0, 0.03), P(0, 0, 0.09), 0.04, 0.012, 7, S.WIT, [0.7, 0.72, 0.76]);
+}
+function pop(B, x, z) { B.paal([x, -0.1, z], [x, 0.74, z], 0.028); B.paal([x - 0.2, 0.5, z], [x + 0.2, 0.5, z], 0.022); B.buis([x, 0.26, z], [x, 0.56, z], 0.07, 0.095, 8, S.RIET, [1.05, 0.95, 0.8]); B.buis([x, 0.62, z], [x, 0.78, z], 0.055, 0.05, 7, S.RIET, [1.05, 0.95, 0.8]); }
+function kazerne() { // langhuis aan een oefenplaats, met schilden, wapenrek en stropoppen
+  const B = new Timmer(); voet(B, -1.38, -1.38, 1.1, -0.2, 0.14); B.leemhuis(-1.3, -1.3, 1.02, -0.28, 0.14, 0.76, [6, 3]); B.gevel('x', 1.01, -1.3, -0.28, 0.76, 1.42, 1, S.PLANK, [1.05, 0.95, 0.85]);
+  B.dak('x', -1.5, 1.24, -1.52, -0.06, 0.7, 1.62, { dik: 0.14, s0: 0.3 }); B.deur('z', -0.27, 0.42, 0.34, 0.5, 0.14); for (const s of [-1, 1]) B.paal([1.26, 0.62, -0.79 + s * 0.78], [1.26, 1.86, -0.79 - s * 0.16], 0.032, S.BALK, LICHT);
+  for (const x of [-1.02, -0.62, -0.22, 0.82]) schild(B, 'z', -0.27, x, 0.45, 0.13); schild(B, 'x', 1.03, -0.98, 0.45, 0.13); schild(B, 'x', 1.03, -0.6, 0.45, 0.13);
+  // Aangestampte plaats met hek van palen
+  for (let i = 0; i < 11; i++) { const h = 0.34 + (i % 3) * 0.03; B.paal([-1.4, -0.1, -0.02 + i * 0.138], [-1.4, h, -0.02 + i * 0.138], 0.045, S.SCHORS, LICHT); if (i < 7) B.paal([-1.4 + i * 0.138, -0.1, 1.4], [-1.4 + i * 0.138, h, 1.4], 0.045, S.SCHORS, LICHT); }
+  pop(B, -0.85, 0.72); pop(B, -0.15, 0.98);
+  for (const x of [0.62, 1.28]) B.paal([x, 0, 0.42], [x, 0.56, 0.42], 0.03); B.paal([0.56, 0.5, 0.42], [1.34, 0.5, 0.42], 0.022); B.paal([0.56, 0.16, 0.46], [1.34, 0.16, 0.46], 0.02);
+  for (let i = 0; i < 5; i++) { const x = 0.7 + i * 0.13; B.paal([x, 0.02, 0.58], [x, 1.06, 0.4], 0.011, S.BALK, LICHT); B.buis([x, 1.06, 0.4], [x, 1.2, 0.376], 0.024, 0.002, 4, S.WIT, [0.82, 0.85, 0.9]); }
+  B.vat(1.24, 0, 0.98); B.vat(1.05, 0, 1.16, 0.08, 0.2); vlag(B, 1.28, 0, 0.02, 1.95); return { g: B.klaar(), hoogte: 2.4, rook: [[-0.5, 1.6, -0.79]] };
+}
+function doelschijf(B, x, z) { // strobaal met geverfde ringen, schuin naar de schutter (+z) gekeerd
+  for (const s of [-1, 1]) B.paal([x + s * 0.2, 0, z - 0.03], [x + s * 0.05, 0.86, z - 0.12], 0.022); B.paal([x, 0, z - 0.42], [x, 0.8, z - 0.12], 0.02); const c = [x, 0.5, z], as = V3.norm([0, 0.22, 1]); B.buis(V3.plus(c, V3.maal(as, -0.1)), c, 0.27, 0.27, 14, S.VLECHT, [1.3, 1.15, 0.85]);
+  for (const [r, k, d] of [[0.27, [1.25, 1.1, 0.8], 0], [0.21, [0.98, 0.95, 0.88], 0.004], [0.145, [0.72, 0.16, 0.12], 0.008], [0.08, [0.98, 0.95, 0.88], 0.012], [0.038, [0.72, 0.16, 0.12], 0.016]]) B.kop(V3.plus(c, V3.maal(as, d)), as, r, k, 14, r > 0.25 ? S.VLECHT : S.LEEM);
+  for (const [a, b] of [[0.03, 0.05], [-0.08, -0.02], [0.1, -0.09]]) { const p = V3.plus(c, [a, b, 0.0]); B.buis(p, V3.plus(p, [0.03, 0.08, 0.26]), 0.008, 0.008, 4, S.BALK, LICHT); B.buis(V3.plus(p, [0.027, 0.07, 0.22]), V3.plus(p, [0.03, 0.08, 0.28]), 0.022, 0.018, 3, S.WIT, [0.95, 0.92, 0.86]); }
+}
+function schietbaan() { // open schuur, lange baan en drie schijven
+  const B = new Timmer(); voet(B, -1.38, -1.38, -0.42, 1.2, 0.08); B.blok(-1.32, 0.08, -1.3, -1.24, 0.95, 1.12, S.PLANK, W, { uv: 1.1 }); for (const z of [-1.3, -0.5, 0.31, 1.12]) { B.paal([-0.5, 0, z], [-0.5, 0.84, z], 0.045); B.paal([-1.28, 0, z], [-1.28, 0.95, z], 0.045); } B.paal([-0.5, 0.82, -1.36], [-0.5, 0.82, 1.18], 0.038);
+  B.gevel('z', 1.12, -1.3, -0.48, 0.84, 1.4, 1, S.PLANK, [1.05, 0.95, 0.85]); B.dak('z', -1.52, 1.34, -1.5, -0.28, 0.78, 1.5, { dik: 0.12, s0: 0.22 });
+  for (let i = 0; i < 3; i++) { const z = -0.9 + i * 0.75; B.paal([-1.2, 0.5, z], [-1.2, 0.5, z + 0.5], 0.016); for (let k = 0; k < 3; k++) { const q = z + 0.1 + k * 0.15; for (let j = 0; j < 6; j++) { const y = (t) => 0.2 + t * 0.62, x = (t) => -1.14 + Math.sin(t * 3.14) * 0.12; B.buis([x(j / 6), y(j / 6), q], [x((j + 1) / 6), y((j + 1) / 6), q], 0.012, 0.012, 4, S.BALK, LICHT); } } }
+  doelschijf(B, -0.02, -1.0); doelschijf(B, 0.62, -1.0); doelschijf(B, 1.22, -1.0);
+  B.paal([-0.3, 0.3, 0.98], [1.36, 0.3, 0.98], 0.022); for (const x of [-0.28, 0.54, 1.34]) B.paal([x, -0.1, 0.98], [x, 0.36, 0.98], 0.03); for (const x of [0.2, 0.95]) { B.buis([x, 0, 1.2], [x, 0.24, 1.2], 0.075, 0.09, 8, S.VLECHT, W); for (let i = 0; i < 7; i++) { const a = i * 0.9; B.buis([x + Math.cos(a) * 0.04, 0.1, 1.2 + Math.sin(a) * 0.04], [x + Math.cos(a) * 0.07, 0.42, 1.2 + Math.sin(a) * 0.07], 0.007, 0.014, 4, S.WIT, [0.95, 0.92, 0.86]); } }
+  B.doek([-0.46, 0.4, 0.8], [-0.46, 0.4, 0.45], [-0.46, 0.8, 0.45], [-0.46, 0.8, 0.8]); vlag(B, -0.24, 0, 1.3, 1.8); return { g: B.klaar(), hoogte: 2.2, rook: [] };
+}
+function toren() {
+  const B = new Timmer(), q = 0.46; voet(B, -0.7, -0.7, 0.7, 0.7, 0.34); B.blok(-0.62, 0.34, -0.62, 0.62, 0.9, 0.62, S.STEEN, W, { uv: 1.1, ao0: 0.8 }); B.blok(-q, 0.9, -q, q, 2.34, q, S.PLANK, [1.0, 0.92, 0.82], { sta: true }); for (const a of [-q, q]) for (const b of [-q, q]) B.paal([a, 0.85, b], [a, 3.0, b], 0.055);
+  for (const y of [1.35, 1.85]) for (const [a, b, c, d] of [[-q, q, q, q], [q, -q, q, q]]) B.paal([a, y, b], [c, y, d], 0.032); B.deur('z', 0.63, 0, 0.3, 0.46, 0.34); B.raam('x', 0.47, 0, 1.5, 0.09, 0.24); B.raam('z', 0.47, 0, 1.5, 0.09, 0.24);
+  const e = q + 0.18; B.blok(-e, 2.3, -e, e, 2.4, e, S.PLANK, EIK); for (const [a, b, c, d] of [[-e, e, e, e], [e, -e, e, e], [-e, -e, e, -e], [-e, -e, -e, e]]) { for (let i = 0; i <= 5; i++) B.paal([a + (c - a) * i / 5, 2.36, b + (d - b) * i / 5], [a + (c - a) * i / 5, 2.68, b + (d - b) * i / 5], 0.024); B.paal([a, 2.68, b], [c, 2.68, d], 0.028); }
+  B.doek([-0.24, 1.95, e + 0.02], [0.24, 1.95, e + 0.02], [0.24, 2.6, e + 0.02], [-0.24, 2.6, e + 0.02]); B.doek([e + 0.02, 1.95, 0.24], [e + 0.02, 1.95, -0.24], [e + 0.02, 2.6, -0.24], [e + 0.02, 2.6, 0.24]);
+  B.dak('x', -0.82, 0.82, -0.82, 0.82, 2.98, 3.7, { s0: 0.72, s1: 0.72, dik: 0.12, door: 0 }); vlag(B, 0, 3.66, 0, 0.62); return { g: B.klaar(), hoogte: 4.3, rook: [] };
+}
+function puin(m) {
+  const B = new Timmer(), r = maakRng(m * 7), R = m / 2 - 0.15; for (let i = 0; i < m * 9; i++) { const a = r() * 6.28, d = Math.sqrt(r()) * R; B.kei(Math.cos(a) * d, -0.06, Math.sin(a) * d, 0.08 + r() * 0.13, r() < 0.5 ? S.STEEN : S.LEEM, [0.72, 0.68, 0.64], r); }
+  for (let i = 0; i < m * 6; i++) { const a = r() * 6.28, d = r() * R, h = r() * 3.14, l = 0.25 + r() * 0.35, p = [Math.cos(a) * d, 0.1 + r() * 0.15, Math.sin(a) * d]; B.paal([p[0] - Math.cos(h) * l, p[1] - 0.05, p[2] - Math.sin(h) * l], [p[0] + Math.cos(h) * l, p[1] + r() * 0.25, p[2] + Math.sin(h) * l], 0.035, S.BALK, [0.5, 0.42, 0.36]); }
+  for (let i = 0; i < m * 3; i++) { const a = r() * 6.28, d = r() * R * 0.8, x = Math.cos(a) * d, z = Math.sin(a) * d, s = 0.25 + r() * 0.25, h = r() * 6.28, c = Math.cos(h) * s, q = Math.sin(h) * s, y = 0.1 + r() * 0.12; B.vier([x - c, y, z - q], [x + q, y + 0.05, z - c], [x + c, y + 0.1, z + q], [x - q, y + 0.03, z + c], S.RIET, [0.62, 0.54, 0.44], [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]], undefined, [0, 1, 0]); }
   return B.klaar();
 }
 function steiger(m, h) {
@@ -179,6 +221,6 @@ function stronk() { const B = new Timmer(); B.stam([0, -0.2, 0], [0.01, 0.15, 0]
 function stapel() { const B = new Timmer(); for (const [y, n] of [[0, 3], [0.19, 2], [0.37, 1]]) for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 0.225; B.stam([x, y, -0.36], [x, y, 0.36], 0.112, [1.4, 1.25, 1.1]); } return B.klaar(); }
 
 export function gebouwModellen() {
-  return { gebouwen: { hof: hof(), huis: huis(), houtloods: houtloods(), molen: molen(), mijnhut: mijnhut(), akker: akker() }, graan: graan(), steiger: { 2: steiger(2, 1.7), 4: steiger(4, 2.4) },
-    bes: struik(), steen: groeve(S.ROTS, [1.42, 1.36, 1.26], 14, true), zilver: groeve(S.ERTS, [1.3, 1.36, 1.48], 21, false), stronk: stronk(), stapel: stapel() };
+  return { gebouwen: { hof: hof(), huis: huis(), houtloods: houtloods(), molen: molen(), mijnhut: mijnhut(), akker: akker(), kazerne: kazerne(), schietbaan: schietbaan(), toren: toren() }, graan: graan(), steiger: { 2: steiger(2, 1.7), 3: steiger(3, 1.8), 4: steiger(4, 2.4) }, puin: { 2: puin(2), 3: puin(3), 4: puin(4) },
+    bes: struik(), steen: groeve(S.ROTS, [1.42, 1.36, 1.26], 14, true), goud: groeve(S.ERTS, [1.36, 1.28, 1.16], 21, false), stronk: stronk(), stapel: stapel() };
 }

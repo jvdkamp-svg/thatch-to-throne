@@ -6,8 +6,8 @@
 
 | Tijdperk | Rond | Zo ziet je dorp eruit | Wat erbij komt |
 |---|---|---|---|
-| Hoevetijd | 800 | hout, leem, rieten daken | dorpelingen, knuppelaars, verkenners, palissade |
-| Burchttijd | 1000 | vakwerk, eerste natuursteen | speerdragers, boogschutters, ruiters, wachttoren |
+| Hoevetijd | 800 | hout, leem, rieten daken | dorpelingen, knuppelaars, speerdragers, boogschutters, wachttoren |
+| Burchttijd | 1000 | vakwerk, eerste natuursteen | ruiters, betere boogschutters, palissade en poort |
 | Stedentijd | 1200 | baksteen, rode dakpannen, trapgevels | zwaardvechters, kruisboog, ridders, blijde, stadsmuur |
 | Hertogentijd | 1400 | lichte zandsteen, leien daken, gotiek | keurtroepen, bombarde, kathedraal |
 
@@ -16,7 +16,7 @@
 - **Voedsel:** bessen, jacht, visserij, schapen en akkers.
 - **Hout:** bossen, die echt verdwijnen als je kapt.
 - **Steen:** groeven, voor muren, torens en burchten.
-- **Zilver:** mijnen, later ook handel en de kathedraal.
+- **Goud:** mijnen, later ook handel en de kathedraal.
 
 Inleveren kan bij het Hof (je hoofdgebouw) en bij kleine inleverpunten zoals houtloods, molen en mijnhut. Huizen bepalen hoeveel mensen je kunt hebben.
 
@@ -49,6 +49,6 @@ Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathed
 
 ## Stand van zaken
 
-Versie 0.2.0 (fase 1): Hoevetijd met dorpelingen, zes gebouwen, vijf soorten bronnen en akkers. Jacht en visserij volgen later.
+Versie 0.3.0 (fase 2): Hoevetijd met dorpelingen, knuppelaars, speerdragers en boogschutters, negen gebouwen, nevel en een computertegenstander op twee niveaus. Ruiterij, muren, jacht en visserij volgen later.
 
 Dit zijn startkeuzes. Namen, getallen en aantallen kunnen per fase nog schuiven.

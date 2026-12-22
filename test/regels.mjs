@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { BALANS } from '../src/balans.js';
 import { maakKaart, tegelVan, bereikbaar, hoogteOpKaart, GROND } from '../src/sim/kaart.js';
+import fs from 'node:fs';
 import { Spel } from '../src/sim/spel.js';
 let n = 0; const test = (naam, f) => { try { f(); n++; } catch (e) { console.error('FOUT  ' + naam + '\n  ' + e.message); process.exitCode = 1; } };
 
@@ -34,16 +35,16 @@ const mensen = (s) => [...s.eenheden.values()];
 const plekVoor = (s, soort, x, z, van = 0, max = 20) => { const m = BALANS.gebouwen[soort].maat; for (let r = van; r < max; r++) for (let a = 0; a < 24; a++) { const i = Math.round(x + Math.cos(a / 24 * 6.283) * r - m / 2), j = Math.round(z + Math.sin(a / 24 * 6.283) * r - m / 2); if (s.toets(soort, i, j).ok) return [i, j]; } return null; };
 const bronVan = (s, e, soort) => s.dichtsteBron(e, [soort], e.x, e.z, 40);
 
-test('rond elk hof liggen genoeg bessen, schapen, steen, zilver en bomen', () => {
+test('rond elk hof liggen genoeg bessen, schapen, steen, goud en bomen', () => {
   for (const k of kaarten) for (const st of k.starts) {
     const bij = (soort, r) => k.bronnen.filter((b) => b.soort === soort && Math.hypot(b.x - st.x, b.z - st.z) < r).length, bomen = k.bomen.filter((b) => Math.hypot(b.x - st.x, b.z - st.z) < 17).length;
-    assert.ok(bij('bes', 16) >= 6 && bij('schaap', 14) >= 6 && bij('zilver', 19) >= 5 && bij('steen', 19) >= 4, `kiem ${k.kiem} maat ${k.N}: bes ${bij('bes', 16)} schaap ${bij('schaap', 14)} zilver ${bij('zilver', 19)} steen ${bij('steen', 19)}`);
+    assert.ok(bij('bes', 16) >= 6 && bij('schaap', 14) >= 6 && bij('goud', 19) >= 5 && bij('steen', 19) >= 4, `kiem ${k.kiem} maat ${k.N}: bes ${bij('bes', 16)} schaap ${bij('schaap', 14)} goud ${bij('goud', 19)} steen ${bij('steen', 19)}`);
     assert.ok(bomen >= 25, `kiem ${k.kiem} bomen ${bomen}`);
   }
 });
 test('bronnen en bomen staan niet op elkaar', () => { for (const k of kaarten) { const g = new Set(); for (const b of [...k.bronnen, ...k.bomen]) { const t = tegelVan(k, b.x, b.z); assert.ok(!g.has(t), `kiem ${k.kiem} dubbel op ${t}`); g.add(t); } } });
 
-for (const soort of ['boom', 'bes', 'schaap', 'steen', 'zilver']) test('verzamelen en inleveren: ' + soort, () => {
+for (const soort of ['boom', 'bes', 'schaap', 'steen', 'goud']) test('verzamelen en inleveren: ' + soort, () => {
   for (const kiem of [3, 11, 29]) {
     const s = new Spel({ kiem }), e = mensen(s)[0], stof = BALANS.bronnen[soort].stof, voor = s.spelers[0].voorraad[stof];
     const r = bronVan(s, e, soort); assert.ok(r != null, 'geen bron'); s.opdracht({ doe: 'verzamel', wie: [e.id], doel: r }); loop(s, 150);
@@ -91,13 +92,13 @@ export function speelDorp(kiem, minuten, tegels = 96) {
   const tel = (soort) => [...s.gebouwen.values()].filter((g) => g.soort === soort).length;
   for (let sec = 0; sec < minuten * 60; sec++) {
     if (sec % 2 === 0) {
-      const w = mensen(s), vrij = w.filter((e) => !e.taak), doel = { boom: 0.38, voedsel: 0.42, zilver: 0.1, steen: 0.1 };
-      const nu = { boom: 0, voedsel: 0, zilver: 0, steen: 0 }; for (const e of w) if (e.taak?.soort === 'verzamel') nu[{ bes: 'voedsel', schaap: 'voedsel', akker: 'voedsel' }[e.taak.bij] || e.taak.bij]++;
+      const w = mensen(s), vrij = w.filter((e) => !e.taak), doel = { boom: 0.38, voedsel: 0.42, goud: 0.1, steen: 0.1 };
+      const nu = { boom: 0, voedsel: 0, goud: 0, steen: 0 }; for (const e of w) if (e.taak?.soort === 'verzamel') nu[{ bes: 'voedsel', schaap: 'voedsel', akker: 'voedsel' }[e.taak.bij] || e.taak.bij]++;
       const bouw = (soort, x, z, van, wie) => { const q = plekVoor(s, soort, x, z, van); return q && !s.opdracht({ doe: 'plaats', gebouw: soort, i: q[0], j: q[1], wie: [wie.id] }).fout; };
       const bz = [...s.gebouwen.values()].some((g) => g.bouw < 1), wk = w.find((e) => e.taak?.bij === 'boom') || w[0];
       if (!bz && p.ruimte - p.bevolking < 4 && p.voorraad.hout >= 30) bouw('huis', h.x, h.z, 5, wk);
       else if (!bz && p.bevolking > 7 && tel('houtloods') < 1 + p.bevolking / 22 && p.voorraad.hout > 110) { const r = bronVan(s, wk, 'boom'); if (r) { const b = s.bron(r); bouw('houtloods', b.x, b.z, 1, wk); } }
-      else if (!bz && p.bevolking > 11 && tel('mijnhut') < 1 && p.voorraad.hout > 110) { const r = bronVan(s, wk, 'zilver'); if (r) { const b = s.bron(r); bouw('mijnhut', b.x, b.z, 1, wk); } }
+      else if (!bz && p.bevolking > 11 && tel('mijnhut') < 1 && p.voorraad.hout > 110) { const r = bronVan(s, wk, 'goud'); if (r) { const b = s.bron(r); bouw('mijnhut', b.x, b.z, 1, wk); } }
       for (const e of vrij) { const k = Object.keys(doel).sort((a, b) => nu[a] / doel[a] - nu[b] / doel[b])[0]; let r = k === 'voedsel' ? (bronVan(s, e, 'bes') ?? bronVan(s, e, 'schaap') ?? s.dichtsteBron(e, ['akker'], h.x, h.z, 30)) : bronVan(s, e, k); if (k === 'voedsel' && r == null && p.voorraad.hout >= 50) { if (bouw('akker', h.x, h.z, 4, e)) continue; } r ??= bronVan(s, e, 'boom'); if (r != null) s.opdracht({ doe: 'verzamel', wie: [e.id], doel: r }); nu[k]++; }
       if (h.rij.length < 2 && p.bevolking < 60) s.opdracht({ doe: 'train', gebouw: h.id, soort: 'dorpeling' });
     }
@@ -110,4 +111,27 @@ export function speelDorp(kiem, minuten, tegels = 96) {
 test('een dorp groeit een half uur door zonder vastlopers', () => {
   for (const [kiem, tegels] of [[1, 96], [17, 96], [6, 192]]) { const { s, ergste, gem, vast } = speelDorp(kiem, 30, tegels); console.log(`  dorp ${kiem}/${tegels}: ${s.spelers[0].bevolking} inwoners, ${s.gebouwen.size} gebouwen, verzameld ${JSON.stringify(s.spelers[0].verzameld)}, tik ${gem.toFixed(2)} ms (piek ${ergste.toFixed(0)})`); assert.ok(s.spelers[0].bevolking >= 40, `kiem ${kiem}: ${s.spelers[0].bevolking} inwoners`); assert.equal(vast, 0, `kiem ${kiem}: ${vast} keer vastgelopen`); }
 });
+
+// ---------- Fase 2 ----------
+const veld = (kiem = 5) => { const s = new Spel({ kiem, tegenstander: 'makkelijk' }); s.ai = null; return s; };
+const strijd = (a, na, b, nb, kiem = 5) => { const s = veld(kiem), st = s.kaart.starts[0]; s.eenheden.clear(); for (const g of [...s.gebouwen.values()]) if (g.speler === 0) s.gebouwen.delete(g.id); s.op.fill(0); s.bronnen.clear(); s.pv.gebiedOud = true;
+  for (let i = 0; i < na; i++) s.zetEenheid(a, 0, st.x - 4, st.z - 2 + i * 0.6); for (let i = 0; i < nb; i++) s.zetEenheid(b, 1, st.x + 4, st.z - 2 + i * 0.6); s.opdracht({ doe: 'opruk', wie: mensen(s).filter((e) => !e.speler).map((e) => e.id), x: st.x + 4, z: st.z }); s.opdracht({ speler: 1, doe: 'opruk', wie: mensen(s).filter((e) => e.speler).map((e) => e.id), x: st.x - 4, z: st.z }); loop(s, 90); return [0, 1].map((p) => mensen(s).filter((e) => e.speler === p).length); };
+const wint = (a, na, b, nb) => { let w = 0; for (const k of [3, 5, 8]) { const [x, y] = strijd(a, na, b, nb, k); assert.ok(x === 0 || y === 0, `${a} tegen ${b} blijft onbeslist: ${x}-${y}`); if (x > y) w++; } return w >= 2; };
+
+test('oud dorp met zilver opent als goud en speelt door', () => { const oud = fs.readFileSync(new URL('./opslag-v1.json', import.meta.url), 'utf8'), z = JSON.parse(oud).spelers[0].voorraad.zilver, s = Spel.laad(oud); assert.equal(s.spelers[0].voorraad.goud, z); assert.equal(s.spelers[0].voorraad.zilver, undefined); loop(s, 60); assert.ok(s.spelers[0].voorraad.goud > z); assert.ok(!s.uitslag); });
+test('tegensysteem: knuppel wint van speer, boog van knuppel, speer van boog', () => { assert.ok(wint('knuppelaar', 8, 'speerdrager', 8)); assert.ok(wint('boogschutter', 9, 'knuppelaar', 8)); assert.ok(wint('speerdrager', 9, 'boogschutter', 8)); });
+test('soldaten zien vijanden vanzelf, vallen aan en keren terug naar hun post', () => { const s = veld(), h = eerste(s, 'hof'), e = s.zetEenheid('knuppelaar', 0, h.x + 4, h.z + 4), t = s.dichtsteVrij(h.x + 7, h.z + 7), v = s.zetEenheid('dorpeling', 1, t % s.N + 0.5, ((t / s.N) | 0) + 0.5); loop(s, 40); assert.ok(!s.eenheden.has(v.id)); assert.ok(Math.hypot(e.x - h.x - 4, e.z - h.z - 4) < 2.5); assert.equal(s.spelers[0].telling.verslagen, 1); assert.equal(s.spelers[1].bevolking, 4); });
+test('gebouw verwoesten geeft tegels vrij en kost woonruimte', () => { const s = veld(), h = eerste(s, 'hof'), [i, j] = plekVoor(s, 'huis', h.x, h.z, 12), g = s.zetGebouw('huis', 1, i, j, true), r = s.spelers[1].ruimte, w = []; for (let k = 0; k < 5; k++) w.push(s.zetEenheid('knuppelaar', 0, g.x + 3, g.z + k * 0.5).id); s.opdracht({ doe: 'val', wie: w, doel: g.id }); loop(s, 60); assert.ok(!s.gebouwen.has(g.id)); assert.equal(s.spelers[1].ruimte, r - 5); assert.ok(s.vrij(j * s.N + i)); });
+test('hof en toren schieten op vijanden', () => { const s = veld(), h = eerste(s, 'hof'), v = s.zetEenheid('knuppelaar', 1, h.x + 6, h.z + 1); s.geefTaak(v, { soort: 'loop', x: h.x + 6, z: h.z + 1 }); loop(s, 6); assert.ok(v.leven < 45); const [i, j] = plekVoor(s, 'toren', h.x, h.z, 14), t = s.zetGebouw('toren', 0, i, j, true), u = s.zetEenheid('dorpeling', 1, t.x + 6, t.z); loop(s, 12); assert.ok(!s.eenheden.has(u.id) || u.leven < 25); });
+test('beschadigd gebouw herstellen kost grondstoffen', () => { const s = veld(), h = eerste(s, 'hof'), [i, j] = plekVoor(s, 'huis', h.x, h.z, 4), g = s.zetGebouw('huis', 0, i, j, true), hout = s.spelers[0].voorraad.hout; g.leven = 30; s.opdracht({ doe: 'bouw', wie: [mensen(s)[0].id], doel: g.id }); loop(s, 40); assert.equal(g.leven, 300); const k = hout - s.spelers[0].voorraad.hout; assert.ok(k >= 11 && k <= 16, 'kosten ' + k); });
+test('nevel: vijand is onzichtbaar tot iemand hem ziet, en bouwen kan alleen op verkend land', () => { const s = new Spel({ kiem: 5, tegenstander: 'makkelijk', mist: true }); s.ai = null; const v = mensen(s).find((e) => e.speler === 1), g = [...s.gebouwen.values()].find((q) => q.speler === 1); assert.ok(!s.zietDing(0, v) && !s.zietDing(0, g)); assert.match(s.toets('huis', g.i + 6, g.j).reden, /nog niet geweest/); s.opdracht({ doe: 'val', wie: [mensen(s)[0].id], doel: g.id }); assert.equal(mensen(s)[0].taak, null); s.zetEenheid('knuppelaar', 0, v.x + 3, v.z); s.werkZichtBij(); assert.ok(s.zietDing(0, v)); });
+test('verliezen: zonder hof en zonder leger is het voorbij; opgeven kan ook', () => { const s = veld(), h = [...s.gebouwen.values()].find((g) => g.speler === 1); s.haalWeg(h, true); const k = s.zetEenheid('knuppelaar', 1, h.x, h.z); loop(s, 2); assert.equal(s.uitslag, null); s.sterf(k); loop(s, 2); assert.equal(s.uitslag.winnaar, 0); const t = veld(); t.opdracht({ doe: 'geefOp' }); assert.equal(t.uitslag.winnaar, 1); });
+
+// Hele potjes: de computer (speler 1) tegen niemand, en tegen een tweede computer.
+import { Tegenstander } from '../src/sim/tegenstander.js';
+export function potje(kiem, n0, n1, minuten, tegels = 96) { const s = new Spel({ kiem, tegels, tegenstander: n1, mist: true }); if (n0) { const a = new Tegenstander(s, 0, n0), oud = s.ai; s.ai = { stap() { a.stap(); oud.stap(); }, g: oud.g }; } let piek = 0; for (let i = 0; i < minuten * 1200 && !s.uitslag; i++) { const t = performance.now(); s.stap(); piek = Math.max(piek, performance.now() - t); if (i % 200 === 0) s.gebeurtenissen.length = 0; } return { s, min: s.tik / 1200, piek }; }
+const regel = (s) => s.spelers.map((p) => `volk ${p.bevolking} (top ${p.telling.top}), getraind ${p.telling.getraind}, gevallen ${p.telling.gevallen}, verwoest ${p.telling.verwoest}`).join(' | ');
+test('de computer verslaat een speler die niets doet, ook op makkelijk', () => { for (const [k, n] of [[4, 'makkelijk'], [13, 'gewoon']]) { const { s, min, piek } = potje(k, null, n, 45); console.log(`  ${n} tegen niemand (${k}): ${s.uitslag ? 'gewonnen na ' + min.toFixed(1) + ' min' : 'ONBESLIST'}; ${regel(s)}; piek ${piek.toFixed(0)} ms`); assert.equal(s.uitslag?.winnaar, 1); } });
+test('computer tegen computer: volledige potjes, gewoon wint van makkelijk', () => { let w = 0; for (const k of [2, 6, 21]) { const { s, min } = potje(k, 'gewoon', 'makkelijk', 70); console.log(`  gewoon tegen makkelijk (${k}): ${s.uitslag ? 'speler ' + s.uitslag.winnaar + ' na ' + min.toFixed(1) + ' min' : 'ONBESLIST'}; ${regel(s)}`); if (s.uitslag?.winnaar === 0) w++; } assert.ok(w >= 2, w + ' van 3'); });
+test('opslaan midden in een gevecht en doorspelen', () => { const { s } = potje(6, 'gewoon', 'gewoon', 10); const t = s.bewaar(), l = Spel.laad(t); assert.equal(l.eenheden.size, s.eenheden.size); assert.equal(l.bewaar(), Spel.laad(l.bewaar()).bewaar()); loop(l, 120); assert.ok(t.length < 400000, 'grootte ' + t.length); });
 console.log(`${n} regeltests geslaagd op ${kaarten.length} werelden`);

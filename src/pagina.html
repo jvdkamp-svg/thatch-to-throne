@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Thatch to Throne</title>
-<meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Je laat in 3D een klein dorp groeien: dorpelingen verzamelen voedsel, hout, steen en zilver, bouwen huizen en akkers, en je traint er nieuwe bij. Bediening met de vinger. In de geest van klassieke RTS-spellen.">
+<meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Je laat in 3D een klein dorp groeien: dorpelingen verzamelen voedsel, hout, steen en goud, bouwen huizen en akkers, en je traint soldaten om een computertegenstander te verslaan. Bediening met de vinger. In de geest van klassieke RTS-spellen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1a33">
 <!--APP-->
@@ -17,9 +17,8 @@
 <section id="start" hidden>
   <h1 aria-label="Thatch to Throne"><canvas id="titel"></canvas></h1>
   <div class="paneel startpaneel">
-    <fieldset><legend>Kaartgrootte</legend><div class="keuzes" id="groottes"></div></fieldset>
     <button class="hoofd" id="doorgaan" hidden>Verder spelen</button>
-    <button id="nieuw">Nieuw dorp</button>
+    <button id="nieuw">Nieuw spel</button>
     <button id="naarInstellingen">Instellingen</button>
     <button id="installeer" hidden>Zet op het beginscherm</button>
     <p class="voet"><span>Versie <b class="versie"></b></span><span id="status"></span></p>
@@ -30,6 +29,7 @@
   <div id="boven"><div id="voorraad" class="paneel"></div><button id="menuknop" class="rond" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
   <div id="zij">
     <button id="werkloos" class="rond" aria-label="Volgende dorpeling zonder werk" hidden><img alt=""><b></b></button>
+    <button id="legerknop" class="rond" aria-label="Kies al je soldaten" hidden><img alt=""><b></b></button>
     <button id="kaderknop" class="rond" aria-label="Groep kiezen met een kader" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M12 4h0M16 4h4v4M20 12h0M20 16v4h-4M12 20h0M8 20H4v-4M4 12h0"/></svg></button>
   </div>
   <div id="melding" role="status" hidden></div>
@@ -44,11 +44,30 @@
     <div id="menuKnoppen">
       <button class="hoofd" id="verder2">Verder spelen</button>
       <button id="naarStart">Naar het startscherm</button>
+      <button id="geefOp" hidden>Geef je over</button>
     </div>
     <fieldset><legend>Beeldkwaliteit</legend><div class="keuzes" id="kwaliteiten"></div></fieldset>
     <button id="zoekUpdate">Zoek naar een nieuwe versie</button>
     <button id="sluitMenu" class="hoofd" hidden>Klaar</button>
     <p class="voet"><span>Versie <b class="versie"></b></span><span id="meting"></span></p>
+  </div>
+</section>
+
+<section id="nieuwSpel" class="overlay" hidden>
+  <div class="paneel venster smal" role="dialog" aria-label="Nieuw spel">
+    <h2>Nieuw spel</h2>
+    <fieldset><legend>Tegenstander</legend><div class="keuzes" id="niveaus"></div><p class="hulp" id="niveauTekst"></p></fieldset>
+    <fieldset><legend>Kaartgrootte</legend><div class="keuzes" id="groottes"></div></fieldset>
+    <p class="hulp" id="vervangt" hidden>Je opgeslagen spel wordt vervangen.</p>
+    <div class="rij"><button id="terug">Terug</button><button class="hoofd" id="begin">Begin</button></div>
+  </div>
+</section>
+
+<section id="einde" class="overlay" hidden>
+  <div class="paneel venster smal" role="dialog" aria-label="Einde van het spel">
+    <div class="eindkop"><img id="eindBeeld" alt=""><div><h2 id="eindTitel"></h2><p id="eindTekst"></p></div></div>
+    <table id="stand"><thead><tr><th></th><th>Jij</th><th>Tegenstander</th></tr></thead><tbody></tbody></table>
+    <div class="rij"><button id="kijkRond">Bekijk het land</button><button class="hoofd" id="eindStart">Startscherm</button></div>
   </div>
 </section>
 

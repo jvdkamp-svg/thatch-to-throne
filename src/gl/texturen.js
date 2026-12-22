@@ -262,9 +262,9 @@ function voren(m, rng) {
   for (let i = 0; i < 2600; i++) { const f = 0.5 + rng() * 0.8; x.fillStyle = kl(116 * f, 82 * f, 50 * f, 0.55); const r = 1 + rng() * 3; x.fillRect(rng() * m, rng() * m, r, r); }
   return wolken(pixels(x, m), m, rng, 0.25, 0.05);
 }
-function erts(m, rng) { // donker gesteente met glanzende zilveraders
+function erts(m, rng) { // donker gesteente met glanzende goudaders
   const d = rotsvlak(m, rng), v = ruisVeld(m, 6, rng), w = ruisVeld(m, 15, rng);
-  for (let i = 0; i < m * m; i++) { const q = Math.abs(v[i] * 0.7 + w[i] * 0.3 - 0.5), a = klem((0.05 - q) * 34, 0, 1); for (let k = 0; k < 3; k++) d[i * 4 + k] = klem(d[i * 4 + k] * [0.62, 0.66, 0.74][k] * (1 - a) + [226, 236, 250][k] * a, 0, 255); }
+  for (let i = 0; i < m * m; i++) { const q = Math.abs(v[i] * 0.7 + w[i] * 0.3 - 0.5), a = klem((0.075 - q) * 26, 0, 1); for (let k = 0; k < 3; k++) d[i * 4 + k] = klem(d[i * 4 + k] * [0.7, 0.64, 0.58][k] * (1 - a) + [255, 190, 58][k] * a, 0, 255); }
   return d;
 }
 function bessenblad(m, rng) {

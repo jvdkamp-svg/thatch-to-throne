@@ -1,6 +1,6 @@
 // Service worker van Thatch to Throne. Wordt door bouw.mjs ingevuld.
 // De pagina komt altijd eerst van het net; de opslag is alleen het vangnet voor offline.
-const VERSIE = '0.2.0', VOOR = 'thatch-to-throne-', OPSLAG = VOOR + VERSIE, BESTANDEN = ["./","manifest.webmanifest?v=0.2.0","icoon-180-v0.2.0.png","icoon-192-v0.2.0.png","icoon-512-v0.2.0.png","icoon-maskeer-512-v0.2.0.png"];
+const VERSIE = '0.3.0', VOOR = 'thatch-to-throne-', OPSLAG = VOOR + VERSIE, BESTANDEN = ["./","manifest.webmanifest?v=0.3.0","icoon-180-v0.3.0.png","icoon-192-v0.3.0.png","icoon-512-v0.3.0.png","icoon-maskeer-512-v0.3.0.png"];
 const vers = (u) => new Request(u, { cache: 'reload' });
 
 async function vul() {

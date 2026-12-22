@@ -4,7 +4,7 @@ precision highp float; precision highp int; precision mediump sampler2DArray; pr
 `;
 const LICHT = `
 uniform vec3 uZon, uOog; uniform float uTijd, uN;
-uniform sampler2DShadow uSchaduw; uniform float uTexel;
+uniform sampler2DShadow uSchaduw; uniform float uTexel; uniform sampler2D uMist;
 in vec4 vSch; in vec3 vWereld;
 out vec4 uit;
 float schaduw(){
@@ -30,6 +30,9 @@ vec3 belicht(vec3 alb, vec3 n, float s, float ao){
 }
 vec3 rand(vec3 c){ // buiten de kaart vervaagt de wereld in het donker
   vec2 q = max(max(-vWereld.xz, vWereld.xz - uN), 0.);
+  // Nevel: onbekend land is donker, verkend maar onbewaakt land is flets.
+  float m = texture(uMist, vWereld.xz / uN).r, l = dot(c, vec3(.3,.59,.11));
+  c = mix(vec3(.0045,.0065,.0105), mix(mix(vec3(l) * vec3(.85,.95,1.1), c, .4), c, smoothstep(.5, .95, m)) * pow(m, 1.35), smoothstep(.02, .4, m));
   return mix(c, vec3(.0045,.0065,.0105), smoothstep(0., 6.5, length(q)));
 }
 vec3 toon(vec3 c){
@@ -96,9 +99,9 @@ float knip(){ return (uKnipZ > .5 ? aPos.z / 2.9 + .5 : (aPos.y + .25) / (iExtra
 `;
 
 export const MODEL_VS = KOP + INST + `
-uniform mat4 uVP, uSchVP; uniform float uTeam; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint; out float vKnip;
+uniform mat4 uVP, uSchVP; uniform float uTeam; out vec4 vSch; out vec3 vWereld; out vec3 vNor; out vec3 vUv; out vec4 vKleur; out vec3 vTint; out float vKnip; out float vSchade;
 void main(){
-  vec3 p = plaats();
+  vec3 p = plaats(); vSchade = iExtra.w;
   vNor = draai(kantel(aNor), iPlek.w); vWereld = p; vUv = aUv.xyz; vKleur = aKleur; vKnip = knip();
   vTint = uTeam < .5 || abs(aUv.z - 11.) < .5 ? iTint.rgb : vec3(1.);
   vSch = uSchVP * vec4(p + vNor * .06, 1.); gl_Position = uVP * vec4(p, 1.);
@@ -121,7 +124,8 @@ void verf(){
   if (uSpook.a > 0.) uit = vec4(mix(uit.rgb, uSpook.rgb, .42), uSpook.a);
 }
 `;
-export const MODEL_FS = KOP + LICHT + STOF_FS + `in float vKnip; void main(){ if (vKnip > 0.) discard; verf(); }`;
+export const MODEL_FS = KOP + LICHT + STOF_FS.replace('void verf(){', 'in float vSchade; void verf(){').replace('vec3 n = normalize(vNor);', `vec3 n = normalize(vNor);
+  if (vSchade > .01) { vec3 q = vWereld * 3.1; float r = sin(q.x + sin(q.y * 1.7) * 1.4) * sin(q.z * 1.2 + sin(q.x * .8) * 1.6) * .5 + .5 + .25 * sin(q.y * 3. + q.x * 2.); c *= mix(1., .16, smoothstep(1. - vSchade * 1.05, 1.25 - vSchade * .8, r)); }`) + `in float vKnip; void main(){ if (vKnip > 0.) discard; verf(); }`;
 
 export const SCHADUW_VS = KOP + INST + `
 uniform mat4 uSchVP; out vec3 vUv; out float vKnip;
@@ -148,6 +152,11 @@ export const FIGUUR_FS = KOP + LICHT + STOF_FS + `void main(){ verf(); }`;
 export const FIGUUR_SCHADUW_VS = KOP + BOTTEN + `uniform mat4 uSchVP; void main(){ gl_Position = uSchVP * vec4(draai(vec4(aPos, 1.) * mengBot(), iPlek.w) + iPlek.xyz, 1.); }`;
 
 // Rook en stof: zachte bolletjes die altijd naar de camera kijken.
+// Levensbalkjes boven eenheden en gebouwen.
+export const BALK_VS = KOP + `layout(location=0) in vec2 aPos; layout(location=1) in vec4 iPlek; layout(location=2) in vec4 iKleur; uniform mat4 uVP; uniform vec3 uRe, uOp; uniform float uMaat; out vec2 vP; flat out vec4 vK; flat out float vB;
+void main(){ vP = aPos; vK = iKleur; vB = iPlek.w; gl_Position = uVP * vec4(iPlek.xyz + uRe * aPos.x * iPlek.w + uOp * aPos.y * .046 * uMaat, 1.); }`;
+export const BALK_FS = KOP + `in vec2 vP; flat in vec4 vK; flat in float vB; uniform float uMaat; out vec4 uit; void main(){ vec2 q = abs(vP); bool rand = q.y > .55 || q.x > 1. - .03 * uMaat / vB; vec3 c = vP.x * .5 + .5 < vK.a ? vK.rgb * (1.1 + vP.y * .5) : vec3(.12,.05,.04); uit = vec4(rand ? vec3(.03,.02,.02) : c, .94); }`;
+
 export const ROOK_VS = KOP + `layout(location=0) in vec2 aPos; layout(location=1) in vec4 iPlek; layout(location=2) in vec4 iKleur; uniform mat4 uVP; uniform vec3 uRe, uOp; out vec2 vP; out vec4 vK;
 void main(){ vP = aPos; vK = iKleur; gl_Position = uVP * vec4(iPlek.xyz + (uRe * aPos.x + uOp * aPos.y) * iPlek.w, 1.); }`;
 export const ROOK_FS = KOP + `in vec2 vP; in vec4 vK; out vec4 uit; void main(){ float r = length(vP); float a = 1. - smoothstep(.1, 1., r); uit = vec4(vK.rgb * (1. + .22 * (vP.y - vP.x)), vK.a * a); }`;

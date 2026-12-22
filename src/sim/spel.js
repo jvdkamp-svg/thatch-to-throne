@@ -3,20 +3,24 @@ import { BALANS } from '../balans.js';
 import { maakKaart, hoogteOpKaart, tegelVan, GROND, BOOMNAAM } from './kaart.js';
 import { maakRng, klem } from '../kern/rng.js';
 import { Padvinder } from './pad.js';
+import { gevecht } from './gevecht.js';
+import { Tegenstander } from './tegenstander.js';
 
 export const DT = 1 / BALANS.tikkenPerSeconde;
-const SOORTEN = ['voedsel', 'hout', 'steen', 'zilver'];
+const SOORTEN = ['voedsel', 'hout', 'steen', 'goud'];
 const TWEEPI = Math.PI * 2;
+const maakTelling = () => ({ getraind: 0, gevallen: 0, verslagen: 0, gebouwd: 0, verwoest: 0, kwijt: 0, top: 0 });
 
 export class Spel {
-  constructor({ kiem = 1, tegels = 96, leeg = false } = {}) {
+  constructor({ kiem = 1, tegels = 96, leeg = false, tegenstander = null, mist = false } = {}) {
     this.kiem = kiem; this.kaart = maakKaart({ kiem, tegels }); this.N = tegels; this.tik = 0; this.volgId = 1; this.zaad = kiem >>> 0;
-    this.pv = new Padvinder(tegels); this.meldingen = []; this.bouwNr = 0; this.gebeurtenissen = [];
+    this.pv = new Padvinder(tegels); this.meldingen = []; this.bouwNr = 0; this.pijlen = []; this.uitslag = null; this.mist = mist; this.gebeurtenissen = [];
     this.eenheden = new Map(); this.gebouwen = new Map(); this.bronnen = new Map();
     this.op = new Int32Array(tegels * tegels);       // gebouw of bron op een tegel
     this.boomHout = new Float32Array(this.kaart.bomen.length).fill(BALANS.bronnen.boom.aantal);
     this.werkplek = new Map();                        // tegel -> eenheid die daar staat te werken
-    this.spelers = this.kaart.starts.map((s, i) => ({ nr: i, voorraad: Object.fromEntries(SOORTEN.map((k) => [k, BALANS.begin[k]])), verzameld: Object.fromEntries(SOORTEN.map((k) => [k, 0])), bevolking: 0, ruimte: 0, actief: i === 0 }));
+    this.spelers = this.kaart.starts.map((s, i) => ({ nr: i, voorraad: Object.fromEntries(SOORTEN.map((k) => [k, BALANS.begin[k]])), verzameld: Object.fromEntries(SOORTEN.map((k) => [k, 0])), bevolking: 0, ruimte: 0, actief: i === 0 || !!tegenstander, telling: maakTelling(), zicht: new Uint8Array(tegels * tegels) }));
+    this.niveau = tegenstander; this.ai = tegenstander ? new Tegenstander(this, 1, tegenstander) : null;
     this.vrij = (t) => this.kaart.vrij[t] === 1 && this.op[t] <= 0;
     if (leeg) return;
     for (const b of this.kaart.bronnen) this.zetBron(b.soort, b.x, b.z, b.draai);
@@ -26,6 +30,7 @@ export class Spel {
       for (let k = 0; k < BALANS.begin.dorpelingen; k++) this.zetEenheid('dorpeling', s.nr, i + 0.8 + k * 0.8, j + m + 0.8 + (k % 2) * 0.5);
       hof.hoofd = true;
     }
+    this.werkZichtBij();
   }
   rng() { this.zaad = (this.zaad + 0x6D2B79F5) >>> 0; return maakRng(this.zaad)(); }
 
@@ -37,11 +42,11 @@ export class Spel {
     this.bronnen.set(b.id, b); this.pv.gebiedOud = true; return b;
   }
   zetEenheid(soort, speler, x, z) {
-    const B = BALANS.eenheden[soort], e = { id: this.volgId++, soort, speler, x, z, px: x, pz: z, kijk: Math.PI / 4, leven: B.leven, pad: null, taak: null, lading: null, werk: null, anim: this.rng() * 10, vrouw: this.volgId % 2 === 0, stil: 0 };
-    this.eenheden.set(e.id, e); this.spelers[speler].bevolking += B.plaats; return e;
+    const B = BALANS.eenheden[soort], e = { id: this.volgId++, soort, speler, x, z, px: x, pz: z, kijk: speler ? -Math.PI * 0.75 : Math.PI / 4, klok: 0, leven: B.leven, pad: null, taak: null, lading: null, werk: null, anim: this.rng() * 10, vrouw: this.volgId % 2 === 0, stil: 0 };
+    this.eenheden.set(e.id, e); const S = this.spelers[speler]; S.bevolking += B.plaats; S.telling.top = Math.max(S.telling.top, S.bevolking); return e;
   }
   zetGebouw(soort, speler, i, j, klaar = false) {
-    const B = BALANS.gebouwen[soort], g = { id: this.volgId++, soort, speler, i, j, maat: B.maat, x: i + B.maat / 2, z: j + B.maat / 2, bouw: klaar ? 1 : 0, leven: klaar ? B.leven : 1, rij: [], punt: null };
+    const B = BALANS.gebouwen[soort], g = { id: this.volgId++, soort, speler, i, j, maat: B.maat, x: i + B.maat / 2, z: j + B.maat / 2, bouw: klaar ? 1 : 0, leven: klaar ? B.leven : 1, rij: [], punt: null, klok: 0 };
     this.gebouwen.set(g.id, g); this.tegels(g, (t) => { this.op[t] = B.plat ? -g.id : g.id; });
     this.pv.gebiedOud = true; this.bouwNr++; if (klaar) this.gebouwKlaar(g, true);
     // Wie op de bouwplaats staat, stapt opzij.
@@ -66,7 +71,7 @@ export class Spel {
     const B = BALANS.gebouwen[g.soort]; g.bouw = 1; g.leven = B.leven;
     if (B.plaatsen) this.spelers[g.speler].ruimte += B.plaatsen;
     if (g.soort === 'akker') g.rest = BALANS.bronnen.akker.aantal;
-    if (!stil) this.gebeurtenissen.push({ soort: 'klaar', g });
+    if (!stil) { this.spelers[g.speler].telling.gebouwd++; this.gebeurtenissen.push({ soort: 'klaar', g }); }
   }
 
   kanBetalen(s, k) { return Object.entries(k).every(([a, b]) => this.spelers[s].voorraad[a] >= b); }
@@ -74,12 +79,12 @@ export class Spel {
   betaal(s, k, terug = 1) { for (const [a, b] of Object.entries(k)) this.spelers[s].voorraad[a] -= b * terug; }
 
   // Mag een gebouw hier staan? Geeft per tegel goed of fout, plus een reden.
-  toets(soort, i, j) {
+  toets(soort, i, j, speler = 0) {
     const m = BALANS.gebouwen[soort].maat, N = this.N, uit = []; let ok = true, reden = '', lo = 1e9, hi = -1e9;
     for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) {
       const x = i + a, z = j + b, t = z * N + x, in_ = x >= 1 && z >= 1 && x < N - 1 && z < N - 1; let goed = in_;
       if (in_) {
-        const g = this.kaart.grond[t]; if (g === GROND.DIEP || g === GROND.ONDIEP) { goed = false; reden = reden || 'Niet in het water'; }
+        const g = this.kaart.grond[t]; if (this.mist && !this.spelers[speler].zicht[t]) { goed = false; reden = reden || 'Hier ben je nog niet geweest'; } else if (g === GROND.DIEP || g === GROND.ONDIEP) { goed = false; reden = reden || 'Niet in het water'; }
         else if (!this.kaart.vrij[t] || this.op[t]) { goed = false; reden = reden || 'Hier staat al iets'; }
         for (const [p, q] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const h = hoogteOpKaart(this.kaart, x + p, z + q); lo = Math.min(lo, h); hi = Math.max(hi, h); }
       } else reden = 'Buiten de kaart';
@@ -93,34 +98,38 @@ export class Spel {
   opdracht(o) {
     const s = o.speler ?? 0, wie = (o.wie || []).map((id) => this.eenheden.get(id)).filter((e) => e && e.speler === s);
     if (o.doe === 'loop') this.loopGroep(wie, o.x, o.z);
-    else if (o.doe === 'verzamel') for (const e of wie) this.geefVerzamel(e, o.doel);
-    else if (o.doe === 'bouw') for (const e of wie) this.geefTaak(e, { soort: 'bouw', doel: o.doel });
+    else if (o.doe === 'verzamel') for (const e of wie) { if (e.soort === 'dorpeling') this.geefVerzamel(e, o.doel); }
+    else if (o.doe === 'val') { const d = this.doelwit(o.doel); if (d && d.speler !== s && this.zietDing(s, d)) for (const e of wie) this.geefVal(e, d, { bevel: true, post: null }); }
+    else if (o.doe === 'opruk') this.loopGroep(wie, o.x, o.z, 'opruk');
+    else if (o.doe === 'geefOp') { if (!this.uitslag && this.spelers[1].actief) this.beslis(1 - s, 'opgegeven'); }
+    else if (o.doe === 'bouw') for (const e of wie) { if (e.soort === 'dorpeling') this.geefTaak(e, { soort: 'bouw', doel: o.doel }); }
     else if (o.doe === 'lever') for (const e of wie) if (e.lading) this.geefTaak(e, { soort: 'lever', doel: o.doel });
     else this.loopGroep([e], o.x ?? e.x, o.z ?? e.z);
     else if (o.doe === 'stop') for (const e of wie) { this.laatLos(e); e.taak = null; e.pad = null; }
     else if (o.doe === 'plaats') {
-      const B = BALANS.gebouwen[o.gebouw], t = this.toets(o.gebouw, o.i, o.j); if (!t.ok) return { fout: t.reden };
+      const B = BALANS.gebouwen[o.gebouw], t = this.toets(o.gebouw, o.i, o.j, s); if (!t.ok) return { fout: t.reden };
       const te = this.tekort(s, B.kosten); if (te.length) return { fout: 'Niet genoeg ' + te.join(' en ') };
       this.betaal(s, B.kosten); const g = this.zetGebouw(o.gebouw, s, o.i, o.j);
-      for (const e of wie) this.geefTaak(e, { soort: 'bouw', doel: g.id }); return { gebouw: g };
+      for (const e of wie) if (e.soort === 'dorpeling') this.geefTaak(e, { soort: 'bouw', doel: g.id }); return { gebouw: g };
     } else if (o.doe === 'train') {
-      const g = this.gebouwen.get(o.gebouw), B = BALANS.eenheden[o.soort]; if (!g || g.speler !== s || g.bouw < 1) return { fout: 'Dat kan hier niet' };
+      const g = this.gebouwen.get(o.gebouw), B = BALANS.eenheden[o.soort]; if (!g || g.speler !== s || g.bouw < 1 || !BALANS.gebouwen[g.soort].traint?.includes(o.soort)) return { fout: 'Dat kan hier niet' };
       if (g.rij.length >= BALANS.wachtrij) return { fout: 'De wachtrij is vol' };
       const te = this.tekort(s, B.kosten); if (te.length) return { fout: 'Niet genoeg ' + te.join(' en ') };
       this.betaal(s, B.kosten); g.rij.push({ soort: o.soort, rest: B.tijd });
     } else if (o.doe === 'annuleer') {
       const g = this.gebouwen.get(o.gebouw), q = g?.rij.splice(o.plek, 1)[0]; if (q) this.betaal(s, BALANS.eenheden[q.soort].kosten, -1);
     } else if (o.doe === 'punt') { const g = this.gebouwen.get(o.gebouw); if (g) g.punt = { x: o.x, z: o.z, doel: o.doel ?? null }; }
-    else if (o.doe === 'sloop') { const g = this.gebouwen.get(o.gebouw); if (g && g.bouw < 1) { this.betaal(s, BALANS.gebouwen[g.soort].kosten, -1); this.haalWeg(g); } }
+    else if (o.doe === 'sloop') { const g = this.gebouwen.get(o.gebouw); if (g && g.speler === s) { if (g.bouw < 1) this.betaal(s, BALANS.gebouwen[g.soort].kosten, -1); this.haalWeg(g, g.bouw >= 1); } }
     return {};
   }
-  haalWeg(g) {
-    this.tegels(g, (t) => { this.op[t] = 0; }); this.gebouwen.delete(g.id); this.pv.gebiedOud = true; this.gebeurtenissen.push({ soort: 'weg', g });
-    for (const e of this.eenheden.values()) if (e.taak?.doel === g.id) { this.laatLos(e); e.taak = null; e.pad = null; }
+  haalWeg(g, ingestort = false) {
+    this.tegels(g, (t) => { this.op[t] = 0; }); this.gebouwen.delete(g.id); this.pv.gebiedOud = true; this.gebeurtenissen.push({ soort: 'weg', g, ingestort });
+    if (g.bouw >= 1) this.spelers[g.speler].ruimte -= BALANS.gebouwen[g.soort].plaatsen || 0;
+    for (const e of this.eenheden.values()) if (e.taak?.doel === g.id && e.taak.soort !== 'val') { this.laatLos(e); e.taak = null; e.pad = null; }
   }
 
   // Een groep krijgt losse plekken rond het doel, in een spiraal van vrije tegels.
-  loopGroep(wie, x, z) {
+  loopGroep(wie, x, z, soort = 'loop') {
     if (!wie.length) return; const begin = this.dichtsteVrij(x, z, 40); if (begin < 0) return;
     const N = this.N, plekken = wie.length === 1 && this.vrij(tegelVan(this.kaart, x, z)) ? [[x, z]] : [];
     const rij = [begin], gezien = new Set(rij);
@@ -131,7 +140,7 @@ export class Spel {
     const over = [...wie];
     for (const [px, pz] of plekken) { // dichtstbijzijnde eenheid eerst
       if (!over.length) break; let b = 0; over.forEach((e, k) => { if (Math.hypot(e.x - px, e.z - pz) < Math.hypot(over[b].x - px, over[b].z - pz)) b = k; });
-      const e = over.splice(b, 1)[0]; this.geefTaak(e, { soort: 'loop', x: px, z: pz });
+      const e = over.splice(b, 1)[0]; this.geefTaak(e, { soort, x: px, z: pz });
     }
   }
   geefTaak(e, taak) { this.laatLos(e); e.taak = { fase: 'heen', ...taak }; e.pad = null; e.werk = null; e.wacht = 0; }
@@ -196,20 +205,22 @@ export class Spel {
 
   // ---------- Tik ----------
   stap() {
-    this.tik++;
+    this.tik++; if (this.mist || this.ai) { if (this.tik % BALANS.verkenElke === 0) this.werkZichtBij(); }
+    if (this.ai && !this.uitslag) this.ai.stap();
     for (const b of this.bronnen.values()) if (b.levend) this.schaapStap(b);
     for (const e of this.eenheden.values()) { e.px = e.x; e.pz = e.z; this.eenheidStap(e); }
     if (this.tik % 2 === 0) this.duwUitElkaar();
-    for (const g of this.gebouwen.values()) if (g.rij.length && g.bouw >= 1) this.trainStap(g);
+    for (const g of this.gebouwen.values()) { if (g.rij.length && g.bouw >= 1) this.trainStap(g); this.gebouwVal(g); }
+    this.pijlStap(); if (this.tik % 20 === 0) this.toetsEinde();
   }
   trainStap(g) {
     const q = g.rij[0], B = BALANS.eenheden[q.soort], s = this.spelers[g.speler]; g.wacht = false;
     if (q.rest > 0) { q.rest -= DT; return; }
     if (s.bevolking + B.plaats > Math.min(s.ruimte, BALANS.begin.maxBevolking)) { if (!g.gemeld) { this.meldingen.push({ speler: g.speler, tekst: 'Bouw een huis: er is geen woonruimte' }); g.gemeld = true; } g.wacht = true; return; }
     const doel = g.punt || { x: g.x, z: g.j + g.maat + 1.2 }, t = this.randTegel(g, doel.x, doel.z); if (t < 0) return;
-    g.rij.shift(); g.gemeld = false; const e = this.zetEenheid(q.soort, g.speler, t % this.N + 0.5, ((t / this.N) | 0) + 0.5);
+    g.rij.shift(); g.gemeld = false; this.spelers[g.speler].telling.getraind++; const e = this.zetEenheid(q.soort, g.speler, t % this.N + 0.5, ((t / this.N) | 0) + 0.5);
     this.gebeurtenissen.push({ soort: 'getraind', e });
-    if (g.punt?.doel != null && this.bron(g.punt.doel)) this.geefVerzamel(e, g.punt.doel); else if (g.punt) this.loopGroep([e], g.punt.x, g.punt.z);
+    if (g.punt?.doel != null && e.soort === 'dorpeling' && this.bron(g.punt.doel)) this.geefVerzamel(e, g.punt.doel); else if (g.punt) this.loopGroep([e], g.punt.x, g.punt.z);
     else this.geefTaak(e, { soort: 'loop', x: e.x + (this.rng() - 0.5) * 1.6, z: e.z + this.rng() * 1.2 });
   }
   randTegel(g, x, z) {
@@ -218,12 +229,14 @@ export class Spel {
   }
 
   eenheidStap(e) {
-    const k = e.taak; e.anim += DT; if (!k) { e.stil += DT; e.werk = null; return; } e.stil = 0;
+    const k = e.taak; e.anim += DT; if (!k) { e.stil += DT; e.werk = null; this.letOp(e); return; } e.stil = 0;
     if (e.wacht > 0) { e.wacht -= DT; return; }
     if (k.soort === 'loop') {
       if (k.fase === 'heen') { const t = tegelVan(this.kaart, k.x, k.z), d = this.vrij(t) ? t : this.dichtsteVrij(k.x, k.z); if (d < 0) { e.taak = null; return; } this.zoekPad(e, d, d === t ? k.x : undefined, k.z); k.fase = 'loopt'; }
       if (this.loop(e)) { e.taak = null; e.pad = null; } return;
     }
+    if (k.soort === 'val') return this.valStap(e, k);
+    if (k.soort === 'opruk') return this.oprukStap(e, k);
     if (k.soort === 'bouw') return this.bouwStap(e, k);
     if (k.soort === 'lever') { if (this.brengWeg(e, k, this.gebouwen.get(k.doel))) e.taak = null; return; }
     if (k.soort === 'verzamel') return this.verzamelStap(e, k);
@@ -231,15 +244,20 @@ export class Spel {
 
   bouwStap(e, k) {
     const g = this.gebouwen.get(k.doel);
-    if (!g || g.bouw >= 1) return this.naBouw(e, g);
-    const B = BALANS.gebouwen[g.soort];
+    const B = g && BALANS.gebouwen[g.soort]; if (!g || (g.bouw >= 1 && g.leven >= B.leven)) return this.naBouw(e, g);
     if (k.fase === 'heen') { const ok = B.plat ? this.naarAkker(e, g) : this.naarRand(e, g.x, g.z, g.maat); if (!ok) { e.taak = null; this.laatLos(e); return; } k.fase = 'loopt'; }
     if (k.fase === 'loopt') { if (!this.loop(e)) return; k.fase = 'werk'; }
     this.draai(e, Math.atan2(g.x - e.x, g.z - e.z), 0.25); e.werk = 'bouw';
+    if (g.bouw >= 1) return this.herstel(e, g, B);
     if (g.bouwTik !== this.tik) { g.bouwTik = this.tik; g.bouwers = 0; }
     const deel = DT / B.tijd * (g.bouwers++ ? BALANS.extraBouwer : 1);
     g.bouw = Math.min(1, g.bouw + deel); g.leven = Math.min(B.leven, g.leven + deel * B.leven);
     if (g.bouw >= 1) { this.gebouwKlaar(g); this.naBouw(e, g); }
+  }
+  // Herstellen kost een deel van de bouwprijs, naar rato van de schade.
+  herstel(e, g, B) {
+    const d = DT / B.tijd * 0.8, S = this.spelers[e.speler].voorraad; for (const [k, n] of Object.entries(B.kosten)) { g.schuld = g.schuld || {}; g.schuld[k] = (g.schuld[k] || 0) + n * d * BALANS.reparatie; if (g.schuld[k] >= 1) { if (S[k] < 1) { if (!g.gemeld) { g.gemeld = true; this.meldingen.push({ speler: e.speler, tekst: `Niet genoeg ${k} om te herstellen` }); } this.laatLos(e); e.taak = null; return; } S[k] -= 1; g.schuld[k] -= 1; } }
+    g.gemeld = false; g.leven = Math.min(B.leven, g.leven + d * B.leven);
   }
   // Na het bouwen gaat een dorpeling uit zichzelf nuttig verder.
   naBouw(e, g) {
@@ -247,7 +265,7 @@ export class Spel {
     if (g.soort === 'akker' && !this.boerVan(g)) return this.geefVerzamel(e, 'a' + g.id);
     let b = null, bd = 12; for (const q of this.gebouwen.values()) if (q.bouw < 1 && q.speler === e.speler) { const d = Math.hypot(q.x - e.x, q.z - e.z); if (d < bd) { bd = d; b = q; } }
     if (b) return this.geefTaak(e, { soort: 'bouw', doel: b.id });
-    const w = B.werkt && { hout: ['boom'], voedsel: ['bes', 'schaap'], mijn: ['zilver', 'steen'] }[B.werkt];
+    const w = B.werkt && { hout: ['boom'], voedsel: ['bes', 'schaap'], mijn: ['goud', 'steen'] }[B.werkt];
     if (w) { const r = this.dichtsteBron(e, w, g.x, g.z, 9); if (r != null) this.geefVerzamel(e, r); }
   }
   boerVan(g) { for (const e of this.eenheden.values()) if (e.taak?.soort === 'verzamel' && e.taak.doel === 'a' + g.id) return e; return null; }
@@ -329,7 +347,7 @@ export class Spel {
     const vak = new Map(); for (const e of this.eenheden.values()) { const s = Math.floor(e.x) + Math.floor(e.z) * this.N; if (!vak.has(s)) vak.set(s, []); vak.get(s).push(e); }
     for (const e of this.eenheden.values()) {
       if (e.pad && e.pad.length) continue; const i = Math.floor(e.x), j = Math.floor(e.z); let dx = 0, dz = 0;
-      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) for (const o of vak.get(i + a + (j + b) * this.N) || []) { if (o === e || (o.pad && o.pad.length)) continue; let x = e.x - o.x, z = e.z - o.z, d = Math.hypot(x, z); if (d > 0.46) continue; if (d < 0.01) { x = Math.cos(e.id); z = Math.sin(e.id); d = 1; } dx += x / d * 0.02; dz += z / d * 0.02; }
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) for (const o of vak.get(i + a + (j + b) * this.N) || []) { if (o === e || (o.pad && o.pad.length)) continue; let x = e.x - o.x, z = e.z - o.z, d = Math.hypot(x, z); if (d > 0.52) continue; if (d < 0.01) { x = Math.cos(e.id); z = Math.sin(e.id); d = 1; } dx += x / d * 0.02; dz += z / d * 0.02; }
       if (dx || dz) { const nx = e.x + dx, nz = e.z + dz; if (this.vrij(tegelVan(this.kaart, nx, nz))) { e.x = nx; e.z = nz; } }
     }
   }
@@ -343,17 +361,28 @@ export class Spel {
 
   // ---------- Opslaan en laden ----------
   bewaar() {
+    this.werkZichtBij();
     const bomen = []; this.boomHout.forEach((h, n) => { if (h < BALANS.bronnen.boom.aantal) bomen.push([n, +h.toFixed(2)]); });
     const kaal = (m) => [...m.values()].map((o) => { const { pad, plek, padNr, ...r } = o; return r; });
-    return JSON.stringify({ v: 1, kiem: this.kiem, tegels: this.N, tik: this.tik, volgId: this.volgId, zaad: this.zaad, spelers: this.spelers, eenheden: kaal(this.eenheden), gebouwen: kaal(this.gebouwen), bronnen: kaal(this.bronnen), bomen });
+    const spelers = this.spelers.map((s) => ({ ...s, zicht: pakIn(s.zicht) }));
+    return JSON.stringify({ v: 2, niveau: this.niveau, mist: this.mist, uitslag: this.uitslag, pijlen: this.pijlen, ai: this.ai?.g, kiem: this.kiem, tegels: this.N, tik: this.tik, volgId: this.volgId, zaad: this.zaad, spelers, eenheden: kaal(this.eenheden), gebouwen: kaal(this.gebouwen), bronnen: kaal(this.bronnen), bomen });
   }
   static laad(tekst) {
-    const d = JSON.parse(tekst); if (d.v !== 1) throw new Error('Onbekende opslag'); const s = new Spel({ kiem: d.kiem, tegels: d.tegels, leeg: true });
-    Object.assign(s, { tik: d.tik, volgId: d.volgId, zaad: d.zaad, spelers: d.spelers });
+    let d = JSON.parse(tekst); if (d.v === 1) d = vanV1(tekst); if (d.v !== 2) throw new Error('Onbekende opslag');
+    const s = new Spel({ kiem: d.kiem, tegels: d.tegels, leeg: true, tegenstander: d.niveau, mist: d.mist });
+    d.spelers.forEach((p) => { p.zicht = p.zicht ? pakUit(p.zicht, d.tegels * d.tegels) : new Uint8Array(d.tegels * d.tegels); });
+    Object.assign(s, { tik: d.tik, volgId: d.volgId, zaad: d.zaad, spelers: d.spelers, uitslag: d.uitslag || null, pijlen: d.pijlen || [] }); if (s.ai && d.ai) s.ai.g = d.ai;
     for (const b of d.bronnen) { s.bronnen.set(b.id, b); if (b.soort !== 'schaap') s.op[tegelVan(s.kaart, b.x, b.z)] = b.id; }
     for (const g of d.gebouwen) { s.gebouwen.set(g.id, g); s.tegels(g, (t) => { s.op[t] = BALANS.gebouwen[g.soort].plat ? -g.id : g.id; }); }
     for (const [n, h] of d.bomen) { s.boomHout[n] = h; if (h <= 0) { const b = s.kaart.bomen[n], t = tegelVan(s.kaart, b.x, b.z); s.kaart.vrij[t] = 1; s.kaart.boomOp[t] = -1; } }
     for (const e of d.eenheden) { e.pad = null; if (e.taak) { if (e.taak.fase !== 'terug') e.taak.fase = 'heen'; } s.eenheden.set(e.id, e); }
-    return s;
+    s.werkZichtBij(); return s;
   }
 }
+Object.assign(Spel.prototype, gevecht);
+
+// Verkend gebied als reeks lengtes: afwisselend onbekend en bekend.
+function pakIn(z) { const u = []; let v = 0, n = 0; for (const q of z) { const b = q ? 1 : 0; if (b === v) n++; else { u.push(n); v = b; n = 1; } } u.push(n); return u; }
+function pakUit(u, n) { const z = new Uint8Array(n); let p = 0; u.forEach((l, i) => { if (i % 2) z.fill(1, p, p + l); p += l; }); return z; }
+// Dorpen uit versie 0.2: zilver heet nu goud, en er was nog geen tegenstander of nevel.
+function vanV1(tekst) { const d = JSON.parse(tekst.replaceAll('zilver', 'goud')); d.v = 2; d.mist = false; d.niveau = null; for (const p of d.spelers) p.telling = maakTelling(); for (const e of d.eenheden) e.klok = 0; for (const g of d.gebouwen) g.klok = 0; return d; }
