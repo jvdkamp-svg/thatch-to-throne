@@ -26,7 +26,7 @@ Een muur trek je met één vinger als een lijn. Een poort zet je in je eigen muu
 - **Voedsel:** bessen, jacht, visserij, schapen en akkers.
 - **Hout:** bossen, die echt verdwijnen als je kapt.
 - **Steen:** groeven, voor muren, torens en burchten.
-- **Goud:** mijnen, later ook handel en de kathedraal.
+- **Goud:** aders, en later de markt, die voedsel, hout en steen tegen goud ruilt. De prijs is voor iedereen gelijk, zakt bij verkoop, stijgt bij aankoop en herstelt langzaam (`markt` in het balansbestand).
 
 Inleveren kan bij het Hof (je hoofdgebouw) en bij kleine inleverpunten zoals houtloods, molen en mijnhut. Huizen bepalen hoeveel mensen je kunt hebben.
 
@@ -61,7 +61,7 @@ De vier niveaus spelen met dezelfde regels en grondstoffen. Ze verschillen in te
 
 ## Winnen
 
-Je wint door elke vijand zijn Hof en leger te ontnemen, of door een kathedraal te bouwen en die tien minuten te houden.
+Je wint door elke vijand zijn Hof en leger te ontnemen, of door een kathedraal te bouwen en die tien minuten te houden. Een rijk zonder mensen en zonder voedsel om er een te trainen, is ook verslagen.
 
 ## Bediening
 
@@ -71,6 +71,10 @@ Je wint door elke vijand zijn Hof en leger te ontnemen, of door een kathedraal t
 - De knop met lijntjes en een plus zet opdrachten achter elkaar. Boven de balk staan tot vier vaste groepen: tik kiest, nog een tik gaat erheen, vasthouden vervangt.
 - Formaties (linie, blok, verspreid, los) staan in `src/sim/formatie.js`, houdingen en afstanden in het balansbestand.
 - Opslag: 'Automatisch' loopt mee, 'Vorig spel' vangt het spel daarvoor op, en er zijn vijf eigen plekken.
+
+## Uitleg
+
+Bij het eerste spel staat bovenin een kaartje met tien korte stappen; het ziet zelf wanneer een stap gelukt is. Het is weg te tikken en terug te halen. De naslag staat in het hoofdmenu en het spelmenu (`src/ui/uitleg.js`) en haalt zijn getallen uit het balansbestand.
 
 ## Geluid en muziek
 
@@ -89,6 +93,6 @@ Je wint door elke vijand zijn Hof en leger te ontnemen, of door een kathedraal t
 
 ## Stand van zaken
 
-Versie 0.8.0 (fase 6): vijf kaarttypes met water, schepen en overzetten, zes volken, tot drie computers op vier niveaus, vrede en bondgenoten. Fase 7 is de afronding: balans na lange potjes, prestaties op de grootste kaart en een korte uitleg in het spel.
+Versie 1.0.0 (fase 7): markt, eerste stappen en naslag in het spel, volken en niveaus opnieuw afgesteld, sneller rekenen op grote kaarten. `node test/uur.mjs` speelt een uur op de grootste kaart in de echte app.
 
 Dit zijn startkeuzes. Namen, getallen en aantallen kunnen per fase nog schuiven.

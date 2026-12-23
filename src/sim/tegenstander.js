@@ -11,7 +11,7 @@ export class Tegenstander {
     const s = this.spel; if (s.spelers[this.nr].uit) return; s.wiens = this.nr; s.vaar = false; if (s.uitslag || s.tik % Math.round(this.B.denk * BALANS.tikkenPerSeconde)) return;
     const w = this.mijn(s.eenheden), geb = this.mijn(s.gebouwen), hof = geb.find((g) => g.soort === 'hof' && g.bouw >= 1), P = s.spelers[this.nr], tijd = s.tik / BALANS.tikkenPerSeconde;
     const dorp = w.filter((e) => e.soort === 'dorpeling'), leger = w.filter((e) => BALANS.eenheden[e.soort].leger), midden = hof || geb.find((g) => g.soort !== 'akker') || s.kaart.starts[this.nr];
-    this.spaart = null; this.wil = null; if (hof) this.groei(dorp, geb, hof, P, tijd); if (tijd - (this.g.eco ?? -9) >= 1.45) { this.g.eco = tijd; this.economie(dorp, geb, midden, P, tijd); } this.onderzoek(geb, P, tijd); this.training(dorp, leger, geb, hof, P, tijd); this.krijg(leger.filter((e) => !s.vaart(e)), geb, midden, tijd, dorp); this.zee(w, geb, midden, P, tijd); if (s.spelers.length > 2 && !s.vasteTeams) this.praat(tijd);
+    this.spaart = null; this.wil = null; if (hof) this.groei(dorp, geb, hof, P, tijd); if (tijd - (this.g.eco ?? -9) >= 1.45) { this.g.eco = tijd; this.economie(dorp, geb, midden, P, tijd); } this.handel(P, tijd); this.onderzoek(geb, P, tijd); this.training(dorp, leger, geb, hof, P, tijd); this.krijg(leger.filter((e) => !s.vaart(e)), geb, midden, tijd, dorp); this.zee(w, geb, midden, P, tijd); if (s.spelers.length > 2 && !s.vasteTeams) this.praat(tijd);
   }
 
   // Naar het volgende tijdperk: eerst de nodige gebouwen, dan sparen, dan beginnen.
@@ -51,7 +51,7 @@ export class Tegenstander {
     const opgesloten = dorp.filter((e) => !e.taak && e.stil > 25 && gebied(e) !== this.thuis); if (opgesloten.length) { const e = opgesloten[0], h = geb.filter((g) => g.soort !== 'hof' && g.soort !== 'akker').sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z))[0]; if (h && Math.hypot(h.x - e.x, h.z - e.z) < 6) { this.doe({ doe: 'sloop', gebouw: h.id }); return; } }
     const doel = tijd < 150 ? (B.eco ? { voedsel: 0.62, hout: 0.38, goud: 0, steen: 0 } : { voedsel: 0.55, hout: 0.45, goud: 0, steen: 0 }) : B.eco && tijd < 460 && P.tijdperk < 1 ? { voedsel: 0.58, hout: 0.33, goud: 0.06, steen: 0.03 } : P.tijdperk < 1 ? { voedsel: 0.46, hout: 0.32, goud: 0.17, steen: B.torens ? 0.05 : 0.02 } : { voedsel: 0.4, hout: 0.32, goud: 0.21, steen: B.torens ? 0.07 : 0.03 };
     if (BALANS.kaarttypes[s.kaart.soort]?.zee) { nu.voedsel += (this.g.vissers || 0) * 1.3; if (v.hout < 150) doel.hout *= 1.5; } // schepen vragen veel hout, vissers zorgen voor eten
-    for (const k of Object.keys(doel)) if (v[k] > 450) doel[k] *= 0.4; // genoeg op voorraad: liever iets anders halen
+    for (const k of Object.keys(doel)) if (v[k] > 450) doel[k] *= v[k] > 1400 ? 0.02 : v[k] > 800 ? 0.15 : 0.4; // genoeg op voorraad: liever iets anders halen
     const nood = () => Object.keys(doel).filter((k) => doel[k]).sort((a, b) => nu[a] / doel[a] - nu[b] / doel[b])[0];
     // Onaf werk eerst: wat begonnen is, wordt afgebouwd of hersteld.
     const vrij = dorp.filter((e) => !e.taak), dichtbij = (x, z) => [...dorp].filter((e) => e.taak?.soort !== 'bouw' && e.taak?.soort !== 'val').sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
@@ -65,12 +65,13 @@ export class Tegenstander {
       const bij = (g, k, r) => { const e = dichtbij(hof.x, hof.z)[0]; if (!e) return false; const ref = this.bron(e, k, hof.x, hof.z, r), b = ref != null && s.bron(ref); if (!b || geb.some((q) => (q.soort === g || q.soort === 'hof') && Math.hypot(q.x - b.x, q.z - b.z) < 6)) return false; return this.bouw(g, b.x, b.z, 1.5, w(b.x, b.z), 5); };
       if (B.hoven && !this.legerKlein(tijd) && n >= (B.hofVanaf || 28) + (tel('hof') - 1) * 8 && tel('hof') < B.hoven && this.over(s.kostG(this.nr, 'hof')) && this.bouw('hof', hof.x + (s.N / 2 - hof.x) * -0.1, hof.z + (s.N / 2 - hof.z) * -0.1, 8, w(hof.x, hof.z, 4), 24)) return;
       if (n >= 6 && tel('houtloods') < 1 + n / 16 && bij('houtloods', ['boom'], 26)) return;
-      if (n >= 9 && tijd > 140 && tel('mijnhut') < 2 && bij('mijnhut', ['goud'], 26)) return;
+      if (n >= 9 && tijd > 140 && tel('mijnhut') < 2 + P.tijdperk && bij('mijnhut', ['goud'], 26 + P.tijdperk * 14)) return;
       if (n >= 9 && !tel('molen') && bij('molen', ['bes'], 22)) return;
       if (n >= 9 && !kz && tijd > (B.legerVanaf || 0) - 60 && this.bouw('kazerne', hof.x, hof.z, 6, w(hof.x, hof.z, 2))) return;
       if (n >= 13 && kz && !sb && tijd > 240 && this.bouw('schietbaan', hof.x, hof.z, 6, w(hof.x, hof.z, 2))) return;
       if (this.wil && this.bouw(this.wil, hof.x, hof.z, 6, w(hof.x, hof.z, 3), 22)) return;
       if (B.eco && this.legerKlein(tijd)) return this.verdeel(dorp, vrij, nood, nu, doel, soort, hof, v); // eerst soldaten, dan pas nieuwe luxe
+      if (P.tijdperk >= 1 && !tel('markt') && v.hout > 260 && (v.goud < 120 || tijd > 900) && this.bouw('markt', hof.x, hof.z, 6, w(hof.x, hof.z, 2), 22)) return;
       const nieuw = (k, m = 6, bw = 2) => P.tijdperk >= (BALANS.gebouwen[k].tijdperk || 0) && !tel(k) && this.over(s.kostG(this.nr, k)) && this.bouw(k, hof.x, hof.z, m, w(hof.x, hof.z, bw), 22);
       if (nieuw('smederij') || nieuw('stal') || nieuw('werkplaats') || (B.torens && (nieuw('burcht', 7, 4) || (P.tijdperk >= 3 && nieuw('kathedraal', 7, 6))))) return;
       if (tel('toren') < B.torens && tijd > 420 && v.hout > 200 && this.bouw('toren', hof.x + (s.N / 2 - hof.x) * 0.12, hof.z + (s.N / 2 - hof.z) * 0.12, 3, w(hof.x, hof.z, 2))) return;
@@ -81,13 +82,20 @@ export class Tegenstander {
   // Wie niets doet krijgt werk; wat te weinig handen heeft gaat voor.
   verdeel(dorp, vrij, nood, nu, doel, soort, hof, v) {
     const werk = (e, k) => {
-      let r = k === 'voedsel' ? this.bron(e, ['bes', 'schaap'], hof.x, hof.z, 19) ?? this.bron(e, ['akker'], hof.x, hof.z, 24) : this.bron(e, [k === 'hout' ? 'boom' : k], hof.x, hof.z, 30);
-      if (k === 'voedsel' && r == null) { if (v.hout >= 50 && this.bouw('akker', hof.x, hof.z, 3.5, [e.id], 13)) { nu.voedsel++; return; } if (v.hout < 50) r = this.bron(e, ['boom'], hof.x, hof.z, 30); }
+      let r = k === 'voedsel' ? this.bron(e, ['bes', 'schaap'], hof.x, hof.z, 19) ?? this.bron(e, ['akker'], hof.x, hof.z, 24) : this.bron(e, [k === 'hout' ? 'boom' : k], hof.x, hof.z, 30 + (k === 'hout' ? 0 : this.spel.spelers[this.nr].tijdperk * 14));
+      if (k === 'voedsel' && r == null) { if (v.hout >= 50 && this.bouw('akker', hof.x, hof.z, 3.5, [e.id], 13 + this.spel.spelers[this.nr].tijdperk * 3)) { nu.voedsel++; return; } if (v.hout < 50) r = this.bron(e, ['boom'], hof.x, hof.z, 30); }
       r ??= this.bron(e, ['boom'], hof.x, hof.z, 40) ?? this.bron(e, ['bes', 'schaap', 'goud', 'steen'], e.x, e.z, 60); if (r != null) { this.doe({ doe: 'verzamel', wie: [e.id], doel: r }); nu[k]++; }
     };
     for (const e of vrij) werk(e, nood());
     // Af en toe wisselt een dorpeling van werk om in balans te blijven.
     if (!vrij.length && dorp.length > 6) { const op = Object.keys(doel).sort((a, b) => nu[b] / (doel[b] || 0.001) - nu[a] / (doel[a] || 0.001))[0], k = nood(); if (nu[op] - doel[op] * dorp.length > 1.5 && k !== op) { const e = dorp.find((q) => q.taak?.soort === 'verzamel' && soort[q.taak.bij] === op && !q.lading); if (e) { nu[op]--; werk(e, k); } } }
+  }
+
+  // Op de markt: wat over is gaat weg voor goud, en met veel goud komt er eten.
+  handel(P, tijd) {
+    if (tijd - (this.g.ruil || 0) < 2.5 || !this.spel.heeftMarkt(this.nr)) return; const v = P.voorraad, prijs = (k) => this.spel.marktPrijs(k); this.g.ruil = tijd;
+    if (v.goud < 400) for (const [k, over] of [['hout', 550], ['steen', 700], ['voedsel', 1100]]) if (v[k] > over && prijs(k).verkoop >= 22) { this.doe({ doe: 'ruil', stof: k }); return; }
+    if (v.voedsel < 120 && v.goud > 420 && prijs('voedsel').koop < 220) this.doe({ doe: 'ruil', stof: 'voedsel', koop: true }); else if (v.hout < 60 && v.goud > 420 && prijs('hout').koop < 220) this.doe({ doe: 'ruil', stof: 'hout', koop: true });
   }
 
   training(dorp, leger, geb, hof, P, tijd) {
@@ -112,8 +120,8 @@ export class Tegenstander {
     // Verdedigen gaat voor: vijanden dicht bij eigen gebouwen.
     let v = null; for (const e of s.eenheden.values()) if (s.vijand(this.nr, e.speler) && !s.vaart(e) && s.ziet(this.nr, e.x, e.z) === 2 && geb.some((g) => Math.hypot(g.x - e.x, g.z - e.z) < 9)) { if (!v || BALANS.eenheden[e.soort].leger) v = e; }
     if (v) { M.nood = tijd; for (const e of leger) if (!e.taak || (e.taak.soort === 'opruk' && Math.hypot(e.x - hof.x, e.z - hof.z) < 25) || e.taak.soort === 'loop') this.doe({ doe: 'opruk', wie: [e.id], x: v.x, z: v.z }); if (leger.length < 3 && dorp.length > 4) for (const e of dorp.filter((q) => q.taak?.soort !== 'val' && Math.hypot(q.x - v.x, q.z - v.z) < 7).slice(0, 5)) this.doe({ doe: 'val', wie: [e.id], doel: v.id }); return; }
-    const thuis = leger.filter((e) => !e.taak), kerk = [...s.gebouwen.values()].some((g) => s.vijand(this.nr, g.speler) && g.sinds !== undefined), nodig = kerk ? 6 : Math.min(B.golf + M.golf * B.groei, B.legerMax - 6);
-    if (tijd >= B.eersteAanval && tijd - M.laatste >= (kerk ? 60 : B.pauze) && thuis.length >= nodig) { const d = this.doelwit(hof); if (!d) return; if (!this.teVoet(hof, d)) { this.landing(thuis, d, tijd); return; } M.golf++; M.laatste = tijd; const f = Math.max(0.4, 1 - 20 / Math.hypot(d.x - hof.x, d.z - hof.z)), t = s.dichtsteVrij(hof.x + (d.x - hof.x) * f, hof.z + (d.z - hof.z) * f, 30);
+    const thuis = leger.filter((e) => !e.taak), kerk = [...s.gebouwen.values()].some((g) => s.vijand(this.nr, g.speler) && g.sinds !== undefined), overwicht = tijd > 1200 && this.kracht(this.nr) > 2.4 * Math.max(1, ...s.andere(this.nr).filter((p) => s.vijand(this.nr, p)).map((p) => this.kracht(p))), nodig = kerk ? 6 : Math.min(B.golf + M.golf * B.groei, B.legerMax - 6) * (overwicht ? 0.6 : 1); // wie ver voorstaat, maakt het af
+    if (tijd >= B.eersteAanval && tijd - M.laatste >= (kerk ? 60 : B.pauze * (overwicht ? 0.55 : 1)) && thuis.length >= nodig) { const d = this.doelwit(hof); if (!d) return; if (!this.teVoet(hof, d)) { this.landing(thuis, d, tijd); return; } M.golf++; M.laatste = tijd; const f = Math.max(0.4, 1 - 20 / Math.hypot(d.x - hof.x, d.z - hof.z)), t = s.dichtsteVrij(hof.x + (d.x - hof.x) * f, hof.z + (d.z - hof.z) * f, 30);
       // Eerst samenkomen op enige afstand, dan samen aanvallen.
       M.mars = { x: t % s.N + 0.5, z: ((t / s.N) | 0) + 0.5, wie: thuis.map((e) => e.id), tot: tijd + (thuis.some((e) => BALANS.eenheden[e.soort].groep === 'beleg') ? 110 : 75), dx: d.x, dz: d.z }; this.doe({ doe: 'opruk', wie: M.mars.wie, x: M.mars.x, z: M.mars.z }); return; }
     if (M.mars) { const w = leger.filter((e) => M.mars.wie.includes(e.id)), er = w.filter((e) => Math.hypot(e.x - M.mars.x, e.z - M.mars.z) < 5); if (!w.length) M.mars = null; else if (er.length >= w.length * 0.85 || tijd > M.mars.tot) { this.doe({ doe: 'opruk', wie: w.map((e) => e.id), x: M.mars.dx, z: M.mars.dz }); M.mars = null; } return; }

@@ -7,7 +7,7 @@ export const BALANS = {
   // nodig: zoveel verschillende gebouwen uit de lijst moeten er staan voordat het volgende tijdperk kan beginnen.
   tijdperken: [
     { id: 'hoeve', naam: 'Hoevetijd', jaar: 800, gebouw: 1 },
-    { id: 'burcht', naam: 'Burchttijd', jaar: 1000, gebouw: 1.15, kosten: { voedsel: 400 }, tijd: 60, nodig: { aantal: 2, uit: ['houtloods', 'molen', 'mijnhut', 'kazerne', 'schietbaan'] }, tekst: 'Ruiters, smederij, palissade en burcht.' },
+    { id: 'burcht', naam: 'Burchttijd', jaar: 1000, gebouw: 1.15, kosten: { voedsel: 400 }, tijd: 60, nodig: { aantal: 2, uit: ['houtloods', 'molen', 'mijnhut', 'kazerne', 'schietbaan'] }, tekst: 'Ruiters, smederij, markt, palissade en burcht.' },
     { id: 'steden', naam: 'Stedentijd', jaar: 1200, gebouw: 1.3, kosten: { voedsel: 700, goud: 250 }, tijd: 80, nodig: { aantal: 2, uit: ['stal', 'smederij', 'burcht'] }, tekst: 'Ridders, kruisbogen, belegeringswapens en stadsmuren.' },
     { id: 'hertogen', naam: 'Hertogentijd', jaar: 1400, gebouw: 1.5, kosten: { voedsel: 1000, goud: 600 }, tijd: 100, nodig: { aantal: 2, uit: ['werkplaats', 'burcht', 'smederij', 'stal'] }, tekst: 'Keurtroepen, bombarde en de kathedraal.' },
   ],
@@ -151,6 +151,8 @@ export const BALANS = {
   gebouwPantser: { slag: 1, pijl: 4 },
   vaarwater: 150,              // zoveel tegels diep water moet er aan een haven liggen
   instapAfstand: 2.6,          // zo dichtbij moet een schip liggen om in te stappen
+  // Ruilen op de markt, telkens een partij tegen goud. marge: verschil tussen kopen en verkopen; stap: zoveel schuift de prijs per ruil; herstel in seconden per punt.
+  markt: { prijs: { voedsel: 100, hout: 100, steen: 130 }, partij: 100, marge: 0.3, stap: 3, laagst: 25, hoogst: 400, herstel: 5 },
   schenkkosten: 0.2,           // dit deel gaat onderweg verloren als je iets weggeeft
   gebouwZicht: 8,
   reparatie: 0.5,              // volledig herstel kost dit deel van de bouwprijs
@@ -184,6 +186,7 @@ export const BALANS = {
     schietbaan: { naam: 'Schietbaan', kosten: { hout: 150 }, tijd: 32, leven: 650, maat: 3, traint: ['boogschutter'], uitleg: 'Traint boogschutters.' },
     haven: { naam: 'Haven', kosten: { hout: 140 }, tijd: 34, leven: 750, maat: 3, water: true, inlever: ['voedsel'], traint: ['vissersboot', 'veerschip', 'kogge', 'brander', 'kanonkogge'], uitleg: 'Zet hem in het water tegen de kant. Bouwt schepen en neemt vis in ontvangst.' },
     toren: { naam: 'Wachttoren', kosten: { hout: 60, steen: 100 }, tijd: 40, leven: 550, maat: 2, zicht: 11, val: { schade: 6, bereik: 8, tempo: 1.5, pijl: true, bonus: { schip: 7 } }, uitleg: 'Schiet op vijanden en ziet ver.' },
+    markt: { naam: 'Markt', tijdperk: 1, kosten: { hout: 140 }, tijd: 34, leven: 600, maat: 3, uitleg: 'Ruilt voedsel, hout en steen tegen goud, en andersom. Handig als de mijnen leeg raken.' },
     stal: { naam: 'Stal', tijdperk: 1, kosten: { hout: 160 }, tijd: 34, leven: 700, maat: 3, traint: ['ruiter', 'ridder'], uitleg: 'Traint ruiters en ridders.' },
     smederij: { naam: 'Smederij', tijdperk: 1, kosten: { hout: 130, steen: 30 }, tijd: 32, leven: 650, maat: 2, uitleg: 'Verbetert wapens, pijlen en pantser van je hele leger.' },
     burcht: { naam: 'Burcht', tijdperk: 1, kosten: { hout: 150, steen: 450 }, tijd: 130, leven: 2200, maat: 4, plaatsen: 10, zicht: 12, val: { schade: 8, bereik: 9, tempo: 0.75, pijl: true, bonus: { schip: 7 } }, uitleg: 'Een zware vesting die snel achter elkaar schiet. Geeft ook woonruimte aan 10 inwoners.' },
@@ -198,7 +201,8 @@ export const BALANS = {
   bouwlijsten: [
     { id: 'dorp', naam: 'Dorpsgebouwen', icoon: 'huis', lijst: ['huis', 'houtloods', 'molen', 'mijnhut', 'akker', 'hof'] },
     { id: 'krijg', naam: 'Krijgsgebouwen', icoon: 'kazerne', lijst: ['kazerne', 'schietbaan', 'stal', 'smederij', 'werkplaats', 'burcht'] },
-    { id: 'vesting', naam: 'Vesting en haven', icoon: 'toren', lijst: ['toren', 'palissade', 'stadsmuur', 'poort', 'kathedraal', 'haven'] },
+    { id: 'vesting', naam: 'Muren en torens', icoon: 'toren', lijst: ['toren', 'palissade', 'stadsmuur', 'poort'] },
+    { id: 'handel', naam: 'Haven en handel', icoon: 'haven', lijst: ['haven', 'markt', 'kathedraal'] },
   ],
 
   // Onderzoek. na = eerst dat andere. effect: wie het treft en wat erbij komt (plus) of waarmee het vermenigvuldigt (maal).
@@ -243,19 +247,19 @@ export const BALANS = {
 
   // Volken: ieder eigen voordelen, met dezelfde middelen als onderzoek. kost: vermenigvuldigt de prijs.
   volken: {
-    friezen: { naam: 'Friezen', meer: 'Friezen', kort: 'Veehouders en vissers', punten: ['Vissersboten, schapen en herten geven 25% sneller voedsel', 'Een haven kost een kwart minder', 'Dorpelingen lopen 5% sneller'], effect: [{ werk: ['vis', 'schaap', 'hert'], maal: 1.25 }, { gebouw: ['haven'], kost: 0.75 }, { eenheid: ['burger'], maal: { snelheid: 1.05 } }] },
+    friezen: { naam: 'Friezen', meer: 'Friezen', kort: 'Veehouders en vissers', punten: ['Vissersboten, schapen en herten geven 25% sneller voedsel', 'Een haven kost een kwart minder', 'Dorpelingen lopen 10% sneller'], effect: [{ werk: ['vis', 'schaap', 'hert'], maal: 1.25 }, { gebouw: ['haven'], kost: 0.75 }, { eenheid: ['burger'], maal: { snelheid: 1.1 } }] },
     vlamingen: { naam: 'Vlamingen', meer: 'Vlamingen', kort: 'Boeren met lange pieken', punten: ['Speervolk kost 20% minder', 'Akkers worden 10% sneller bewerkt', 'Muren en poorten zijn een kwart sterker'], effect: [{ eenheid: ['speer'], kost: 0.8 }, { werk: ['akker'], maal: 1.1 }, { gebouw: ['palissade', 'poort', 'stadsmuur', 'stadspoort'], maal: { leven: 1.25 } }] },
     bourgondiers: { naam: 'Bourgondiërs', meer: 'Bourgondiërs', kort: 'Rijke ridders', punten: ['Ruiters en ridders kosten 20% minder', 'Onderzoek kost 15% minder', 'Goud delven gaat 10% sneller'], effect: [{ eenheid: ['ruiter'], kost: 0.8 }, { onderzoek: 0.85 }, { werk: ['goud'], maal: 1.1 }] },
-    engelsen: { naam: 'Engelsen', meer: 'Engelsen', kort: 'Vermaarde boogschutters', punten: ['Schutters schieten 1 vak verder', 'Houthakkers werken 5% sneller', 'Een schietbaan kost een kwart minder'], effect: [{ eenheid: ['schutter'], plus: { bereik: 1, zicht: 1 } }, { werk: ['boom'], maal: 1.05 }, { gebouw: ['schietbaan'], kost: 0.75 }] },
+    engelsen: { naam: 'Engelsen', meer: 'Engelsen', kort: 'Vermaarde boogschutters', punten: ['Schutters schieten een half vak verder', 'Een schietbaan kost een kwart minder', 'Een wachttoren kost een kwart minder'], effect: [{ eenheid: ['schutter'], plus: { bereik: 0.5, zicht: 1 } }, { gebouw: ['schietbaan', 'toren'], kost: 0.75 }] },
     noormannen: { naam: 'Noormannen', meer: 'Noormannen', kort: 'Zeelieden en zwaardvechters', punten: ['Zwaardvolk heeft 20% meer leven', 'Schepen kosten 20% minder', 'Een kazerne kost een kwart minder'], effect: [{ eenheid: ['zwaard'], maal: { leven: 1.2 } }, { eenheid: ['schip'], kost: 0.8 }, { gebouw: ['kazerne'], kost: 0.75 }] },
-    rijnlanders: { naam: 'Rijnlanders', meer: 'Rijnlanders', kort: 'Meesters in steen en belegering', punten: ['Steen en goud delven gaat 20% sneller', 'Alle gebouwen hebben 15% meer leven', 'Belegeringswapens kosten 20% minder'], effect: [{ werk: ['steen', 'goud'], maal: 1.2 }, { gebouw: null, maal: { leven: 1.15 } }, { eenheid: ['beleg'], kost: 0.8 }] },
+    rijnlanders: { naam: 'Rijnlanders', meer: 'Rijnlanders', kort: 'Meesters in steen en belegering', punten: ['Steen en goud delven gaat 30% sneller', 'Alle gebouwen kosten 10% minder', 'Belegeringswapens kosten 20% minder'], effect: [{ werk: ['steen', 'goud'], maal: 1.3 }, { gebouw: null, kost: 0.9 }, { eenheid: ['beleg'], kost: 0.8 }] },
   },
 
   // De computer speelt met dezelfde regels en grondstoffen; alleen zijn tempo en plannen verschillen.
   niveaus: {
     makkelijk: { naam: 'Makkelijk', uitleg: 'Valt na tien minuten aan', denk: 3, dorpelingen: 18, eersteAanval: 600, golf: 5, groei: 2, pauze: 200, legerMax: 16, torens: 0, kazernes: 1, tijdperk: 2, groeiTijd: [0, 420, 960, 1e9], groeiVolk: [0, 14, 18, 99], onderzoekElke: 50, ruiters: 0.2, beleg: 1 },
     gewoon: { naam: 'Gewoon', uitleg: 'Na acht minuten een echt leger', denk: 1.8, dorpelingen: 36, eersteAanval: 500, golf: 11, groei: 4, pauze: 135, legerMax: 44, torens: 2, kazernes: 2, tijdperk: 3, groeiTijd: [0, 330, 690, 1080], groeiVolk: [0, 16, 26, 34], onderzoekElke: 12, ruiters: 0.3, beleg: 3 },
-    lastig: { naam: 'Lastig', uitleg: 'Snelle opbouw en vaker aanvallen', denk: 1.4, dorpelingen: 42, eersteAanval: 520, golf: 13, groei: 5, pauze: 125, legerMax: 50, torens: 3, kazernes: 2, tijdperk: 3, groeiTijd: [0, 290, 620, 980], groeiVolk: [0, 23, 36, 48], onderzoekElke: 8, ruiters: 0.35, beleg: 4, eco: 1, hoven: 2, legerVanaf: 390 },
+    lastig: { naam: 'Lastig', uitleg: 'Snelle opbouw en vaker aanvallen', denk: 1.4, dorpelingen: 42, eersteAanval: 520, golf: 13, groei: 5, pauze: 125, legerMax: 50, torens: 3, kazernes: 2, tijdperk: 3, groeiTijd: [0, 290, 620, 980], groeiVolk: [0, 23, 34, 39], onderzoekElke: 8, ruiters: 0.35, beleg: 4, eco: 1, hoven: 2, legerVanaf: 390 },
     zwaar: { naam: 'Zwaar', uitleg: 'Groot dorp, groot leger en geen rust', denk: 0.5, dorpelingen: 80, eersteAanval: 520, golf: 18, groei: 8, pauze: 95, legerMax: 105, torens: 2, kazernes: 3, tijdperk: 3, groeiTijd: [0, 260, 560, 860], groeiVolk: [0, 24, 38, 52], onderzoekElke: 4, ruiters: 0.35, beleg: 5, eco: 2, hoven: 3, legerVanaf: 420 },
   },
 

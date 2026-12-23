@@ -47,6 +47,7 @@ const R = {
   golf: (r) => { const o = ruis(1.5, r, (t) => Math.sin(Math.min(1, t / 1.5) * Math.PI) ** 2, [['band', (t) => 380 + 520 * Math.sin(t * 2), 0.6]]); slagtonen(o, 0.2, [[96, 0.25, 0.09], [210, 0.12, 0.05]], r); return o; },
   vlam: (r) => { const o = ruis(1.2, r, (t) => Math.min(1, t / 0.06) * Math.exp(-Math.max(0, t - 0.35) / 0.25) * (0.8 + 0.2 * Math.sin(t * 70)), [['laag', (t) => 1500 - t * 700, 0.8]]); return knijp(o, 1.4); },
   schip: (r) => { const o = baan(1); klopje(o, 0, 210, 0.7, r, 0.05); klopje(o, 0.16, 180, 0.6, r, 0.05); erbij(o, ruis(0.9, r, (t) => 0.3 * Math.sin(Math.min(1, t / 0.9) * Math.PI) ** 2, [['band', 620, 0.6]]), 0.05, 1); return o; },
+  munt: (r) => { const o = baan(0.7); [0, 0.06, 0.13, 0.17].forEach((t, i) => metaal(o, t + r() * 0.015, 3100 + r() * 900 + i * 120, 0.3 - i * 0.05, 0.09, r)); return o; },
   // ---------- Meldingen ----------
   knop: (r) => { const o = baan(0.12); slagtonen(o, 0, [[540, 0.7, 0.018], [1150, 0.4, 0.01]], r, 0.01); return o; },
   fout: (r) => { const o = baan(0.35); slagtonen(o, 0, [[150, 0.9, 0.05], [310, 0.5, 0.03]], r, 0.01); slagtonen(o, 0.13, [[126, 0.9, 0.06], [262, 0.5, 0.03]], r, 0.01); return o; },

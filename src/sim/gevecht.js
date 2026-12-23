@@ -139,6 +139,8 @@ export const gevecht = {
 
   // ---------- Einde ----------
   heeftVerloren(s) {
+    // Een Hof zonder een enkel mens en zonder eten om er een te trainen, telt ook als verloren.
+    const P = this.spelers[s]; if (P.bevolking < 1 && P.voorraad.voedsel < this.kostE(s, 'dorpeling').voedsel) { let rij = false; for (const g of this.gebouwen.values()) if (g.speler === s && g.rij.some((q) => q.soort)) rij = true; if (!rij) return true; }
     for (const g of this.gebouwen.values()) if (g.speler === s && g.soort === 'hof' && g.bouw >= 1) return false;
     for (const e of this.eenheden.values()) if (e.speler === s && (BALANS.eenheden[e.soort].leger || e.aanBoord?.some((p) => BALANS.eenheden[p.soort].leger))) return false; return true;
   },

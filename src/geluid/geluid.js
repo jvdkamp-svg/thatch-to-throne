@@ -6,9 +6,9 @@ import { GROND } from '../sim/kaart.js';
 import { BALANS } from '../balans.js';
 
 const WERKCODE = '__WERKER__';
-const STERK = { knop: 0.3, bevel: 0.32, kiesvolk: 0.34, kiesleger: 0.45, aanval: 0.5, fout: 0.45, hak: 0.42, mijn: 0.34, bouw: 0.36, zaai: 0.2, pluk: 0.24, slacht: 0.35, lever: 0.3, hoef: 0.3, vogel: 0.11, koekoek: 0.13, schaap: 0.3, kip: 0.18, eend: 0.22, hert: 0.35, paard: 0.3, zwaard: 0.38, klap: 0.5, schild: 0.42, boog: 0.4, pijlraak: 0.42, kruisboog: 0.42, val: 0.5, poort: 0.35, tijdperk: 0.75, alarm: 0.6, klaar: 0.5, geleerd: 0.45, getraind: 0.35, getraindleger: 0.4, klok: 0.55, aambeeld: 0.35, plons: 0.24, golf: 0.2, vlam: 0.5, schip: 0.45 };
+const STERK = { knop: 0.3, bevel: 0.32, kiesvolk: 0.34, kiesleger: 0.45, aanval: 0.5, fout: 0.45, hak: 0.42, mijn: 0.34, bouw: 0.36, zaai: 0.2, pluk: 0.24, slacht: 0.35, lever: 0.3, hoef: 0.3, vogel: 0.11, koekoek: 0.13, schaap: 0.3, kip: 0.18, eend: 0.22, hert: 0.35, paard: 0.3, zwaard: 0.38, klap: 0.5, schild: 0.42, boog: 0.4, pijlraak: 0.42, kruisboog: 0.42, val: 0.5, poort: 0.35, tijdperk: 0.75, alarm: 0.6, klaar: 0.5, geleerd: 0.45, getraind: 0.35, getraindleger: 0.4, klok: 0.55, aambeeld: 0.35, plons: 0.24, golf: 0.2, vlam: 0.5, schip: 0.45, munt: 0.34 };
 const STIL = { knop: 0.03, hak: 0.05, bouw: 0.05, zwaard: 0.07, klap: 0.06, schild: 0.07, boog: 0.06, pijlraak: 0.05, hoef: 0.16, alarm: 8, getraind: 0.4, getraindleger: 0.6, klaar: 0.5, val: 0.1, plons: 0.2, golf: 0.7, vlam: 0.35 };
-const KIES = { smederij: 'aambeeld', kathedraal: 'klok', stal: 'paard', hof: 'poort', huis: 'poort', burcht: 'poort', poort: 'poort', stadspoort: 'poort', kazerne: 'kiesleger', schietbaan: 'boog', houtloods: 'hak', mijnhut: 'mijn', werkplaats: 'bouw', molen: 'lever', akker: 'zaai', haven: 'schip' };
+const KIES = { smederij: 'aambeeld', kathedraal: 'klok', stal: 'paard', hof: 'poort', huis: 'poort', burcht: 'poort', poort: 'poort', stadspoort: 'poort', kazerne: 'kiesleger', schietbaan: 'boog', houtloods: 'hak', mijnhut: 'mijn', werkplaats: 'bouw', molen: 'lever', akker: 'zaai', haven: 'schip', markt: 'munt' };
 const METAAL = new Set(['zwaardvechter', 'keurling', 'ridder']), SCHUTTER = new Set(['boogschutter', 'kruisboogschutter']);
 
 export class Geluid {
@@ -55,6 +55,7 @@ export class Geluid {
     else if (v.soort === 'inslag') op('inslag', v);
     else if (v.soort === 'instap' || v.soort === 'uitstap') op('lever', v.s, 0.7);
     else if (v.soort === 'relatie' && (v.a === 0 || v.b === 0)) this.speel(v.r === 'vijand' ? 'alarm' : 'klaar');
+    else if (v.soort === 'ruil' && v.speler === 0) this.speel('munt');
     else if (v.soort === 'geschenk' && (v.aan === 0 || v.van === 0)) this.speel('lever');
     else if (v.soort === 'dood') { if (BALANS.eenheden[v.e.soort].vaart) return op('plons', v.e, 2.4); op('val', v.e); if (BALANS.eenheden[v.e.soort].groep === 'ruiter') op('paard', v.e); }
     else if (v.soort === 'weg') { if (v.ingestort) op(v.g.maat === 1 ? 'inslag' : 'instort', v.g, v.g.maat > 2 ? 1.2 : 0.9); }

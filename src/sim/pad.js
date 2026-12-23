@@ -32,13 +32,13 @@ export class Padvinder {
   }
 
   // Geeft tegels van begin tot doel, of tot de dichtstbijzijnde bereikbare tegel.
-  zoek(van, doel, vrij, extra = null) {
+  zoek(van, doel, vrij, extra = null, meest = 1e9) {
     const N = this.N, r = ++this.r, dx = doel % N, dy = (doel / N) | 0;
-    const h = (t) => { const a = Math.abs(t % N - dx), b = Math.abs(((t / N) | 0) - dy); return a > b ? a + 0.4142 * b : b + 0.4142 * a; };
+    const h = (t) => { const a = Math.abs(t % N - dx), b = Math.abs(((t / N) | 0) - dy); return (a > b ? a + 0.4142 * b : b + 0.4142 * a) * 1.08; }; // iets boven de echte afstand: veel sneller en nauwelijks langer
     this.m = 0; this.g[van] = 0; this.van[van] = -1; this.ronde[van] = r; this.duw(van, h(van));
     let best = van, bh = h(van);
-    while (this.m) {
-      const t = this.pop(); if (this.dicht[t] === r) continue; this.dicht[t] = r;
+    let teller = 0; while (this.m && teller < meest) {
+      const t = this.pop(); if (this.dicht[t] === r) continue; this.dicht[t] = r; teller++;
       if (t === doel) { best = t; break; }
       const ht = h(t); if (ht < bh) { bh = ht; best = t; }
       const x = t % N, y = (t / N) | 0;

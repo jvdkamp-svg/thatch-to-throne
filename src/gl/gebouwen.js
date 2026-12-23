@@ -382,6 +382,7 @@ export const BEDRIJF = {
   schietbaan: () => [{ wie: 'rij', x: 0.2, z: 1.02, y: 0, kijk: 3.05, doe: 'oefen' }, { wie: 'rij', x: 0.95, z: 1.06, y: 0, kijk: 3.2, doe: 'oefen' }],
   toren: (t) => (t === 0 ? [WACHT(0.3, 0.3, 2.4, 0.8)] : t === 1 ? [] : [WACHT(0.46, 0.46, [0, 0, 2.86, 3.11][t], 0.8)]),
   burcht: (t) => { const h = [0, 1.25, 1.35, 1.45][Math.max(1, t)]; return [WACHT(1.42, 0.35, h, 1.5), WACHT(-0.95, 1.42, h, 0.1), WACHT(1.42, -0.8, h, 1.7, 'speerdrager')]; },
+  markt: () => [{ wie: 'man', x: -0.88, z: 0.1, y: 0, kijk: 0, doe: 'stil' }, { wie: 'vrouw', x: 0.2, z: 0.58, y: 0, kijk: 0, doe: 'stil' }, { wie: 'vrouw', x: -0.72, z: 1.0, y: 0, kijk: 3.2, doe: 'stil' }],
   werkplaats: () => [{ wie: 'man', x: -0.55, z: 0.0, y: 0.06, kijk: 3.1, doe: 'bouw' }],
 };
 export const MAKERS = { hof, huis, houtloods, molen, mijnhut, akker, kazerne, schietbaan, toren, stal, smederij, werkplaats, burcht, kathedraal };

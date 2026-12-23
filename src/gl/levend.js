@@ -5,6 +5,7 @@ import { figuurModellen, mensHouding, schaapHouding, wiekHouding, pijlHouding, p
 import { gebouwModellen, gebouwModel, BEDRIJF } from './gebouwen.js';
 import { dingModel, DINGEN } from './dingen.js';
 import { schipModel, SCHEPEN, school } from './scheepswerf.js';
+import { MARKT } from './markt.js';
 import { VELDEN } from './modellen.js';
 import { hoogteOpKaart, GROND } from '../sim/kaart.js';
 import { BALANS } from '../balans.js';
@@ -25,7 +26,8 @@ const WIT = [1, 1, 1];
 // Schepen: maat ten opzichte van het model, diepgang en waar de bemanning staat [wie, x, y, z, kijkrichting].
 const SM = { vissersboot: 1, veerschip: 1.12, kogge: 1.12, brander: 1.08, kanonkogge: 1.12 }, WATER = -0.07;
 const DEKVOLK = { vissersboot: [['man', 0, 0.06, -0.36, 1.2]], veerschip: [['man', 0, 0.12, -0.92, 0]], kogge: [['boogschutter', 0.16, 0.98, -0.88, 0], ['boogschutter', 0, 0.94, 0.92, 0], ['boogschutter', -0.2, 0.26, 0.42, 0]], brander: [['man', 0, 0.12, 0.02, 0]], kanonkogge: [['man', 0.12, 1.24, -1.1, 0], ['man', 0.1, 1.14, 1.12, 0]] };
-const BRAND = { haven: [-0.5, 1.6, -0.8, 0.6, 0.15], hof: [-0.2, 1.8, -0.05, 1.1, 0.2], huis: [0, 1.15, -0.05, 0.5, 0.15], houtloods: [-0.2, 1.0, -0.35, 0.5, 0.25], molen: [0, 2.0, 0, 0.15, 0.4], mijnhut: [-0.3, 1.05, -0.38, 0.45, 0.12], stal: [-0.1, 1.45, -0.8, 1.0, 0.15], smederij: [-0.1, 1.25, -0.2, 0.2, 0.4], werkplaats: [-0.4, 1.9, -0.5, 0.7, 0.2], burcht: [-0.25, 2.9, -0.3, 0.6, 0.5], kathedraal: [0, 2.7, -0.3, 0.2, 1.1], kazerne: [-0.15, 1.42, -0.78, 1.0, 0.15], schietbaan: [-0.9, 1.3, -0.1, 0.15, 1.0], toren: [0, 2.9, 0.1, 0.4, 0.4], akker: [0, 0.2, 0, 1, 1] };
+void MARKT;
+const BRAND = { markt: [-0.35, 1.7, -0.8, 0.7, 0.15], haven: [-0.5, 1.6, -0.8, 0.6, 0.15], hof: [-0.2, 1.8, -0.05, 1.1, 0.2], huis: [0, 1.15, -0.05, 0.5, 0.15], houtloods: [-0.2, 1.0, -0.35, 0.5, 0.25], molen: [0, 2.0, 0, 0.15, 0.4], mijnhut: [-0.3, 1.05, -0.38, 0.45, 0.12], stal: [-0.1, 1.45, -0.8, 1.0, 0.15], smederij: [-0.1, 1.25, -0.2, 0.2, 0.4], werkplaats: [-0.4, 1.9, -0.5, 0.7, 0.2], burcht: [-0.25, 2.9, -0.3, 0.6, 0.5], kathedraal: [0, 2.7, -0.3, 0.2, 1.1], kazerne: [-0.15, 1.42, -0.78, 1.0, 0.15], schietbaan: [-0.9, 1.3, -0.1, 0.15, 1.0], toren: [0, 2.9, 0.1, 0.4, 0.4], akker: [0, 0.2, 0, 1, 1] };
 export const WAPEN = { knuppelaar: ['tuig-knuppel', 'slag', 'knuppel'], speerdrager: ['tuig-speer', 'steek', 'speer'], boogschutter: ['tuig-boog', 'schiet', 'boog'], dorpeling: ['tuig-hak', 'slag', null],
   zwaardvechter: ['tuig-zwaard', 'slag', 'knuppel'], keurling: ['tuig-grootzwaard', 'slag', 'knuppel'], piekenier: ['tuig-piek', 'steek', 'speer'], kruisboogschutter: ['tuig-kruisboog', 'kruis', 'knuppel'], ruiter: ['tuig-speer', 'steek', 'speer', 'paard'], ridder: ['tuig-lans', 'steek', 'speer', 'strijdros'] };
 const METAAL = new Set(['zwaardvechter', 'keurling', 'ridder', 'piekenier']);

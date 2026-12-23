@@ -9,6 +9,7 @@ import { formatie } from './formatie.js';
 import { diplomatie } from './diplomatie.js';
 import { schepen } from './schepen.js';
 import { kennis } from './kennis.js';
+import { handel } from './handel.js';
 import { Tegenstander } from './tegenstander.js';
 
 export const DT = 1 / BALANS.tikkenPerSeconde;
@@ -19,7 +20,7 @@ const maakTelling = () => ({ getraind: 0, gevallen: 0, verslagen: 0, gebouwd: 0,
 export class Spel {
   constructor({ kiem = 1, tegels = 96, leeg = false, tegenstander = null, mist = false, voorraad = 'gewoon', tijdperk = 0, verkend = false, kleur = 0, kleur2, soort = 'beekdal', spelers = null, vasteTeams = false } = {}) {
     // spelers: [{ volk, kleur, team }, { niveau, volk, kleur, team }, ...]; de eerste is de mens. De oude vorm met één tegenstander blijft werken.
-    const defs = spelers || [{ kleur }, { niveau: tegenstander, kleur: kleur2 ?? (kleur === 1 ? 0 : 1) }], plekken = defs.length > 2 ? 4 : 2; this.vaar = false; this.voorstellen = []; this.vasteTeams = vasteTeams;
+    const defs = spelers || [{ kleur }, { niveau: tegenstander, kleur: kleur2 ?? (kleur === 1 ? 0 : 1) }], plekken = defs.length > 2 ? 4 : 2; this.vaar = false; this.voorstellen = []; this.markt = { ...BALANS.markt.prijs }; this.vasteTeams = vasteTeams;
     this.kiem = kiem; this.kaart = maakKaart({ kiem, tegels, soort, plekken }); this.N = tegels; this.tik = 0; this.volgId = 1; this.zaad = kiem >>> 0;
     this.pv = new Padvinder(tegels); this.meldingen = []; this.bouwNr = 0; this.pijlen = []; this.uitslag = null; this.mist = mist; this.gebeurtenissen = [];
     this.eenheden = new Map(); this.gebouwen = new Map(); this.bronnen = new Map();
@@ -129,6 +130,7 @@ export class Spel {
     else if (o.doe === 'los') { for (const e of wie) if (e.aanBoord?.length) this.geef(e, { soort: 'los', x: o.x, z: o.z }, erbij); }
     else if (o.doe === 'diplomatie') return this.stelVoor(s, o.met, o.wat);
     else if (o.doe === 'antwoord') return this.antwoord(s, o.van, o.wat, o.ja);
+    else if (o.doe === 'ruil') return this.ruil(s, o.stof, !!o.koop);
     else if (o.doe === 'geschenk') return this.geefWeg(s, o.aan, o.stof, o.aantal);
     else if (o.doe === 'bouw') for (const e of wie) { if (e.soort === 'dorpeling') this.geef(e, { soort: 'bouw', doel: o.doel }, erbij); }
     else if (o.doe === 'lever') for (const e of wie) if (e.lading) this.geef(e, { soort: 'lever', doel: o.doel }, erbij);
@@ -200,7 +202,11 @@ export class Spel {
 
   zoekPad(e, tegel, ex, ez) {
     const van = this.tegelVanEenheid(e); if (van < 0) return false;
-    const pad = this.pv.zoek(van, tegel, this.vrij), aan = pad[pad.length - 1] === tegel;
+    // Onbereikbaar? Dan niet de hele kaart afzoeken, en het een paar tellen later pas opnieuw proberen.
+    const kan = this.gebiedVan(van) === this.gebiedVan(tegel), D = this.doodlopend ??= new Map(), oud = kan ? null : D.get(e.id); if (oud && oud.van === van && this.tik < oud.tot) { e.padNr = this.bouwNr; e.pad = []; return false; }
+    const pad = this.pv.zoek(van, tegel, this.vrij, null, kan ? 1e9 : 900),
+      aan = pad[pad.length - 1] === tegel;
+    if (!kan && pad.length < 3) { if (D.size > 600) D.clear(); D.set(e.id, { van, tot: this.tik + 90 }); }
     // Alleen meteen naar de tweede tegel als die recht te zien is; anders eerst via het midden van de eigen tegel.
     if (pad.length > 1 && this.pv.zichtlijn(e.x, e.z, pad[1] % this.N + 0.5, ((pad[1] / this.N) | 0) + 0.5, this.vrij)) pad.shift();
     e.padNr = this.bouwNr; e.pad = this.pv.trekRecht(pad, e.x, e.z, this.vrij);
@@ -247,7 +253,7 @@ export class Spel {
     for (const e of this.eenheden.values()) { this.wiens = e.speler; this.vaar = this.vaart(e); e.px = e.x; e.pz = e.z; this.eenheidStap(e); } this.vaar = false;
     if (this.tik % 2 === 0) this.duwUitElkaar();
     for (const g of this.gebouwen.values()) { this.wiens = g.speler; if (g.rij.length && g.bouw >= 1) this.trainStap(g); this.gebouwVal(g); }
-    this.wiens = 0; this.pijlStap(); if (this.tik % 20 === 0) this.toetsEinde();
+    this.wiens = 0; this.pijlStap(); if (this.tik % 20 === 0) this.toetsEinde(); if (this.tik % (BALANS.markt.herstel * BALANS.tikkenPerSeconde) === 0) this.marktStap();
   }
   trainStap(g) {
     const q = g.rij[0], B = BALANS.eenheden[q.soort], s = this.spelers[g.speler]; g.wacht = false;
@@ -417,13 +423,13 @@ export class Spel {
     const bomen = []; this.boomHout.forEach((h, n) => { if (h < BALANS.bronnen.boom.aantal) bomen.push([n, +h.toFixed(2)]); });
     const kaal = (m) => [...m.values()].map((o) => { const { pad, plek, padNr, ...r } = o; return r; });
     const spelers = this.spelers.map((s) => ({ ...s, zicht: pakIn(s.zicht) }));
-    return JSON.stringify({ v: 2, soort: this.kaart.soort, rel: this.rel, vast: this.vasteTeams, voorstellen: this.voorstellen, ais: this.ais.map((a) => a.g), niveau: this.niveau, mist: this.mist, uitslag: this.uitslag, pijlen: this.pijlen, ai: this.ais[0] === this.ai ? this.ai?.g : this.ai?.g, kiem: this.kiem, tegels: this.N, tik: this.tik, volgId: this.volgId, zaad: this.zaad, spelers, eenheden: kaal(this.eenheden), gebouwen: kaal(this.gebouwen), bronnen: kaal(this.bronnen), bomen });
+    return JSON.stringify({ v: 2, soort: this.kaart.soort, rel: this.rel, vast: this.vasteTeams, markt: this.markt, voorstellen: this.voorstellen, ais: this.ais.map((a) => a.g), niveau: this.niveau, mist: this.mist, uitslag: this.uitslag, pijlen: this.pijlen, ai: this.ais[0] === this.ai ? this.ai?.g : this.ai?.g, kiem: this.kiem, tegels: this.N, tik: this.tik, volgId: this.volgId, zaad: this.zaad, spelers, eenheden: kaal(this.eenheden), gebouwen: kaal(this.gebouwen), bronnen: kaal(this.bronnen), bomen });
   }
   static laad(tekst) {
     let d = JSON.parse(tekst); if (d.v === 1) d = vanV1(tekst); if (d.v !== 2) throw new Error('Onbekende opslag');
     const s = new Spel({ kiem: d.kiem, tegels: d.tegels, leeg: true, tegenstander: d.niveau, mist: d.mist, soort: d.soort, vasteTeams: d.vast, spelers: d.rel ? d.spelers.map((p) => ({ niveau: p.niveau, volk: p.volk, kleur: p.kleur })) : null });
     d.spelers.forEach((p, i) => { p.kleur ??= i; p.formatie ??= i ? 'los' : 'linie'; p.tijdperk ??= 0; p.kennis ??= []; p.zicht = p.zicht ? pakUit(p.zicht, d.tegels * d.tegels) : new Uint8Array(d.tegels * d.tegels); });
-    Object.assign(s, { tik: d.tik, volgId: d.volgId, zaad: d.zaad, spelers: d.spelers, uitslag: d.uitslag || null, pijlen: d.pijlen || [] }); if (d.ais) s.ais.forEach((a, i) => { if (d.ais[i]) a.g = d.ais[i]; }); else if (s.ai && d.ai) s.ai.g = d.ai; for (const p of s.spelers) { p.volk ??= null; p.uit ??= false; p.niveau ??= p.nr === 1 ? d.niveau : null; } if (d.rel) s.rel = d.rel; s.voorstellen = d.voorstellen || []; s.relatieBij(); s.maakEig();
+    Object.assign(s, { tik: d.tik, volgId: d.volgId, zaad: d.zaad, spelers: d.spelers, uitslag: d.uitslag || null, pijlen: d.pijlen || [] }); if (d.ais) s.ais.forEach((a, i) => { if (d.ais[i]) a.g = d.ais[i]; }); else if (s.ai && d.ai) s.ai.g = d.ai; for (const p of s.spelers) { p.volk ??= null; p.uit ??= false; p.niveau ??= p.nr === 1 ? d.niveau : null; } if (d.rel) s.rel = d.rel; s.voorstellen = d.voorstellen || []; if (d.markt) s.markt = d.markt; s.relatieBij(); s.maakEig();
     for (const b of d.bronnen) { s.bronnen.set(b.id, b); if (!BALANS.bronnen[b.soort].dier) s.op[tegelVan(s.kaart, b.x, b.z)] = b.id; }
     for (const g of d.gebouwen) { s.gebouwen.set(g.id, g); s.zetTegels(g); }
     for (const [n, h] of d.bomen) { s.boomHout[n] = h; if (h <= 0) { const b = s.kaart.bomen[n], t = tegelVan(s.kaart, b.x, b.z); s.kaart.vrij[t] = 1; s.kaart.boomOp[t] = -1; } }
@@ -431,7 +437,7 @@ export class Spel {
     s.werkZichtBij(); return s;
   }
 }
-Object.assign(Spel.prototype, gevecht, kennis, formatie, diplomatie, schepen);
+Object.assign(Spel.prototype, gevecht, kennis, formatie, diplomatie, schepen, handel);
 
 // Verkend gebied als reeks lengtes: afwisselend onbekend en bekend.
 function pakIn(z) { const u = []; let v = 0, n = 0; for (const q of z) { const b = q ? 1 : 0; if (b === v) n++; else { u.push(n); v = b; n = 1; } } u.push(n); return u; }
