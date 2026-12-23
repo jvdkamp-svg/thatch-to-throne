@@ -114,6 +114,7 @@ export class Bediening {
 
   // ---------- Vaste groepen ----------
   vasteGroep(nr) { return [...this.spel.eenheden.values()].filter((e) => e.speler === 0 && e.vast === nr); }
+  gelijkeGroep() { for (let n = 1; n <= BALANS.vasteGroepen; n++) { const l = this.vasteGroep(n); if (l.length && l.length === this.wie.size && l.every((e) => this.wie.has(e.id))) return n; } return 0; }
   vrijeGroep() { for (let n = 1; n <= BALANS.vasteGroepen; n++) if (!this.vasteGroep(n).length) return n; return 0; }
   maakGroep(nr) { const w = [...this.wie]; this.spel.opdracht({ doe: 'groep', nr, wie: w }); this.versie++; this.zeg(w.length ? `Groep ${nr} staat klaar. Houd de knop vast om hem te vervangen.` : `Groep ${nr} is opgeheven`); }
 

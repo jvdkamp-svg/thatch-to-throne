@@ -52,8 +52,9 @@ Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathed
 ## Bediening
 
 - Tik kiest, tik op de kaart stuurt. Dubbeltik kiest alles van die soort in beeld, ook gebouwen. Vasthouden en slepen trekt een kader.
-- Tik op de naam in het paneel voor alle gegevens; houd een knop vast voor kosten, effect en vereisten.
-- De knop met lijntjes en een plus zet opdrachten achter elkaar. Links staan tot vier vaste groepen: tik kiest, nog een tik gaat erheen, vasthouden vervangt.
+- De balken krijgen het materiaal van je tijdperk (`src/ui/materiaal.js`). Rond de minikaart zitten: leger, werklozen, kader of loslaten, en opdrachten achter elkaar.
+- Tik op het portret voor alle gegevens; houd een knop vast voor kosten, effect en vereisten.
+- De knop met lijntjes en een plus zet opdrachten achter elkaar. Boven de balk staan tot vier vaste groepen: tik kiest, nog een tik gaat erheen, vasthouden vervangt.
 - Formaties (linie, blok, verspreid, los) staan in `src/sim/formatie.js`, houdingen en afstanden in het balansbestand.
 - Opslag: 'Automatisch' loopt mee, 'Vorig spel' vangt het spel daarvoor op, en er zijn vijf eigen plekken.
 
@@ -74,6 +75,6 @@ Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathed
 
 ## Stand van zaken
 
-Versie 0.6.0 (fase 5): volledig paneel, formaties, houdingen, patrouille, opdrachten achter elkaar, vaste groepen, spelinstellingen en opslagplekken. De computer bouwt nog geen muren en jaagt niet. Visserij, schepen, handel en volken volgen in fase 6.
+Versie 0.7.0 (fase 5, bijgewerkt): dunne balk bovenin, balk onderin met opdrachten links, gegevens in het midden en de minikaart rechts, bouwstof per tijdperk, compacte menu's. Visserij, schepen en volken volgen in fase 6.
 
 Dit zijn startkeuzes. Namen, getallen en aantallen kunnen per fase nog schuiven.

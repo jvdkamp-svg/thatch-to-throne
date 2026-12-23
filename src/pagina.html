@@ -18,45 +18,44 @@
   <canvas id="vonken" aria-hidden="true"></canvas>
   <h1><img id="titel" src="@@titel@@" alt="Thatch to Throne" draggable="false"></h1>
   <button id="tik" type="button">Tik om te beginnen</button>
-  <nav id="hoofdmenu">
-    <button class="groot hoofd" id="doorgaan" hidden>Verder spelen<small id="waar"></small></button>
-    <button class="groot" id="nieuw">Nieuw spel</button>
-    <button class="groot" id="naarLaden" hidden>Spel laden</button>
-    <button class="groot" id="naarInstellingen">Instellingen</button>
-    <button class="groot" id="installeer" hidden>Zet op het beginscherm</button>
+  <nav id="hoofdmenu" class="paneel lijst">
+    <button id="doorgaan" data-icoon="zwaardvechter" hidden><span>Verder spelen<small id="waar"></small></span></button>
+    <button id="nieuw" data-icoon="banier"><span>Nieuw spel</span></button>
+    <button id="naarLaden" data-icoon="huis" hidden><span>Spel laden</span></button>
+    <button id="naarInstellingen" data-icoon="houweel"><span>Instellingen</span></button>
+    <button id="installeer" data-icoon="wambuis" hidden><span>Zet op het beginscherm</span></button>
   </nav>
   <p class="voet"><span>Versie <b class="versie"></b></span><span id="status"></span></p>
 </section>
 
 <section id="spel" hidden>
-  <div id="boven"><div id="voorraad" class="paneel"></div><button id="menuknop" class="rond" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
-  <div id="zij">
-    <button id="erna" class="rond" aria-label="Opdrachten achter elkaar geven" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h7M17.5 11v9M13 15.5h9"/></svg></button>
-    <button id="werkloos" class="rond" aria-label="Volgende dorpeling zonder werk" hidden><img alt=""><b></b></button>
-    <button id="legerknop" class="rond" aria-label="Kies al je soldaten" hidden><img alt=""><b></b></button>
-    <button id="kaderknop" class="rond" aria-label="Groep kiezen met een kader" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M12 4h0M16 4h4v4M20 12h0M20 16v4h-4M12 20h0M8 20H4v-4M4 12h0"/></svg></button>
-  </div>
-  <div id="links">
-    <button id="klok" class="paneel" aria-label="Tijd tot de kathedraal wint" hidden><svg viewBox="0 0 24 24"><path d="M12 2v5M9.5 4.5h5M12 7l6 6v8H6v-8zM10 21v-4a2 2 0 0 1 4 0v4"/></svg><b></b></button>
-    <div id="groepen"></div>
-  </div>
+  <div id="boven" class="paneel"><div id="voorraad"></div><b id="tijdnaam"></b><button id="menuknop" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
+  <button id="klok" class="paneel" aria-label="Tijd tot de kathedraal wint" hidden><svg viewBox="0 0 24 24"><path d="M12 2v5M9.5 4.5h5M12 7l6 6v8H6v-8zM10 21v-4a2 2 0 0 1 4 0v4"/></svg><b></b></button>
   <div id="melding" role="status" hidden></div>
   <div id="uitleg" class="paneel" hidden></div>
-  <div id="onder" class="paneel"><div class="mini"><canvas id="minikaart" aria-label="Minikaart"></canvas></div><div id="keuze"></div></div>
+  <div id="onder" class="paneel">
+    <div id="groepen"></div>
+    <div id="opdrachten"></div>
+    <div id="keuze"></div>
+    <div class="mini"><canvas id="minikaart" aria-label="Minikaart"></canvas>
+      <button id="legerknop" class="hoek" aria-label="Kies al je soldaten" hidden><img alt=""><b></b></button>
+      <button id="werkloos" class="hoek" aria-label="Volgende dorpeling zonder werk" hidden><img alt=""><b></b></button>
+      <button id="kaderknop" class="hoek" aria-label="Groep kiezen met een kader" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M12 4h0M16 4h4v4M20 12h0M20 16v4h-4M12 20h0M8 20H4v-4M4 12h0"/></svg></button>
+      <button id="losknop" class="hoek" aria-label="Selectie opheffen" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="erna" class="hoek" aria-label="Opdrachten achter elkaar geven" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h7M17.5 11v9M13 15.5h9"/></svg></button>
+    </div>
+  </div>
   <div id="kader" hidden></div>
 </section>
 
-<section id="menu" class="overlay" hidden>
-  <div class="paneel venster knoppen" role="dialog" aria-label="Menu">
-    <h2>Menu</h2>
-    <div id="menuKnoppen">
-      <button class="groot hoofd" id="verder2">Verder spelen</button>
-      <button class="groot" id="menuOpslaan">Opslaan</button>
-      <button class="groot" id="menuLaden">Laden</button>
-      <button class="groot" id="menuInstellingen">Instellingen</button>
-      <button class="groot" id="naarStart">Hoofdmenu</button>
-      <button class="groot" id="geefOp" hidden>Geef je over</button>
-    </div>
+<section id="menu" class="overlay licht" hidden>
+  <div class="paneel venster lijst" role="dialog" aria-label="Menu">
+    <button id="menuOpslaan"><span>Opslaan</span></button>
+    <button id="menuLaden"><span>Laden</span></button>
+    <button id="menuInstellingen"><span>Instellingen</span></button>
+    <button id="geefOp" hidden><span>Geef je over</span></button>
+    <button id="naarStart"><span>Hoofdmenu</span></button>
+    <button id="verder2" class="hoofd"><span>Terug naar het spel</span></button>
     <p class="voet"><span>Versie <b class="versie"></b></span><span id="meting"></span></p>
   </div>
 </section>
@@ -64,45 +63,42 @@
 <section id="instellingen" class="overlay" hidden>
   <div class="paneel venster" role="dialog" aria-label="Instellingen">
     <h2>Instellingen</h2>
-    <div class="rol twee">
-      <fieldset><legend>Speltempo</legend><div class="keuzes" id="tempos"></div></fieldset>
-      <fieldset><legend>Beeldkwaliteit</legend><div class="keuzes" id="kwaliteiten"></div></fieldset>
-      <div class="schuiven"><label>Muziek<input type="range" id="muziek" min="0" max="100" step="5"></label><label>Geluid<input type="range" id="effect" min="0" max="100" step="5"></label></div>
-      <button class="groot" id="zoekUpdate">Zoek update</button>
+    <div class="inzet opties">
+      <div class="optie"><span>Speltempo</span><button id="tempo" type="button" aria-label="Speltempo"></button></div>
+      <div class="optie"><span>Beeld</span><button id="kwaliteit" type="button" aria-label="Beeldkwaliteit"></button></div>
+      <label class="optie"><span>Muziek</span><input type="range" id="muziek" min="0" max="100" step="5"></label>
+      <label class="optie"><span>Geluid</span><input type="range" id="effect" min="0" max="100" step="5"></label>
     </div>
-    <button class="groot hoofd" id="sluitInstellingen">Klaar</button>
+    <div class="rij"><button id="zoekUpdate">Zoek update</button><button class="hoofd" id="sluitInstellingen">Klaar</button></div>
     <p class="voet"><span>Versie <b class="versie"></b></span></p>
   </div>
 </section>
 
 <section id="opslagscherm" class="overlay" hidden>
-  <div class="paneel venster" role="dialog" aria-label="Opgeslagen spellen">
+  <div class="paneel venster breed" role="dialog" aria-label="Opgeslagen spellen">
     <h2 id="opslagTitel">Laden</h2>
-    <div class="rol twee" id="plekken"></div>
-    <button class="groot" id="sluitOpslag">Terug</button>
+    <div class="tweeluik"><div class="inzet rol" id="plekken"></div><div class="inzet" id="plekdetail"></div></div>
+    <div class="rij"><button id="sluitOpslag">Terug</button><button id="wisPlek">Wissen</button><button class="hoofd" id="doePlek">Laden</button></div>
   </div>
 </section>
 
 <section id="nieuwSpel" class="overlay" hidden>
-  <div class="paneel venster" role="dialog" aria-label="Nieuw spel">
+  <div class="paneel venster breed" role="dialog" aria-label="Nieuw spel">
     <h2>Nieuw spel</h2>
-    <div class="rol twee">
-      <fieldset><legend>Tegenstander</legend><div class="keuzes" id="niveaus"></div><p class="hulp" id="niveauTekst"></p></fieldset>
-      <fieldset><legend>Kaartgrootte</legend><div class="keuzes" id="groottes"></div></fieldset>
-      <fieldset><legend>Begintijdperk</legend><div class="keuzes" id="tijdperken"></div></fieldset>
-      <fieldset><legend>Beginvoorraad</legend><div class="keuzes" id="voorraden"></div></fieldset>
-      <fieldset><legend>Kaart bij het begin</legend><div class="keuzes" id="verkend"></div></fieldset>
-      <fieldset><legend>Jouw kleur</legend><div class="keuzes kleuren" id="kleuren"></div></fieldset>
+    <div class="tweeluik">
+      <div class="inzet rol" id="spelerslijst"></div>
+      <div class="inzet kaartvak"><canvas id="voorbeeld" aria-label="Voorbeeld van de kaart"></canvas><button id="andereKaart">Andere kaart</button></div>
+      <div class="inzet opties rol" id="spelopties"></div>
     </div>
-    <div class="rij"><button class="groot" id="terug">Terug</button><button class="groot hoofd" id="begin">Begin</button></div>
+    <div class="rij"><button id="terug">Terug</button><button class="hoofd" id="begin">Begin</button></div>
   </div>
 </section>
 
 <section id="einde" class="overlay" hidden>
-  <div class="paneel venster smal" role="dialog" aria-label="Einde van het spel">
+  <div class="paneel venster breed" role="dialog" aria-label="Einde van het spel">
     <div class="eindkop"><img id="eindBeeld" alt=""><div><h2 id="eindTitel"></h2><p id="eindTekst"></p></div></div>
     <table id="stand"><thead><tr><th></th><th>Jij</th><th>Tegenstander</th></tr></thead><tbody></tbody></table>
-    <div class="rij"><button class="groot" id="kijkRond">Rondkijken</button><button class="groot hoofd" id="eindStart">Hoofdmenu</button></div>
+    <div class="rij"><button id="kijkRond">Rondkijken</button><button class="hoofd" id="eindStart">Hoofdmenu</button></div>
   </div>
 </section>
 

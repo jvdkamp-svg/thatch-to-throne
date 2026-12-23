@@ -205,8 +205,8 @@ export const BALANS = {
 
   // De computer speelt met dezelfde regels en grondstoffen; alleen zijn tempo en plannen verschillen.
   niveaus: {
-    makkelijk: { naam: 'Makkelijk', denk: 3, dorpelingen: 18, eersteAanval: 600, golf: 5, groei: 2, pauze: 200, legerMax: 16, torens: 0, kazernes: 1, tijdperk: 2, groeiTijd: [0, 420, 960, 1e9], groeiVolk: [0, 14, 18, 99], onderzoekElke: 50, ruiters: 0.2, beleg: 1 },
-    gewoon: { naam: 'Gewoon', denk: 1.5, dorpelingen: 42, eersteAanval: 480, golf: 13, groei: 5, pauze: 120, legerMax: 56, torens: 2, kazernes: 2, tijdperk: 3, groeiTijd: [0, 330, 690, 1080], groeiVolk: [0, 16, 26, 34], onderzoekElke: 12, ruiters: 0.3, beleg: 3 },
+    makkelijk: { naam: 'Makkelijk', uitleg: 'Valt na tien minuten aan', denk: 3, dorpelingen: 18, eersteAanval: 600, golf: 5, groei: 2, pauze: 200, legerMax: 16, torens: 0, kazernes: 1, tijdperk: 2, groeiTijd: [0, 420, 960, 1e9], groeiVolk: [0, 14, 18, 99], onderzoekElke: 50, ruiters: 0.2, beleg: 1 },
+    gewoon: { naam: 'Gewoon', uitleg: 'Na acht minuten een echt leger', denk: 1.5, dorpelingen: 42, eersteAanval: 480, golf: 13, groei: 5, pauze: 120, legerMax: 56, torens: 2, kazernes: 2, tijdperk: 3, groeiTijd: [0, 330, 690, 1080], groeiVolk: [0, 16, 26, 34], onderzoekElke: 12, ruiters: 0.3, beleg: 3 },
   },
 
   // Startvoorraad rond elk hof: [soort, aantal, afstand van, tot]

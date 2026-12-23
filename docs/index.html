@@ -6,149 +6,135 @@
 <meta name="claude:search" content="Speelbare testversie van een middeleeuws strategiespel voor de telefoon. Je laat in 3D een klein dorp groeien: dorpelingen verzamelen voedsel, hout, steen en goud, bouwen huizen en akkers, en je traint soldaten om een computertegenstander te verslaan. Vier tijdperken, onderzoek, ruiters, muren, belegeringswapens, geluid en muziek. Bediening met de vinger. In de geest van klassieke RTS-spellen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0907">
-<link rel="manifest" href="manifest.webmanifest?v=0.6.0">
-<link rel="icon" href="icoon-192-v0.6.0.png">
-<link rel="apple-touch-icon" href="icoon-180-v0.6.0.png">
+<link rel="manifest" href="manifest.webmanifest?v=0.7.0">
+<link rel="icon" href="icoon-192-v0.7.0.png">
+<link rel="apple-touch-icon" href="icoon-180-v0.7.0.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Thatch to Throne">
-<style>/* Sfeer: donker eiken met ingelegde gouden lijsten, bij het licht van een zonsopkomst. */
-:root{--eik:#33261c;--eik-diep:#1c140e;--eik-licht:#4a3828;--goud:#c9a052;--goud-licht:#f0dfae;--lijn:#8d6c37;--rood:#8f2417;--perkament:#efe3c2;--dof:#b5a584;
---nerf:repeating-linear-gradient(90deg,rgba(255,222,165,.045) 0 3px,rgba(0,0,0,.05) 3px 4px,transparent 4px 8px);
+<style>/* Bouwstof per tijdperk: ruw hout, eiken met ijzer, baksteen met zandsteen, gehouwen steen met goud. De tegels komen uit materiaal.js. */
+:root{--rand:#d9b765;--rand2:#8d6c37;--goud:#c9a052;--goud-licht:#f0dfae;--lijn:#8d6c37;--rood:#8f2417;--perkament:#efe3c2;--dof:#c4b492;--diep:#140e09;
 --v-b:env(safe-area-inset-top,0px);--v-o:env(safe-area-inset-bottom,0px);--v-l:env(safe-area-inset-left,0px);--v-r:env(safe-area-inset-right,0px);
---schrift:Cochin,"Palatino Linotype",Palatino,"Book Antiqua","Noto Serif",Georgia,serif}
+--k:46px;--mini:122px;--schrift:Cochin,"Palatino Linotype",Palatino,"Book Antiqua","Noto Serif",Georgia,serif}
+[data-tijd=hoeve]{--rand:#a9854c;--rand2:#5f4526}[data-tijd=burcht]{--rand:#a29d95;--rand2:#4c4946}[data-tijd=steden]{--rand:#dcc598;--rand2:#8a7350}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0907;color:var(--perkament);font:16px/1.4 var(--schrift);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 [hidden]{display:none!important}
 #wereld{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-h1,h2,p,fieldset{margin:0;padding:0;border:0}
-h2{font-size:20px;line-height:1.2;color:var(--goud-licht);font-weight:700}
-legend{padding:0;font-size:15px;color:var(--dof);margin-bottom:6px}
+h1,h2,p,fieldset{margin:0;padding:0;border:0}h2{font-size:20px;line-height:1.2;color:var(--goud-licht);font-weight:700}
+img{display:block;-webkit-user-drag:none;pointer-events:none}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block;margin:auto;pointer-events:none}
 
-/* Paneel: hout met een dubbele gouden lijst. */
-.paneel{position:relative;background:var(--nerf),linear-gradient(#3a2b20,var(--eik-diep));border:1.5px solid var(--lijn);box-shadow:inset 0 0 0 3px #17100b,inset 0 0 0 4px rgba(201,160,82,.5),0 6px 24px rgba(0,0,0,.6);border-radius:5px}
-.venster::before,.venster::after{content:"";position:absolute;width:11px;height:11px;top:-7px;left:50%;margin-left:-6px;background:linear-gradient(135deg,#f6e3a8,#a87e35);border:1px solid #3a2712;transform:rotate(45deg)}
-.venster::after{top:auto;bottom:-7px}
+/* Paneel: bouwstof met een gehakte rand. Inzet: verdiept vak voor tekst. */
+.paneel{position:relative;background:linear-gradient(rgba(0,0,0,.04),rgba(0,0,0,.34)),var(--stof,#2c2018) 0 0/200px,#2c2018;border:2px solid var(--rand2);box-shadow:inset 0 0 0 1px #0c0806,inset 0 0 0 2.5px var(--rand),inset 0 0 0 3.5px #0c0806,inset 0 0 22px rgba(0,0,0,.5),0 4px 18px rgba(0,0,0,.6);border-radius:4px;text-shadow:0 1px 2px #000}
+.inzet{background:rgba(14,9,6,.7);box-shadow:inset 0 2px 7px rgba(0,0,0,.85),0 1px 0 rgba(255,240,205,.14);border-radius:3px;padding:6px}
+button{font:600 16px/1.15 var(--schrift);color:var(--perkament);min-height:44px;padding:8px 14px;width:100%;border:1px solid #0c0806;border-radius:3px;background:linear-gradient(rgba(255,240,205,.1),rgba(0,0,0,.3)),var(--plaat,#4a3626) 0 0/200px,#4a3626;box-shadow:inset 0 0 0 1px rgba(255,235,190,.17),inset 0 -3px 5px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.6);text-shadow:0 1px 2px #000;touch-action:manipulation;cursor:pointer}
+button:active{filter:brightness(1.3)}button:focus-visible{outline:3px solid var(--goud-licht);outline-offset:2px}button:disabled{filter:grayscale(.8) brightness(.65)}
+button.hoofd,.opdracht.aan,.hoek[aria-pressed=true]{background:linear-gradient(#ecd693,#cfac5e 45%,#a37d38);border-color:#5b421b;color:#2b1c0c;text-shadow:0 1px 0 rgba(255,244,205,.5)}
+button.gevaar{background:linear-gradient(#b23a26,#7d1f12);color:#fff1dc}
 
-button{font:600 17px/1.15 var(--schrift);color:var(--perkament);min-height:48px;padding:10px 16px;width:100%;border:1.5px solid var(--lijn);border-radius:4px;background:var(--nerf),linear-gradient(#46352733,#0000),#34271d;box-shadow:inset 0 1px 0 rgba(255,235,190,.14),0 2px 5px rgba(0,0,0,.45);touch-action:manipulation;cursor:pointer}
-button:active{filter:brightness(1.25)}
-button:focus-visible{outline:3px solid var(--goud-licht);outline-offset:2px}
-button.hoofd{background:linear-gradient(#e9d28f,#cfac5e 45%,#a8833c);border-color:#f4e4b0;color:#2b1c0c;text-shadow:0 1px 0 rgba(255,244,205,.5)}
-/* Grote knop: dubbele lijst en een ruitje links en rechts. */
-.groot{position:relative;min-height:54px;padding:10px 40px;font-size:18px;letter-spacing:.11em;text-transform:uppercase;text-shadow:0 2px 3px rgba(0,0,0,.7);background:var(--nerf),linear-gradient(rgba(76,58,42,.94),rgba(38,28,20,.95));box-shadow:inset 0 0 0 3px rgba(23,16,11,.85),inset 0 0 0 4px rgba(201,160,82,.42),0 4px 14px rgba(0,0,0,.45)}
-.groot.hoofd{box-shadow:inset 0 0 0 3px rgba(122,88,34,.75),inset 0 0 0 4px rgba(255,240,195,.45),0 4px 18px rgba(0,0,0,.5);background:linear-gradient(#ead596,#d0ad60 45%,#a27c37)}
-.groot::before,.groot::after{content:"";position:absolute;top:50%;width:8px;height:8px;margin-top:-4px;background:linear-gradient(135deg,#f3dd9c,#b88d42);transform:rotate(45deg);box-shadow:0 0 6px rgba(240,205,120,.35)}
-.groot::before{left:17px}.groot::after{right:17px}.groot.hoofd::before,.groot.hoofd::after{background:#5c4019;box-shadow:none}
-.groot small{display:block;margin-top:4px;font:italic 400 15px/1.1 var(--schrift);letter-spacing:.02em;text-transform:none;opacity:.85}
-.rij .groot{padding:10px 22px;font-size:15px;letter-spacing:.04em}.rij .groot::before{left:9px}.rij .groot::after{right:9px}
-.keuzes{display:flex;gap:6px}
-.keuzes button{flex:1;min-width:0;padding:8px 2px;font-size:15px;font-weight:400}
-.keuzes button[aria-pressed=true]{background:linear-gradient(#e9d28f,#cfac5e 45%,#a8833c);color:#2b1c0c;border-color:#f4e4b0;font-weight:700}
-svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;display:block;margin:auto}
-
-#laden,#start{background:linear-gradient(rgba(10,7,5,.5),rgba(10,7,5,0) 24%,rgba(10,7,5,.12) 40%,rgba(10,7,5,.8) 74%,#0b0907),url(tafereel-staand-16ke2x3.webp) 50% 0/cover #0b0907}
+#laden,#start{background:linear-gradient(rgba(10,7,5,.42),rgba(10,7,5,0) 24%,rgba(10,7,5,0) 60%,rgba(10,7,5,.75)),url(tafereel-staand-16ke2x3.webp) 50% 0/cover #0b0907}
 #laden{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:15px;padding-bottom:calc(var(--v-o) + 15vh);z-index:20;transition:opacity .6s}
 #laden canvas{width:104px;height:104px;border-radius:22px;box-shadow:0 0 0 2px var(--goud),0 0 0 5px #17100b,0 10px 34px rgba(0,0,0,.7)}#laadtekst{font-style:italic;font-size:18px;text-shadow:0 2px 6px #000}
 .balk{width:210px;height:7px;border-radius:4px;background:#120c08;box-shadow:0 0 0 1px var(--lijn);overflow:hidden}.balk i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8f6c2e,#f0dfae);transition:width .2s}
-
-#start{position:fixed;inset:0;padding:calc(var(--v-b) + 12px) calc(var(--v-r) + 18px) calc(var(--v-o) + 14px) calc(var(--v-l) + 18px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#start{position:fixed;inset:0;padding:calc(var(--v-b) + 12px) calc(var(--v-r) + 18px) calc(var(--v-o) + 14px) calc(var(--v-l) + 18px);display:flex;flex-direction:column;align-items:center;justify-content:space-between}
 #vonken{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#start h1{position:relative;line-height:0;pointer-events:none}#titel{width:min(92vw,47vh,520px);height:auto}
-#hoofdmenu{position:relative;width:min(100%,430px);display:grid;gap:11px;margin:10px 0 18px}
-#tik{position:relative;display:flex;align-items:center;white-space:nowrap;width:auto;min-height:60px;margin:26px 0 15vh;padding:10px 20px;border:0;background:none;box-shadow:none;color:#e2cb92;font-size:18px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 2px 8px #000;animation:adem 3s ease-in-out infinite}
-#tik::before,#tik::after{content:"";display:inline-block;vertical-align:middle;width:34px;height:1px;margin:0 12px 0 0;background:linear-gradient(90deg,transparent,var(--goud))}#tik::after{transform:scaleX(-1);margin:0 0 0 8px}
+#start h1{position:relative;line-height:0;pointer-events:none;margin-top:3vh}#titel{width:min(84vw,40vh,480px);height:auto}
+#tik{position:relative;display:flex;align-items:center;white-space:nowrap;width:auto;min-height:60px;margin:auto 0 13vh;padding:10px 20px;border:0;background:none;box-shadow:none;color:#e2cb92;font-size:18px;font-weight:400;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 2px 8px #000;animation:adem 3s ease-in-out infinite}
+#tik::before,#tik::after{content:"";width:34px;height:1px;margin:0 12px 0 0;background:linear-gradient(90deg,transparent,var(--goud))}#tik::after{transform:scaleX(-1);margin:0 0 0 8px}
 @keyframes adem{50%{opacity:.5}}
 #start[data-stap=titel] #hoofdmenu,#start[data-stap=menu] #tik{display:none}
-.voet{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dof)}.voet b{color:inherit;font-weight:400}#start .voet{position:relative;width:min(100%,430px)}
+.voet{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dof)}.voet b{color:inherit;font-weight:400}#start .voet{position:relative;width:min(100%,320px);text-shadow:0 1px 3px #000}
+/* Menulijst: smalle zuil met compacte knoppen. */
+.lijst{display:grid;gap:5px;padding:11px}.lijst button{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px;padding:4px 12px}.lijst button img{position:absolute;left:8px;width:36px;height:36px}.lijst button small{display:block;margin-top:1px;font:italic 400 14px/1.1 var(--schrift);color:var(--dof)}
+#hoofdmenu{width:min(100%,320px);margin:auto 0 10px}#hoofdmenu button{min-height:50px;padding-left:50px;padding-right:14px;justify-content:flex-start;text-align:left}
 
-img{display:block;-webkit-user-drag:none;pointer-events:none}
-#boven{position:fixed;top:calc(var(--v-b) + 6px);left:calc(var(--v-l) + 6px);right:calc(var(--v-r) + 6px);display:flex;gap:6px;align-items:center;pointer-events:none}#boven>*{pointer-events:auto}
-#voorraad{flex:1;max-width:520px;height:46px;display:flex;justify-content:space-around;align-items:center;padding:0 7px}
-#voorraad span{display:flex;align-items:center;gap:1px;font:700 16px/1 var(--schrift);font-variant-numeric:tabular-nums;white-space:nowrap}#voorraad img{width:29px;height:29px;margin:0 -1px}
+/* Balk bovenin: dun en over de hele breedte. */
+#boven{position:fixed;top:0;left:0;right:0;height:calc(var(--v-b) + 46px);padding:var(--v-b) var(--v-r) 0 calc(var(--v-l) + 6px);display:flex;align-items:center;border-width:0 0 2px;border-radius:0;box-shadow:inset 0 -1px 0 #0c0806,inset 0 -2.5px 0 var(--rand),0 2px 10px rgba(0,0,0,.5)}
+#voorraad{flex:1;display:flex;justify-content:space-between;align-items:center;min-width:0;max-width:560px;gap:2px}#voorraad span{display:flex;align-items:center;gap:1px;font:700 16px/1 var(--schrift);font-variant-numeric:tabular-nums;white-space:nowrap}#voorraad img{width:26px;height:26px}
+#tijdnaam{display:none;flex:1;text-align:center;color:var(--goud-licht);font-size:17px}#menuknop{flex:none;width:44px;height:42px;min-height:0;height:44px;margin-left:6px;padding:0;border-radius:0;border-width:0 0 0 1px}
 .arm{color:#ff9a80!important}
-.rond{background:radial-gradient(circle at 50% 35%,#58432f,#2a1e15);flex:none;position:relative;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(201,160,82,.55),0 3px 10px rgba(0,0,0,.5)}
-.rond[aria-pressed=true],.opdracht.aan{background:linear-gradient(#e9d28f,#a8833c);color:#2b1c0c}
-.rond img{width:42px;height:42px;margin:auto}.rond b{position:absolute;right:-4px;bottom:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--rood);border:1.5px solid var(--goud);font:700 14px/19px var(--schrift);color:#fff3d6}
-#zij{position:fixed;top:calc(var(--v-b) + 62px);right:calc(var(--v-r) + 6px);display:flex;flex-direction:column-reverse;gap:10px}
-#melding{position:fixed;top:calc(var(--v-b) + 64px);left:50%;transform:translateX(-50%);max-width:min(calc(100vw - 128px),420px);padding:9px 16px;border-radius:4px;background:rgba(28,20,14,.93);border:1px solid var(--goud);font-weight:700;text-align:center;pointer-events:none}
-#onder{position:fixed;left:calc(var(--v-l) + 5px);right:calc(var(--v-r) + 5px);bottom:calc(var(--v-o) + 5px);display:flex;align-items:center;gap:10px;padding:10px;min-height:186px}
-.mini{flex:none;width:108px;height:108px}.mini canvas{width:100%;height:100%;display:block;touch-action:none;filter:drop-shadow(0 0 1px var(--goud)) drop-shadow(0 0 1px var(--goud))}
-#keuze{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:7px;align-content:center}
-.kop{display:flex;align-items:center;gap:6px;min-height:44px}.naamvak{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left}button.naamvak{min-height:44px;padding:0 4px 0 0;border:0;background:none;box-shadow:none;font-weight:400}.naamvak>img{width:44px;height:44px;flex:none;margin:-2px 0 -2px -4px}.kt>*{display:block}.kt{flex:1;min-width:0}.kt h2{font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.kt p{font-size:14px;line-height:1.2}
-.sluit{flex:none;width:44px;height:44px;min-height:44px;padding:0}.sluit svg{width:20px;height:20px}
-.tekst{font-size:15px;line-height:1.3}
-.rooster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.opdracht{position:relative;height:56px;min-height:0;padding:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}.opdracht>img{width:42px;height:42px;margin:-3px 0 -5px}.opdracht svg{width:26px;height:26px}.opdracht.breed{grid-column:span 2;flex-direction:row;gap:7px;font-size:16px}.opdracht.breed svg{margin:0}
-.opdracht .kosten{flex-wrap:wrap;justify-content:center;gap:0 3px}.opdracht:has(.kosten span+span)>img{width:42px;height:42px}.opdracht:has(.kosten span+span) .kosten{line-height:13px;flex-direction:column;align-items:flex-start;position:absolute;right:2px;bottom:2px}.opdracht:has(.kosten span+span)>img{position:absolute;left:-6px;top:0}
-.kosten{display:flex;gap:4px;font:700 13px/15px var(--schrift);text-shadow:0 1px 2px #000,0 0 2px #000}.kosten span{display:flex;align-items:center}.kosten img{width:15px;height:15px;margin:0}
-.rij{display:flex;align-items:center;gap:12px}.rij .kosten{font-size:18px;flex:none}.rij .kosten img{width:26px;height:26px}.rij button{flex:1}button:disabled{filter:grayscale(.8) brightness(.7)}
-#keuze .balk{width:100%}.wachtrij{display:flex;gap:4px;min-height:44px}.wacht{width:44px;height:44px;min-height:44px;flex:none;padding:0}.wacht img{width:38px;height:38px;margin:auto}
-.opdracht.wissel>img{opacity:.55}.opdracht.wissel svg{position:absolute;right:2px;stroke-width:3.4;filter:drop-shadow(0 1px 1px #000)}
-.rij .opdracht{flex:none;width:54px}.rij .tekst{flex:1}
-.hulp{margin-top:7px;font-size:15px;line-height:1.35;color:var(--dof);min-height:20px}
-.eindkop{display:flex;align-items:center;gap:14px}.eindkop img{width:104px;height:104px;margin:-8px}.venster .eindkop h2{text-align:left;font-size:30px}
-#stand{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#stand th{font-size:14px;color:var(--dof);font-weight:400;text-align:right;padding:2px 0}#stand td{padding:5px 0;border-top:1px solid rgba(201,160,82,.3);text-align:right;font-weight:700}#stand td:first-child{text-align:left;font-weight:400}#stand .meer{color:var(--goud-licht)}
-#uitleg{position:fixed;z-index:5;left:calc(var(--v-l) + 12px);right:calc(var(--v-r) + 12px);bottom:calc(var(--v-o) + var(--paneel,186px) + 14px);max-width:400px;padding:14px 16px;display:grid;gap:6px;pointer-events:none}#uitleg .kosten{font-size:18px}#uitleg .kosten img{width:26px;height:26px}
-.opdracht.onderzoek{background:var(--nerf),linear-gradient(#5b3a22,#33200f);border-color:var(--goud)}.opdracht.tijd{box-shadow:inset 0 0 0 1.5px rgba(240,223,174,.55),0 2px 5px rgba(0,0,0,.45)}.opdracht.mist>img{opacity:.6}
-.opdracht.dicht>img{filter:grayscale(1) brightness(.55);opacity:.75}.slot{position:absolute;right:4px;bottom:3px;min-width:20px;padding:0 4px;border-radius:3px;background:rgba(15,10,7,.85);border:1px solid var(--lijn);color:var(--goud-licht);font:700 13px/17px var(--schrift);text-align:center}
-.prijs{flex:none}
-#links{position:fixed;top:calc(var(--v-b) + 62px);left:calc(var(--v-l) + 6px);display:flex;flex-direction:column;align-items:flex-start;gap:10px;pointer-events:none}#links button{pointer-events:auto}#groepen{display:flex;flex-direction:column;gap:10px}
-#klok{width:auto;min-height:44px;padding:4px 12px 4px 8px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-size:18px}#klok[hidden]{display:none}#klok svg{width:26px;height:26px}#klok.vijand{border-color:#d0432e;color:#ffb7a4}
-#melding.feest{width:max-content;font-size:20px;line-height:1.25;padding:14px 20px;z-index:4;background:var(--nerf),linear-gradient(#3a2b20,var(--eik-diep));color:var(--goud-licht);box-shadow:inset 0 0 0 3px #17100b,inset 0 0 0 4px rgba(201,160,82,.5),0 8px 30px rgba(0,0,0,.6)}
+
+/* Balk onderin: opdrachten links, gegevens in het midden, minikaart rechts. */
+#onder{position:fixed;left:0;right:0;bottom:0;padding:8px calc(var(--v-r) + 6px) calc(var(--v-o)*.6 + 6px) calc(var(--v-l) + 6px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;border-width:2px 0 0;border-radius:0;box-shadow:inset 0 1px 0 #0c0806,inset 0 3px 0 var(--rand),inset 0 4px 0 #0c0806,0 -2px 12px rgba(0,0,0,.5)}
+#opdrachten{display:grid;grid-template-columns:repeat(3,var(--k));grid-auto-rows:var(--k);gap:3px;align-content:start}
+.leeg,.opdracht{border-radius:3px;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 1px 0 rgba(255,240,205,.12)}.leeg{background:rgba(12,8,5,.42)}
+.opdracht{position:relative;width:var(--k);height:var(--k);min-height:0;padding:0;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(150,120,80,.5),rgba(20,13,8,.72));box-shadow:inset 0 0 0 1px rgba(255,235,190,.22),inset 0 -4px 7px rgba(0,0,0,.5),0 1px 2px #000}.opdracht>img{width:100%;height:100%;transform:scale(1.06)}.opdracht svg{width:27px;height:27px;filter:drop-shadow(0 1px 1px #000)}.opdracht.aan svg{filter:none}
+.opdracht.onderzoek{box-shadow:inset 0 0 0 1.5px var(--goud),inset 0 -4px 7px rgba(0,0,0,.5)}.opdracht.tijd{box-shadow:inset 0 0 0 2px var(--goud-licht)}.opdracht.mist>img{opacity:.5}
+.opdracht.duur>img{filter:brightness(.62) saturate(.6)}.opdracht.duur::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 9px 2px rgba(214,58,34,.85);border-radius:3px}
+.opdracht.dicht>img{filter:grayscale(1) brightness(.5);opacity:.75}.slot{position:absolute;right:2px;bottom:2px;min-width:18px;padding:0 3px;border-radius:2px;background:rgba(15,10,7,.85);border:1px solid var(--lijn);color:var(--goud-licht);font:700 12px/15px var(--schrift);text-align:center}
+.opdracht.wissel>img{opacity:.5}.opdracht.wissel svg{position:absolute;inset:0;margin:auto;stroke-width:3.4}
+#opdrachten.plaatsen{display:flex;flex-direction:column;gap:4px;width:calc(var(--k)*3 + 6px)}#bouwJa{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:17px}#bouwJa svg{margin:0;width:34px;height:34px}#bouwNee{height:44px}
+#keuze{min-width:0;height:calc(var(--k)*3 + 6px);background:rgba(14,9,6,.7);box-shadow:inset 0 2px 7px rgba(0,0,0,.85),0 1px 0 rgba(255,240,205,.14);border-radius:3px;padding:3px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden}
+.naamvak{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;min-height:44px;flex:1;min-width:0;padding:0;border:0;background:none;box-shadow:none;font-weight:400}.naamvak h2{font-size:14px;line-height:1.1;text-align:center;overflow-wrap:anywhere;hyphens:auto}.naamvak>img{width:46px;height:46px;border-radius:3px;background:rgba(150,120,80,.25);box-shadow:inset 0 0 0 1px rgba(255,235,190,.2)}.naamvak.smal{flex:none}
+.leven{position:relative;width:min(100%,130px);height:15px;border-radius:2px;background:#0d0906;box-shadow:0 0 0 1px rgba(255,235,190,.25);overflow:hidden;flex:none}.leven i{position:absolute;inset:0 auto 0 0}.leven b{position:relative;display:block;font:700 12.5px/15px var(--schrift);text-align:center;color:#fff;font-variant-numeric:tabular-nums}
+.cijfers{display:grid;grid-template-columns:auto auto;gap:1px 9px}.cijfers>span{display:flex;align-items:center;gap:2px}.cijfers svg{width:15px;height:15px;margin:0;color:var(--dof)}.cijfers b{font:700 14px/17px var(--schrift);font-variant-numeric:tabular-nums}
+.regel{font-size:13px;line-height:1.15;text-align:center;font-weight:400}.naamvak .regel{margin-top:-1px}.prijs{flex:none}
+.kosten{display:flex;flex-wrap:wrap;justify-content:center;gap:0 6px;font:700 15px/19px var(--schrift)}.kosten span{display:flex;align-items:center}.kosten img{width:20px;height:20px}
+.soorten{flex:1;min-height:0;width:100%;display:flex;flex-wrap:wrap;gap:3px;align-content:flex-start;justify-content:center;overflow-y:auto;touch-action:pan-y;scrollbar-width:none}.soorten::-webkit-scrollbar,.wachtrij::-webkit-scrollbar{display:none}.soort,.wacht{position:relative;flex:none;width:44px;height:44px;min-height:44px;padding:0;overflow:hidden;touch-action:pan-y}.soort img,.wacht img{width:100%;height:100%}.soort b,.wacht b{position:absolute;right:3px;bottom:1px;font:700 15px/16px var(--schrift);text-shadow:0 1px 2px #000,0 0 3px #000,0 0 4px #000}.totaal{color:var(--dof)}
+#keuze .balk{width:100%;flex:none}.wachtrij{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;flex:1;min-height:44px;overflow-y:auto;touch-action:pan-y;scrollbar-width:none;align-content:flex-start}.wacht i{position:absolute;left:3px;top:0;font:700 16px/16px var(--schrift);color:#ff9a80;text-shadow:0 1px 2px #000}#keuze.bezig{justify-content:flex-start;gap:4px;padding-top:0}#keuze.bezig .naamvak{min-height:44px;margin-bottom:-9px;height:44px}
+/* Minikaart met de vaste knoppen in de vier hoeken. */
+.mini{position:relative;width:var(--mini);height:calc(var(--k)*3 + 6px)}.mini canvas{position:absolute;left:50%;top:50%;width:var(--mini);height:var(--mini);transform:translate(-50%,-50%);touch-action:none;filter:drop-shadow(0 0 1px var(--rand)) drop-shadow(0 0 1px var(--rand))}
+.hoek{position:absolute;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;isolation:isolate}.hoek::before{content:"";position:absolute;inset:4px;border-radius:50%;z-index:-1;background:radial-gradient(circle at 50% 30%,#6a5238,#24190f);box-shadow:0 0 0 1.5px var(--rand),0 0 0 3px #0c0806,0 2px 5px #000}.hoek[aria-pressed=true]{background:none}.hoek[aria-pressed=true]::before{background:linear-gradient(#ecd693,#a37d38)}
+.hoek img{width:34px;height:34px;margin:auto}.hoek svg{width:20px;height:20px}.hoek b{position:absolute;right:0;bottom:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--rood);border:1px solid var(--goud);font:700 12px/16px var(--schrift);color:#fff3d6}
+#legerknop{left:-5px;top:-5px}#werkloos{right:-5px;top:-5px}#kaderknop,#losknop{left:-5px;bottom:-5px}#erna{right:-5px;bottom:-5px}
+#groepen{position:absolute;left:calc(var(--v-l) + 6px);bottom:100%;display:flex;gap:4px}.groep{position:relative;width:46px;height:44px;min-height:0;padding:0;border-radius:5px 5px 0 0;border-bottom:0}.groep img{width:38px;height:38px;margin:auto}.groep i,.groep b{position:absolute;font:700 14px/15px var(--schrift);text-shadow:0 1px 2px #000,0 0 3px #000}.groep i{left:4px;top:2px;color:var(--goud-licht)}.groep b{right:4px;bottom:2px}.groep[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--goud-licht)}
+
+#melding{position:fixed;top:calc(var(--v-b) + 54px);left:50%;transform:translateX(-50%);max-width:min(calc(100vw - 24px),420px);width:max-content;padding:7px 14px;border-radius:3px;background:rgba(20,14,9,.88);border:1px solid var(--goud);font-weight:700;text-align:center;pointer-events:none;z-index:4}
+#melding.feest{font-size:20px;line-height:1.25;padding:12px 20px;color:var(--goud-licht);background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.4)),var(--stof) 0 0/200px;box-shadow:inset 0 0 0 2px #0c0806,inset 0 0 0 3.5px var(--rand),0 8px 30px rgba(0,0,0,.6)}
+#uitleg{position:fixed;z-index:5;left:calc(var(--v-l) + 6px);right:calc(var(--v-r) + 6px);bottom:calc(var(--paneel,160px) + 6px);max-width:360px;padding:11px 14px;display:grid;gap:5px;pointer-events:none;font-size:15px;line-height:1.3}#uitleg .kosten{justify-content:flex-start;font-size:17px}#uitleg .kosten img{width:24px;height:24px}
+.gegevens{border-collapse:collapse;width:100%;font-size:14px;line-height:1.25}.gegevens td{padding:2px 0;border-top:1px solid rgba(201,160,82,.28);vertical-align:top}.gegevens td:first-child{color:var(--dof);padding-right:12px;white-space:nowrap}
+#klok{position:fixed;top:calc(var(--v-b) + 50px);left:calc(var(--v-l) + 6px);width:auto;min-height:44px;padding:4px 12px 4px 8px;display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-size:18px}#klok.vijand{border-color:#d0432e;color:#ffb7a4}
 #kader{position:fixed;border:2px solid var(--goud-licht);background:rgba(246,220,151,.16);pointer-events:none}
 
-.overlay{position:fixed;inset:0;background:rgba(8,5,3,.7);display:flex;align-items:center;justify-content:center;padding:calc(var(--v-b) + 14px) calc(var(--v-r) + 16px) calc(var(--v-o) + 14px) calc(var(--v-l) + 16px);z-index:10}
-.venster{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);width:min(100%,400px);padding:20px 18px 16px;display:grid;gap:12px;max-height:100%}
-.venster h2{text-align:center;font-size:24px}#menuKnoppen{display:grid;gap:10px}
-.schuiven{display:grid;grid-template-columns:1fr 1fr;gap:14px}.schuiven label{display:grid;font-size:15px;color:var(--dof);min-width:0}
+/* Vensters */
+.overlay{position:fixed;inset:0;background:rgba(8,5,3,.5);display:flex;align-items:center;justify-content:center;padding:calc(var(--v-b) + 10px) calc(var(--v-r) + 10px) calc(var(--v-o) + 10px) calc(var(--v-l) + 10px);z-index:10}
+.overlay.licht{background:rgba(8,5,3,.18);align-items:flex-start;justify-content:flex-end;padding:calc(var(--v-b) + 46px) calc(var(--v-r) + 4px) 0 0}.overlay.licht .venster{width:224px;padding:9px;gap:4px}.overlay.licht .voet{font-size:13px;padding:2px 3px 0}
+.venster{width:min(100%,360px);max-height:100%;padding:13px 14px 12px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.venster.breed{width:min(100%,430px);grid-template-rows:auto minmax(0,1fr) auto}.venster h2{text-align:center;font-size:21px}
+.rij{display:flex;gap:7px}.rij button{flex:1;min-width:0;min-height:46px}
+.tweeluik{display:grid;gap:8px;min-height:0;grid-template-columns:minmax(0,1fr)}.rol{overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0}.rol button{touch-action:pan-y}
+.optie{display:grid;grid-template-columns:minmax(70px,.8fr) 1fr;align-items:center;gap:8px;min-height:44px}.optie>span{color:var(--dof);padding-left:4px}.opties{display:grid;gap:4px}
+.keuzeknop{position:relative;text-align:left;padding:4px 26px 4px 10px;font-weight:600}.keuzeknop::after{content:"";position:absolute;right:10px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid var(--goud-licht);border-width:0 2px 2px 0;transform:rotate(45deg)}.keuzeknop.alleenverf{padding:4px}.keuzeknop.alleenverf::after{display:none}
+.verf{display:block;width:30px;height:30px;border-radius:3px;border:2px solid #0c0806;box-shadow:0 0 0 1.5px var(--rand),inset 0 3px 5px rgba(255,255,255,.3),inset 0 -4px 6px rgba(0,0,0,.35);margin:auto;flex:none}
+.keuzevlak{position:fixed;inset:0;z-index:30}.keuzelijst{position:fixed;display:grid;gap:3px;padding:7px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow-y:auto}.keuzelijst button{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 14px 4px 10px;width:auto}.keuzelijst .verf{margin:0}.keuzelijst b{display:block;font-weight:600}.keuzelijst small{display:block;font:400 14px/1.15 var(--schrift);color:var(--dof)}.keuzelijst .nu{box-shadow:inset 0 0 0 2px var(--goud-licht)}
+#spelerslijst{display:grid;gap:4px;align-content:start}.speler{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:8px;min-height:44px}.speler button{min-width:0}.speler>button[hidden]+b{grid-column:2}
+.kaartvak{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}#voorbeeld{width:136px;height:136px;transition:opacity .15s;filter:drop-shadow(0 0 1px var(--rand)) drop-shadow(0 0 1px var(--rand))}
+#plekken{display:grid;gap:3px;align-content:start}.plekrij{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;padding:3px 9px;font-weight:400;font-size:14px}.plekrij b{font-size:15px;color:var(--goud-licht)}.plekrij span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plekrij small{color:var(--dof);font-size:13px}.plekrij[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--goud-licht);background:linear-gradient(rgba(240,223,174,.24),rgba(120,90,40,.24)),var(--plaat) 0 0/200px}
+#plekdetail{display:flex;gap:10px;align-items:center;min-height:92px}#plekdetail img,.geenbeeld{flex:none;width:120px;height:80px;border-radius:2px;box-shadow:0 0 0 1.5px var(--rand);object-fit:cover}.geenbeeld{background:repeating-linear-gradient(45deg,#1c140e 0 6px,#241a12 6px 12px)}#plekdetail div{display:grid;gap:2px;font-size:14px;line-height:1.2}#plekdetail b{font-size:17px;color:var(--goud-licht)}
+.hulp{font-size:15px;line-height:1.35;color:var(--dof);padding:6px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:none;touch-action:none}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;border:1px solid var(--lijn);background:linear-gradient(90deg,#8f6c2e,#f0dfae) 0/var(--vol,50%) 100% no-repeat #120c08}input[type=range]::-moz-range-track{height:8px;border-radius:4px;border:1px solid var(--lijn);background:linear-gradient(90deg,#8f6c2e,#f0dfae) 0/var(--vol,50%) 100% no-repeat #120c08}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:5px;transform:rotate(45deg) scale(.82);background:linear-gradient(135deg,#f6e3a8,#a87e35);border:1.5px solid #3a2712;box-shadow:0 2px 6px rgba(0,0,0,.6)}input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:5px;transform:rotate(45deg);background:linear-gradient(135deg,#f6e3a8,#a87e35);border:1.5px solid #3a2712}
+.eindkop{display:flex;align-items:center;gap:14px}.eindkop img{width:96px;height:96px;margin:-6px}.venster .eindkop h2{text-align:left;font-size:28px}
+#stand{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#stand th{font-size:14px;color:var(--dof);font-weight:400;text-align:right;padding:2px 0}#stand td{padding:5px 0;border-top:1px solid rgba(201,160,82,.3);text-align:right;font-weight:700}#stand td:first-child{text-align:left;font-weight:400}#stand .meer{color:var(--goud-licht)}
 #update{position:fixed;z-index:15;left:50%;transform:translateX(-50%);top:calc(var(--v-b) + 10px);width:min(calc(100% - 24px),380px);display:flex;align-items:center;gap:12px;padding:12px 14px}#update p{flex:1}#update button{width:auto}
 
+@media (max-width:374px){:root{--k:44px;--mini:96px}#voorraad span{font-size:15px}#voorraad img{width:23px;height:23px}.plekrij{grid-template-columns:80px minmax(0,1fr) auto}#tik{font-size:16px;letter-spacing:.1em;padding-inline:0}}
+@media (max-height:700px) and (orientation:portrait){#voorbeeld{width:104px;height:104px}.venster.breed{gap:7px;padding:10px 12px}.venster h2{font-size:19px}.tweeluik{gap:6px}.inzet{padding:4px}}
+/* Liggend op een telefoon: twee rijen knoppen, het midden naast elkaar. */
 @media (orientation:landscape) and (max-height:560px){
-  #laden,#start{background-image:linear-gradient(90deg,rgba(10,7,5,.5),rgba(10,7,5,.1) 45%,rgba(10,7,5,.78)),url(tafereel-liggend-1uicmf9.webp);background-position:50% 50%}#laden{padding-bottom:calc(var(--v-o) + 24px)}
-  #start{display:grid;grid-template:1fr auto auto 1fr/1fr minmax(290px,350px);column-gap:26px}#start h1{grid-area:1/1/5/2;align-self:center;justify-self:center}#titel{width:min(100%,104vh,460px)}
-  #hoofdmenu{grid-area:2/2;margin:0;gap:9px}#hoofdmenu .groot{min-height:50px;padding-block:7px}#tik{grid-area:2/2;margin:0;font-size:15px;letter-spacing:.12em;padding:10px 0}#tik::before,#tik::after{width:18px}#start .voet{grid-area:3/2;margin-top:12px}
-  #onder{right:auto;width:min(430px,56vw);min-height:150px;padding:8px 10px}.mini{width:104px;height:104px}.opdracht{height:46px}.opdracht>img{width:34px;height:34px}#keuze{gap:5px}
-  .venster{width:min(100%,640px);gap:9px;padding:13px 18px 11px}.venster h2{font-size:20px}.rol.twee{grid-template-columns:1fr 1fr;gap:9px 18px}.venster .groot{min-height:46px;padding-block:6px}.venster legend{font-size:14px;margin-bottom:3px}.venster .keuzes button{min-height:44px;padding-block:4px}.hulp{margin-top:4px;font-size:14px;line-height:1.25}
-  #menuKnoppen{grid-template-columns:1fr 1fr;gap:9px}#menu .venster{width:min(100%,600px)}.venster.smal{grid-template-rows:none;align-items:start;gap:10px 16px}
-  #nieuwSpel .venster,#opslagscherm .venster{width:min(100%,770px)}#links,#groepen{flex-direction:row}#uitleg.paneel.paneel{left:calc(var(--v-l) + min(430px,56vw) + 14px);right:calc(var(--v-r) + 64px);bottom:calc(var(--v-o) + 6px);max-width:360px;padding:11px 14px;gap:4px}.gegevens{font-size:14px}.gegevens td{padding:2px 0}.metnaam svg{width:22px;height:22px}
-  
-  .venster.smal .rij,.eindkop,.venster.smal .hulp#vervangt{grid-column:1/-1}#einde .venster{grid-template-columns:1fr 1.35fr}#einde #stand{grid-column:2;grid-row:1/3}#einde .eindkop{grid-column:1}#einde .rij{grid-column:1;flex-direction:column;align-items:stretch;gap:8px}#stand td{padding:3px 0;font-size:15px}.eindkop img{width:80px;height:80px}.venster .eindkop h2{font-size:24px}
+  :root{--mini:104px}
+  #laden,#start{background-image:linear-gradient(90deg,rgba(10,7,5,.3),rgba(10,7,5,0) 45%,rgba(10,7,5,.55)),url(tafereel-liggend-1uicmf9.webp);background-position:50% 50%}#laden{padding-bottom:calc(var(--v-o) + 24px)}
+  #start{display:grid;grid-template:1fr auto auto 1fr/1fr minmax(270px,300px);column-gap:26px}#start h1{grid-area:1/1/5/2;align-self:center;justify-self:center;margin:0}#titel{width:min(100%,96vh,440px)}#hoofdmenu{grid-area:2/2;margin:0}#hoofdmenu button{min-height:46px}#tik{grid-area:2/2;margin:0;font-size:15px;letter-spacing:.12em;padding:10px 0}#tik::before,#tik::after{width:18px}#start .voet{grid-area:3/2;margin-top:10px}
+  #opdrachten{grid-template-columns:repeat(5,var(--k))}#opdrachten.plaatsen{flex-direction:row;width:calc(var(--k)*5 + 12px)}#bouwJa{flex:1.4;flex-direction:row}#bouwNee{flex:1;height:auto}
+  #keuze,.mini{height:calc(var(--k)*2 + 3px)}.mini{width:128px}.mini canvas{width:92px;height:92px}
+  #keuze{flex-direction:row;gap:14px;padding:3px 12px}.naamvak{display:grid;grid-template:auto auto/auto auto;grid-auto-flow:column;gap:3px 14px;justify-content:center;align-items:center}.naamvak>img{grid-area:1/1/4/2;width:62px;height:62px}.naamvak h2{grid-column:2;font-size:17px;text-align:left}.naamvak .leven{grid-column:2;width:150px}.naamvak .cijfers,.naamvak .regel{grid-area:1/3/4/4;margin:0;font-size:15px;text-align:left}
+  .soorten{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;align-content:center;align-items:center;justify-content:safe center}#keuze.bezig{justify-content:center;padding-top:3px}#keuze.bezig .naamvak{display:flex;flex:none;margin:0;width:auto;min-width:56px;height:auto}#keuze.bezig .balk{width:90px}.wachtrij{flex-wrap:nowrap;overflow-x:auto;touch-action:pan-x;align-items:center;justify-content:flex-start}
+  #tijdnaam{display:block}#uitleg{max-width:340px}
+  .venster.breed{width:min(100%,760px)}.venster.breed .tweeluik{grid-template-columns:1.15fr 1fr}#nieuwSpel .tweeluik{grid-template-columns:1.2fr 1fr;grid-template-rows:auto minmax(0,1fr)}#nieuwSpel .kaartvak{grid-area:1/2/3/3;grid-template-columns:1fr;justify-items:center;align-content:center}#voorbeeld{width:158px;height:158px}#nieuwSpel .opties{grid-template-columns:1fr 1fr;gap:3px 8px}.optie{grid-template-columns:1fr}#nieuwSpel .optie{gap:0}#nieuwSpel .optie>span{font-size:13px;line-height:1.1}#instellingen .venster{width:min(100%,560px)}#instellingen .opties{grid-template-columns:1fr 1fr;gap:4px 18px}#instellingen .optie{grid-template-columns:76px 1fr}
+  #plekdetail{flex-direction:column;justify-content:center;text-align:center}#plekdetail img,#plekdetail .geenbeeld{width:168px;height:112px}
+  .overlay.licht .venster{width:250px}#einde .venster{grid-template-columns:1fr 1.35fr;grid-template-rows:none;gap:10px 16px}#einde #stand{grid-column:2;grid-row:1/3}#einde .rij{flex-direction:column}#stand td{padding:3px 0;font-size:15px}
 }
+/* Tablet: grotere knoppen in twee rijen, minikaart iets groter. */
 @media (min-width:700px) and (min-height:561px){
-  #onder{right:auto;width:min(calc(100% - 24px),760px);left:calc(var(--v-l) + 12px);bottom:calc(var(--v-o) + 12px);padding:14px;gap:16px;min-height:210px}.mini{width:176px;height:176px}#keuze{gap:9px}
-  .rooster{grid-template-columns:repeat(8,minmax(0,1fr))}.opdracht{height:64px}.kop,button.naamvak{min-height:50px}.kt h2{font-size:21px}.kt p,.tekst{font-size:16px}.naamvak>img{width:52px;height:52px}.sluit{width:48px;height:48px}
-  #voorraad{height:54px;max-width:640px}#voorraad img{width:34px;height:34px}#voorraad span{font-size:19px;gap:4px}.rond{width:56px;height:56px}.rond img{width:48px;height:48px}#zij,#links{top:calc(var(--v-b) + 74px)}#melding{top:calc(var(--v-b) + 76px)}
-  .soort{min-width:62px;height:50px}.wacht{width:52px;height:52px}.wacht img{width:44px;height:44px}.wachtrij{min-height:52px}#uitleg{left:calc(var(--v-l) + 12px)}
-  .venster{width:min(100%,460px);padding:26px 26px 20px;gap:16px}.venster.breed,#nieuwSpel .venster,#opslagscherm .venster{width:min(100%,740px)}#nieuwSpel .rol,#opslagscherm .rol{grid-template-columns:1fr 1fr;gap:16px 22px}
+  :root{--k:62px;--mini:176px}#boven{height:calc(var(--v-b) + 52px)}#voorraad{flex:0 0 auto;max-width:none;gap:16px}#voorraad span{font-size:19px;gap:3px}#voorraad img{width:32px;height:32px}#tijdnaam{display:block;font-size:19px}#menuknop{height:50px;width:56px}
+  #onder{padding:12px 14px 12px;gap:14px}#opdrachten{grid-template-columns:repeat(5,var(--k));gap:5px;align-content:center}#opdrachten.plaatsen{width:calc(var(--k)*5 + 20px)}#keuze,.mini{height:166px}.opdracht svg{width:34px;height:34px}#bouwJa{font-size:20px}
+  .hoek{width:54px;height:54px}.hoek img{width:42px;height:42px}.hoek svg{width:25px;height:25px}.hoek b{font-size:14px;height:21px;line-height:19px;min-width:21px}.mini{width:200px}
+  .naamvak h2{font-size:18px}.naamvak>img{width:66px;height:66px}.leven{height:19px;width:170px}.leven b{font-size:15px;line-height:19px}.cijfers{grid-template-columns:repeat(4,auto);gap:1px 14px}.cijfers b{font-size:17px}.cijfers svg{width:19px;height:19px}.regel{font-size:16px}.soort,.wacht{width:54px;height:54px}.groep{width:58px;height:54px}.groep img{width:48px;height:48px}#uitleg{left:14px;font-size:17px;max-width:420px}#melding{top:calc(var(--v-b) + 62px)}
+  .venster{width:min(100%,460px);padding:20px}.venster.breed{width:min(100%,680px)}.venster.breed .tweeluik{grid-template-columns:1.2fr 1fr}#nieuwSpel .kaartvak{grid-area:1/2/3/3;grid-template-columns:1fr;justify-items:center}#voorbeeld{width:230px;height:230px}#plekdetail{flex-direction:column;justify-content:center;text-align:center}#plekdetail img,#plekdetail .geenbeeld{width:210px;height:140px}#einde .venster{width:min(100%,460px)}.overlay.licht{padding-top:calc(var(--v-b) + 54px)}.overlay.licht .venster{width:270px}
 }
-@media (max-width:345px){.keuzes button{font-size:13px}.mini{width:96px;height:96px}}
-@media (max-width:375px){.mini{width:96px;height:96px}#onder{gap:8px;padding:9px}#voorraad{padding:0 4px}#voorraad img{width:25px;height:25px}#voorraad span{font-size:15px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-.rij button{min-width:0}
-@media (max-width:375px){#tik{font-size:16px;letter-spacing:.12em;padding-inline:0}#tik::before,#tik::after{width:22px}.rij .groot{padding-inline:20px;font-size:15px;letter-spacing:.03em}.rij .groot::before{left:8px}.rij .groot::after{right:8px}}
-
-@media (max-width:480px){#voorraad.vol img{width:22px;height:22px;margin:0}#voorraad.vol span{font-size:15px}}
-@media (max-width:375px){.rij .groot{padding-inline:8px}.rij .groot::before,.rij .groot::after{display:none}}
-
-/* Vensters met veel inhoud: het midden schuift, titel en knoppen blijven staan. */
-.rol{display:grid;gap:12px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;min-height:0;align-content:start;margin:0 -6px;padding:0 6px}.rol button,.rol input{touch-action:pan-y}.rol input[type=range]{touch-action:none}
-.kleuren button{height:48px;background:linear-gradient(rgba(255,255,255,.18),rgba(0,0,0,.25)),var(--kl)!important}.kleuren button[aria-pressed=true]{border:3px solid var(--goud-licht);box-shadow:0 0 0 2px #17100b,0 0 12px rgba(240,223,174,.6)}
-.plek{display:flex;gap:6px}.plekknop{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:5px 8px 5px 5px;min-height:68px;text-align:left;font-weight:400}.plekknop img,.geenbeeld{flex:none;width:87px;height:58px;border-radius:3px;border:1px solid var(--lijn);object-fit:cover}.geenbeeld{background:repeating-linear-gradient(45deg,#1c140e 0 6px,#241a12 6px 12px)}
-.plektekst{min-width:0;display:grid;gap:1px;line-height:1.15;font-size:15px}.plektekst b{color:var(--goud-licht);font-size:16px}.plektekst .klein{font-size:14px;color:var(--dof)}.plektekst .klein:empty{display:none}.wis{flex:none;width:46px;padding:0}.wis.aan{background:var(--rood);border-color:#e8a08f}.plekknop.aan{border-color:var(--goud-licht);background:var(--nerf),linear-gradient(#6b4a22,#3d2a14)}
-/* Knoppen met een kort woord eronder, soorten in een groep, wachtrij en gegevens. */
-.metnaam{gap:1px}.metnaam svg{margin:0 auto;width:25px;height:25px}.kort{font:600 13px/14px var(--schrift);letter-spacing:0;white-space:nowrap}
-.soorten{flex:1;min-width:0;display:flex;gap:5px;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.soorten::-webkit-scrollbar{display:none}.soort{position:relative;flex:none;width:auto;min-width:52px;height:44px;min-height:44px;padding:0 5px 0 1px;display:flex;align-items:center;gap:0;touch-action:pan-x}.soort img{width:36px;height:36px;margin:0 -2px}.soort b{font-size:15px}
-.wachtrij{overflow-x:auto;touch-action:pan-x;scrollbar-width:none}.wacht{position:relative;touch-action:pan-x}.wacht b{position:absolute;left:2px;top:1px;font:700 14px/16px var(--schrift);text-shadow:0 1px 2px #000,0 0 3px #000}.wacht i{position:absolute;right:3px;bottom:0;font:700 16px/16px var(--schrift);color:#ff9a80;text-shadow:0 1px 2px #000}
-.gegevens{border-collapse:collapse;width:100%;font-size:15px;line-height:1.25}.gegevens td{padding:3px 0;border-top:1px solid rgba(201,160,82,.28);vertical-align:top}.gegevens td:first-child{color:var(--dof);padding-right:12px;white-space:nowrap}
-.groep i{position:absolute;left:-3px;top:-4px;min-width:20px;height:20px;border-radius:10px;background:#1c140e;border:1.5px solid var(--goud);font:700 13px/17px var(--schrift);text-align:center;color:var(--goud-licht)}.groep[aria-pressed=true] b{color:#fff3d6}
-@media (max-width:375px){.kort{font-size:12px}}
-#menuknop{margin-left:auto}#uitleg[data-info]{right:calc(var(--v-r) + 68px)}
-@media (min-width:700px) and (min-height:561px){#uitleg[data-info]{right:calc(var(--v-r) + 80px)}}
-@media (max-height:720px) and (orientation:portrait){#nieuwSpel .venster{padding:14px 18px 11px;gap:9px}#nieuwSpel .rol{gap:7px}#nieuwSpel legend{font-size:14px;margin-bottom:2px}#nieuwSpel .keuzes button{min-height:44px;height:44px;padding-block:4px}#nieuwSpel .hulp{margin-top:3px;font-size:14px;line-height:1.2}#nieuwSpel .groot{min-height:48px;padding-block:6px}#nieuwSpel h2{font-size:21px}}
 </style>
 </head>
 <body>
@@ -160,45 +146,44 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
   <canvas id="vonken" aria-hidden="true"></canvas>
   <h1><img id="titel" src="titel-uwgssq.webp" alt="Thatch to Throne" draggable="false"></h1>
   <button id="tik" type="button">Tik om te beginnen</button>
-  <nav id="hoofdmenu">
-    <button class="groot hoofd" id="doorgaan" hidden>Verder spelen<small id="waar"></small></button>
-    <button class="groot" id="nieuw">Nieuw spel</button>
-    <button class="groot" id="naarLaden" hidden>Spel laden</button>
-    <button class="groot" id="naarInstellingen">Instellingen</button>
-    <button class="groot" id="installeer" hidden>Zet op het beginscherm</button>
+  <nav id="hoofdmenu" class="paneel lijst">
+    <button id="doorgaan" data-icoon="zwaardvechter" hidden><span>Verder spelen<small id="waar"></small></span></button>
+    <button id="nieuw" data-icoon="banier"><span>Nieuw spel</span></button>
+    <button id="naarLaden" data-icoon="huis" hidden><span>Spel laden</span></button>
+    <button id="naarInstellingen" data-icoon="houweel"><span>Instellingen</span></button>
+    <button id="installeer" data-icoon="wambuis" hidden><span>Zet op het beginscherm</span></button>
   </nav>
   <p class="voet"><span>Versie <b class="versie"></b></span><span id="status"></span></p>
 </section>
 
 <section id="spel" hidden>
-  <div id="boven"><div id="voorraad" class="paneel"></div><button id="menuknop" class="rond" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
-  <div id="zij">
-    <button id="erna" class="rond" aria-label="Opdrachten achter elkaar geven" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h7M17.5 11v9M13 15.5h9"/></svg></button>
-    <button id="werkloos" class="rond" aria-label="Volgende dorpeling zonder werk" hidden><img alt=""><b></b></button>
-    <button id="legerknop" class="rond" aria-label="Kies al je soldaten" hidden><img alt=""><b></b></button>
-    <button id="kaderknop" class="rond" aria-label="Groep kiezen met een kader" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M12 4h0M16 4h4v4M20 12h0M20 16v4h-4M12 20h0M8 20H4v-4M4 12h0"/></svg></button>
-  </div>
-  <div id="links">
-    <button id="klok" class="paneel" aria-label="Tijd tot de kathedraal wint" hidden><svg viewBox="0 0 24 24"><path d="M12 2v5M9.5 4.5h5M12 7l6 6v8H6v-8zM10 21v-4a2 2 0 0 1 4 0v4"/></svg><b></b></button>
-    <div id="groepen"></div>
-  </div>
+  <div id="boven" class="paneel"><div id="voorraad"></div><b id="tijdnaam"></b><button id="menuknop" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg></button></div>
+  <button id="klok" class="paneel" aria-label="Tijd tot de kathedraal wint" hidden><svg viewBox="0 0 24 24"><path d="M12 2v5M9.5 4.5h5M12 7l6 6v8H6v-8zM10 21v-4a2 2 0 0 1 4 0v4"/></svg><b></b></button>
   <div id="melding" role="status" hidden></div>
   <div id="uitleg" class="paneel" hidden></div>
-  <div id="onder" class="paneel"><div class="mini"><canvas id="minikaart" aria-label="Minikaart"></canvas></div><div id="keuze"></div></div>
+  <div id="onder" class="paneel">
+    <div id="groepen"></div>
+    <div id="opdrachten"></div>
+    <div id="keuze"></div>
+    <div class="mini"><canvas id="minikaart" aria-label="Minikaart"></canvas>
+      <button id="legerknop" class="hoek" aria-label="Kies al je soldaten" hidden><img alt=""><b></b></button>
+      <button id="werkloos" class="hoek" aria-label="Volgende dorpeling zonder werk" hidden><img alt=""><b></b></button>
+      <button id="kaderknop" class="hoek" aria-label="Groep kiezen met een kader" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M12 4h0M16 4h4v4M20 12h0M20 16v4h-4M12 20h0M8 20H4v-4M4 12h0"/></svg></button>
+      <button id="losknop" class="hoek" aria-label="Selectie opheffen" hidden><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button id="erna" class="hoek" aria-label="Opdrachten achter elkaar geven" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h7M4 18h7M17.5 11v9M13 15.5h9"/></svg></button>
+    </div>
+  </div>
   <div id="kader" hidden></div>
 </section>
 
-<section id="menu" class="overlay" hidden>
-  <div class="paneel venster knoppen" role="dialog" aria-label="Menu">
-    <h2>Menu</h2>
-    <div id="menuKnoppen">
-      <button class="groot hoofd" id="verder2">Verder spelen</button>
-      <button class="groot" id="menuOpslaan">Opslaan</button>
-      <button class="groot" id="menuLaden">Laden</button>
-      <button class="groot" id="menuInstellingen">Instellingen</button>
-      <button class="groot" id="naarStart">Hoofdmenu</button>
-      <button class="groot" id="geefOp" hidden>Geef je over</button>
-    </div>
+<section id="menu" class="overlay licht" hidden>
+  <div class="paneel venster lijst" role="dialog" aria-label="Menu">
+    <button id="menuOpslaan"><span>Opslaan</span></button>
+    <button id="menuLaden"><span>Laden</span></button>
+    <button id="menuInstellingen"><span>Instellingen</span></button>
+    <button id="geefOp" hidden><span>Geef je over</span></button>
+    <button id="naarStart"><span>Hoofdmenu</span></button>
+    <button id="verder2" class="hoofd"><span>Terug naar het spel</span></button>
     <p class="voet"><span>Versie <b class="versie"></b></span><span id="meting"></span></p>
   </div>
 </section>
@@ -206,45 +191,42 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 <section id="instellingen" class="overlay" hidden>
   <div class="paneel venster" role="dialog" aria-label="Instellingen">
     <h2>Instellingen</h2>
-    <div class="rol twee">
-      <fieldset><legend>Speltempo</legend><div class="keuzes" id="tempos"></div></fieldset>
-      <fieldset><legend>Beeldkwaliteit</legend><div class="keuzes" id="kwaliteiten"></div></fieldset>
-      <div class="schuiven"><label>Muziek<input type="range" id="muziek" min="0" max="100" step="5"></label><label>Geluid<input type="range" id="effect" min="0" max="100" step="5"></label></div>
-      <button class="groot" id="zoekUpdate">Zoek update</button>
+    <div class="inzet opties">
+      <div class="optie"><span>Speltempo</span><button id="tempo" type="button" aria-label="Speltempo"></button></div>
+      <div class="optie"><span>Beeld</span><button id="kwaliteit" type="button" aria-label="Beeldkwaliteit"></button></div>
+      <label class="optie"><span>Muziek</span><input type="range" id="muziek" min="0" max="100" step="5"></label>
+      <label class="optie"><span>Geluid</span><input type="range" id="effect" min="0" max="100" step="5"></label>
     </div>
-    <button class="groot hoofd" id="sluitInstellingen">Klaar</button>
+    <div class="rij"><button id="zoekUpdate">Zoek update</button><button class="hoofd" id="sluitInstellingen">Klaar</button></div>
     <p class="voet"><span>Versie <b class="versie"></b></span></p>
   </div>
 </section>
 
 <section id="opslagscherm" class="overlay" hidden>
-  <div class="paneel venster" role="dialog" aria-label="Opgeslagen spellen">
+  <div class="paneel venster breed" role="dialog" aria-label="Opgeslagen spellen">
     <h2 id="opslagTitel">Laden</h2>
-    <div class="rol twee" id="plekken"></div>
-    <button class="groot" id="sluitOpslag">Terug</button>
+    <div class="tweeluik"><div class="inzet rol" id="plekken"></div><div class="inzet" id="plekdetail"></div></div>
+    <div class="rij"><button id="sluitOpslag">Terug</button><button id="wisPlek">Wissen</button><button class="hoofd" id="doePlek">Laden</button></div>
   </div>
 </section>
 
 <section id="nieuwSpel" class="overlay" hidden>
-  <div class="paneel venster" role="dialog" aria-label="Nieuw spel">
+  <div class="paneel venster breed" role="dialog" aria-label="Nieuw spel">
     <h2>Nieuw spel</h2>
-    <div class="rol twee">
-      <fieldset><legend>Tegenstander</legend><div class="keuzes" id="niveaus"></div><p class="hulp" id="niveauTekst"></p></fieldset>
-      <fieldset><legend>Kaartgrootte</legend><div class="keuzes" id="groottes"></div></fieldset>
-      <fieldset><legend>Begintijdperk</legend><div class="keuzes" id="tijdperken"></div></fieldset>
-      <fieldset><legend>Beginvoorraad</legend><div class="keuzes" id="voorraden"></div></fieldset>
-      <fieldset><legend>Kaart bij het begin</legend><div class="keuzes" id="verkend"></div></fieldset>
-      <fieldset><legend>Jouw kleur</legend><div class="keuzes kleuren" id="kleuren"></div></fieldset>
+    <div class="tweeluik">
+      <div class="inzet rol" id="spelerslijst"></div>
+      <div class="inzet kaartvak"><canvas id="voorbeeld" aria-label="Voorbeeld van de kaart"></canvas><button id="andereKaart">Andere kaart</button></div>
+      <div class="inzet opties rol" id="spelopties"></div>
     </div>
-    <div class="rij"><button class="groot" id="terug">Terug</button><button class="groot hoofd" id="begin">Begin</button></div>
+    <div class="rij"><button id="terug">Terug</button><button class="hoofd" id="begin">Begin</button></div>
   </div>
 </section>
 
 <section id="einde" class="overlay" hidden>
-  <div class="paneel venster smal" role="dialog" aria-label="Einde van het spel">
+  <div class="paneel venster breed" role="dialog" aria-label="Einde van het spel">
     <div class="eindkop"><img id="eindBeeld" alt=""><div><h2 id="eindTitel"></h2><p id="eindTekst"></p></div></div>
     <table id="stand"><thead><tr><th></th><th>Jij</th><th>Tegenstander</th></tr></thead><tbody></tbody></table>
-    <div class="rij"><button class="groot" id="kijkRond">Rondkijken</button><button class="groot hoofd" id="eindStart">Hoofdmenu</button></div>
+    <div class="rij"><button id="kijkRond">Rondkijken</button><button class="hoofd" id="eindStart">Hoofdmenu</button></div>
   </div>
 </section>
 
@@ -460,8 +442,8 @@ const BALANS = {
 
   // De computer speelt met dezelfde regels en grondstoffen; alleen zijn tempo en plannen verschillen.
   niveaus: {
-    makkelijk: { naam: 'Makkelijk', denk: 3, dorpelingen: 18, eersteAanval: 600, golf: 5, groei: 2, pauze: 200, legerMax: 16, torens: 0, kazernes: 1, tijdperk: 2, groeiTijd: [0, 420, 960, 1e9], groeiVolk: [0, 14, 18, 99], onderzoekElke: 50, ruiters: 0.2, beleg: 1 },
-    gewoon: { naam: 'Gewoon', denk: 1.5, dorpelingen: 42, eersteAanval: 480, golf: 13, groei: 5, pauze: 120, legerMax: 56, torens: 2, kazernes: 2, tijdperk: 3, groeiTijd: [0, 330, 690, 1080], groeiVolk: [0, 16, 26, 34], onderzoekElke: 12, ruiters: 0.3, beleg: 3 },
+    makkelijk: { naam: 'Makkelijk', uitleg: 'Valt na tien minuten aan', denk: 3, dorpelingen: 18, eersteAanval: 600, golf: 5, groei: 2, pauze: 200, legerMax: 16, torens: 0, kazernes: 1, tijdperk: 2, groeiTijd: [0, 420, 960, 1e9], groeiVolk: [0, 14, 18, 99], onderzoekElke: 50, ruiters: 0.2, beleg: 1 },
+    gewoon: { naam: 'Gewoon', uitleg: 'Na acht minuten een echt leger', denk: 1.5, dorpelingen: 42, eersteAanval: 480, golf: 13, groei: 5, pauze: 120, legerMax: 56, torens: 2, kazernes: 2, tijdperk: 3, groeiTijd: [0, 330, 690, 1080], groeiVolk: [0, 16, 26, 34], onderzoekElke: 12, ruiters: 0.3, beleg: 3 },
   },
 
   // Startvoorraad rond elk hof: [soort, aantal, afstand van, tot]
@@ -1307,14 +1289,14 @@ const TWEEPI = Math.PI * 2, STUURT = new Set(['loop', 'verzamel', 'val', 'opruk'
 const maakTelling = () => ({ getraind: 0, gevallen: 0, verslagen: 0, gebouwd: 0, verwoest: 0, kwijt: 0, top: 0 });
 
 class Spel {
-  constructor({ kiem = 1, tegels = 96, leeg = false, tegenstander = null, mist = false, voorraad = 'gewoon', tijdperk = 0, verkend = false, kleur = 0 } = {}) {
+  constructor({ kiem = 1, tegels = 96, leeg = false, tegenstander = null, mist = false, voorraad = 'gewoon', tijdperk = 0, verkend = false, kleur = 0, kleur2 } = {}) {
     this.kiem = kiem; this.kaart = maakKaart({ kiem, tegels }); this.N = tegels; this.tik = 0; this.volgId = 1; this.zaad = kiem >>> 0;
     this.pv = new Padvinder(tegels); this.meldingen = []; this.bouwNr = 0; this.pijlen = []; this.uitslag = null; this.mist = mist; this.gebeurtenissen = [];
     this.eenheden = new Map(); this.gebouwen = new Map(); this.bronnen = new Map();
     this.op = new Int32Array(tegels * tegels);       // gebouw of bron op een tegel
     this.boomHout = new Float32Array(this.kaart.bomen.length).fill(BALANS.bronnen.boom.aantal);
     this.werkplek = new Map();                        // tegel -> eenheid die daar staat te werken
-    this.spelers = this.kaart.starts.map((s, i) => ({ nr: i, voorraad: Object.fromEntries(SOORTEN.map((k) => [k, BALANS.begin[k] + (BALANS.voorraden.find((v) => v.id === voorraad)?.extra[k] || 0)])), verzameld: Object.fromEntries(SOORTEN.map((k) => [k, 0])), bevolking: 0, ruimte: 0, actief: i === 0 || !!tegenstander, telling: maakTelling(), zicht: new Uint8Array(tegels * tegels).fill(verkend ? 1 : 0), tijdperk, kennis: [], kleur: i ? (kleur === 1 ? 0 : 1) : kleur, formatie: i ? 'los' : 'linie' }));
+    this.spelers = this.kaart.starts.map((s, i) => ({ nr: i, voorraad: Object.fromEntries(SOORTEN.map((k) => [k, BALANS.begin[k] + (BALANS.voorraden.find((v) => v.id === voorraad)?.extra[k] || 0)])), verzameld: Object.fromEntries(SOORTEN.map((k) => [k, 0])), bevolking: 0, ruimte: 0, actief: i === 0 || !!tegenstander, telling: maakTelling(), zicht: new Uint8Array(tegels * tegels).fill(verkend ? 1 : 0), tijdperk, kennis: [], kleur: i ? kleur2 ?? (kleur === 1 ? 0 : 1) : kleur, formatie: i ? 'los' : 'linie' }));
     this.poort = new Uint8Array(tegels * tegels);     // tegel met een poort: nummer van de eigenaar + 1
     this.wiens = 0; this.maakEig();                   // voor wie er nu gerekend wordt; poorten zijn alleen vrij voor hun eigenaar
     this.niveau = tegenstander; this.ai = tegenstander ? new Tegenstander(this, 1, tegenstander) : null;
@@ -4104,6 +4086,7 @@ class Bediening {
 
   // ---------- Vaste groepen ----------
   vasteGroep(nr) { return [...this.spel.eenheden.values()].filter((e) => e.speler === 0 && e.vast === nr); }
+  gelijkeGroep() { for (let n = 1; n <= BALANS.vasteGroepen; n++) { const l = this.vasteGroep(n); if (l.length && l.length === this.wie.size && l.every((e) => this.wie.has(e.id))) return n; } return 0; }
   vrijeGroep() { for (let n = 1; n <= BALANS.vasteGroepen; n++) if (!this.vasteGroep(n).length) return n; return 0; }
   maakGroep(nr) { const w = [...this.wie]; this.spel.opdracht({ doe: 'groep', nr, wie: w }); this.versie++; this.zeg(w.length ? `Groep ${nr} staat klaar. Houd de knop vast om hem te vervangen.` : `Groep ${nr} is opgeheven`); }
 
@@ -4139,14 +4122,14 @@ const TEKEN = {
   opruk: P('M4 20L18 6M18 6v5M18 6h-5M4 15l5 5'), patrouille: P('M4 8h15M15.5 4.5L19 8l-3.5 3.5M20 16H5M8.5 12.5L5 16l3.5 3.5'), stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
   linie: ST([[3, 9], [7.5, 9], [12, 9], [16.5, 9], [21, 9], [7.5, 15], [12, 15], [16.5, 15]]), blok: ST([[6, 6], [12, 6], [18, 6], [6, 12], [12, 12], [18, 12], [6, 18], [12, 18], [18, 18]]), verspreid: ST([[4, 5], [12, 5], [20, 5], [8, 12], [16, 12], [4, 19], [12, 19], [20, 19]]), los: ST([[6, 8], [11, 5], [15, 10], [9, 13], [18, 15], [13, 18], [6, 18]]),
   aanval: P('M5 5l7 7-7 7M12 5l7 7-7 7'), verdedig: P('M12 3l7 2.5v6c0 4.5-3 7.5-7 9.5-4-2-7-5-7-9.5v-6z'), stand: P('M12 3v13M7 8h10M6 20h12M9 16h6v4H9z'),
-  punt: P('M7 21V4M7 5l10 3-10 4'),
+  punt: P('M7 21V4M7 5l10 3-10 4'), kruis: P('M6 6l12 12M18 6L6 18'), groep: P('M8.5 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 19c0-3.5 2.5-5 5.5-5s5.5 1.5 5.5 5M18 9v7M14.5 12.5h7').replaceAll('500', '5'), sloop: P('M5 20h14M8 20l1-9M16 20l-2-7M7 9l4-5 3 4 4-2'),
+  zwaard: P('M5 19l3-3M6 13l5 5M9 15L19 5l1-1-1 1M9 15l10-11'), schild: P('M12 3l7 2.5v6c0 4.5-3 7.5-7 9.5-4-2-7-5-7-9.5v-6z'), pijl: P('M4 20L17 7M12 5l7 0 0 7M4 20l0-4M4 20l4 0'), boog: P('M6 4c10 2 14 6 14 14M6 4l14 14M4 20L14 10M14 10l-4 0M14 10l0 4'), zak: P('M9 7l-2-3h10l-2 3M9 7c-4 3-5 6-5 9 0 3 3 4 8 4s8-1 8-4c0-3-1-6-5-9z'), huis: P('M4 12l8-7 8 7M6 11v9h12v-9'),
 };
 const el = (t, k, tekst) => { const e = document.createElement(t); if (k) e.className = k; if (tekst != null) e.textContent = tekst; return e; };
 
 class Paneel {
-  constructor(vak, uitleg, bed, iconen, meld) { Object.assign(this, { vak, uitleg, bed, ic: iconen, meld }); this.sleutel = ''; }
-  volk(w) { const t = {}; for (const e of w) t[e.soort] = (t[e.soort] || 0) + 1; return Object.entries(t).map(([k, n]) => (n > 1 ? `${n} ${BALANS.eenheden[k].meer.toLowerCase()}` : `1 ${BALANS.eenheden[k].naam.toLowerCase()}`)).join(', '); }
-  // Gegevens over wat er gekozen is; verschijnt na een tik op de naam.
+  // vak: opdrachten links; midden: gegevens over de keuze; uitleg: het kaartje dat verschijnt als je een knop vasthoudt.
+  constructor(vak, midden, uitleg, bed, iconen, meld) { Object.assign(this, { vak, midden, uitleg, bed, ic: iconen, meld }); this.sleutel = ''; }
   rijtjes(l) { const t = el('table', 'gegevens'); for (const [a, b] of l) if (b !== '' && b != null) { const r = el('tr'); r.append(el('td', '', a), el('td', '', b)); t.append(r); } return t; }
   gegevens() {
     const B = this.bed, s = B.spel, e = B.eenheden()[0], g = B.gebouw && s.gebouwen.get(B.gebouw), n = (v) => (Math.round(v * 10) / 10).toLocaleString('nl-NL'), vecht = (V) => [['Schade', n(V.schade) + (V.tempo ? `, elke ${n(V.tempo)} s` : '')], ['Extra tegen', Object.entries(V.bonus || {}).filter(([, v]) => v > 0).map(([k, v]) => `${GROEP[k]} +${n(v)}`).join(', ')], ['Bereik', V.bereik > 2 ? n(V.bereik) + ' vakken' : '']];
@@ -4157,32 +4140,28 @@ class Paneel {
   toonGegevens() { const q = this.gegevens(); if (!q) { this.uitleg.hidden = true; return; } this.uitleg.replaceChildren(el('h2', '', q[0]), el('p', '', q[1]), this.rijtjes(q[2])); this.uitleg.hidden = false; this.uitleg.dataset.info = '1'; }
   icoonVan(e) { return e.soort === 'dorpeling' ? (e.vrouw ? 'vrouw' : 'man') : e.soort; }
   beeld(naam) { const i = el('img'); i.src = this.ic[naam]; i.alt = ''; i.draggable = false; return i; }
+  teken_(svg, klas = '') { const s = el('span', klas); s.innerHTML = `<svg viewBox="0 0 24 24">${svg}</svg>`; return s; }
   kosten(k) { const d = el('span', 'kosten'); for (const [a, b] of Object.entries(k)) { const s = el('span', this.bed.spel.spelers[0].voorraad[a] < b ? 'arm' : ''); s.dataset.stof = a; s.dataset.nodig = b; s.append(this.beeld(a), document.createTextNode(b)); d.append(s); } return d; }
 
-  // Opdrachtknop: tikken voert uit, vasthouden toont uitleg.
-  knop({ icoon, svg, naam, kort, kosten, uitleg, doe, klas = '', dicht = 0 }) { // dicht: pas vanaf dit tijdperk
+  // Opdrachtknop: tikken voert uit, vasthouden toont naam, kosten en uitleg. Te duur is te zien aan een rode gloed.
+  knop({ icoon, svg, naam, kosten, uitleg, doe, klas = '', dicht = 0 }) { // dicht: pas vanaf dit tijdperk
     if (dicht) { klas += ' dicht'; const T = BALANS.tijdperken[dicht].naam; uitleg = `Vanaf de ${T}. ${uitleg}`; doe = () => this.meld('Vanaf de ' + T); }
-    const b = el('button', 'opdracht ' + klas); b.type = 'button'; b.setAttribute('aria-label', naam); if (icoon) b.append(this.beeld(icoon)); if (svg) b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24">${svg}</svg>`); if (kort) { b.classList.add('metnaam'); b.append(el('span', 'kort', kort)); } if (klas.includes('breed')) b.append(naam); if (dicht) b.append(el('span', 'slot', ROM[dicht])); else if (kosten) b.append(this.kosten(kosten));
-    let w = 0, lang = false; b.addEventListener('pointerdown', () => { lang = false; w = setTimeout(() => { lang = true; this.toonUitleg(naam, kosten, uitleg); }, 330); });
+    const b = el('button', 'opdracht ' + klas); b.type = 'button'; b.setAttribute('aria-label', naam); if (icoon) b.append(this.beeld(icoon)); if (svg) b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 24 24">${svg}</svg>`); if (dicht) b.append(el('span', 'slot', ROM[dicht])); else if (kosten) b.kosten = kosten;
+    let w = 0, lang = false; b.addEventListener('pointerdown', () => { lang = false; w = setTimeout(() => { lang = true; this.toonUitleg(naam, kosten, uitleg); }, 300); });
     const stop = () => { clearTimeout(w); if (lang) setTimeout(() => { if (!this.uitleg.dataset.info) this.uitleg.hidden = true; }, 250); }; for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, stop);
     b.addEventListener('click', () => { if (!lang) doe(); lang = false; }); return b;
   }
   toonUitleg(naam, kosten, tekst) { delete this.uitleg.dataset.info; this.uitleg.replaceChildren(el('h2', '', naam)); if (kosten) this.uitleg.append(this.kosten(kosten)); this.uitleg.append(el('p', '', tekst)); this.uitleg.hidden = false; }
-  kop(icoon, titel, sluit = true) {
-    const B = this.bed, k = el('div', 'kop'), i = el(B.wie.size || B.gebouw ? 'button' : 'div', 'naamvak'); if (icoon) i.append(this.beeld(icoon)); const t = el('span', 'kt'); this.titel = el('h2', '', titel); this.regel = el('p', '', ''); t.append(this.titel, this.regel); i.append(t); k.append(i);
-    if (i.tagName === 'BUTTON') { i.type = 'button'; i.setAttribute('aria-label', 'Gegevens van ' + titel); i.onclick = () => { B.info = !B.info; if (B.info) this.toonGegevens(); else this.uitleg.hidden = true; }; }
-    return this.kopSluit(k, sluit);
+  tekort(k, naam) { const te = this.bed.spel.tekort(0, k); if (te.length) this.meld(`${naam}: ${te.map((t) => `${k[t]} ${NAAM[t]}`).join(' en ')} nodig`); return te.length > 0; }
+
+  // Het midden: naam, portret, leven en een paar kerncijfers met een tekentje.
+  naamvak(icoon, titel, klas = '') {
+    const B = this.bed, kan = B.wie.size || B.gebouw, i = el(kan ? 'button' : 'div', 'naamvak ' + klas); i.append(this.titel = el('h2', '', titel)); if (icoon) i.append(this.portret = this.beeld(icoon));
+    if (kan) { i.type = 'button'; i.setAttribute('aria-label', 'Gegevens van ' + titel); i.onclick = () => { B.info = !B.info; if (B.info) this.toonGegevens(); else this.uitleg.hidden = true; }; } return i;
   }
-  // Gemengde groep: per soort een knop met het aantal; een tik houdt alleen die soort over.
-  soorten(w) {
-    const k = el('div', 'kop'), r = el('div', 'soorten'), t = new Map(); for (const e of w) t.set(e.soort, [...(t.get(e.soort) || []), e]); this.regel = el('p'); this.titel = null;
-    for (const [q, l] of t) { const b = el('button', 'soort'), D = BALANS.eenheden[q]; b.type = 'button'; b.setAttribute('aria-label', `Alleen ${D.meer.toLowerCase()} kiezen`); b.append(this.beeld(this.icoonVan(l[0])), el('b', '', l.length)); b.onclick = () => this.bed.kies({ wie: l.map((e) => e.id) }); r.append(b); }
-    k.append(r); return this.kopSluit(k, true);
-  }
-  kopSluit(k, sluit) {
-    if (sluit) { const x = el('button', 'sluit'); x.type = 'button'; x.setAttribute('aria-label', 'Selectie opheffen'); x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.onclick = () => { if (this.bed.plaats) { this.bed.plaats = null; this.bed.versie++; } else this.bed.wis(); }; k.append(x); }
-    return k;
-  }
+  levenbalk() { const v = el('span', 'leven'), b = el('i'), t = el('b'); v.append(b, t); this.lv = { b, t }; return v; }
+  cijferrij(l) { const r = el('span', 'cijfers'); this.cf = {}; for (const [k, svg, naam] of l) { const c = this.teken_(svg), b = el('b'); c.setAttribute('aria-label', naam); c.append(b); r.append(c); this.cf[k] = b; } return r; }
+  balk() { const b = el('div', 'balk'), i = el('i'); b.append(i); this.balkje = i; return b; }
 
   teken() { // bouwt opnieuw op zodra de keuze verandert, en werkt anders alleen de cijfers bij
     const B = this.bed, s = B.spel, g = B.gebouw && s.gebouwen.get(B.gebouw), P = s.spelers[0], sl = [B.versie, P.tijdperk, P.kennis.length, g?.soort === 'hof' ? s.volgendTijdperk(0)?.mist : '', B.gebouwen.map((id) => s.gebouwen.get(id)?.rij.map((q) => q.onderzoek || q.soort).join('/')).join('|'), B.wie.size && B.eenheden().map((e) => e.soort).join().length, B.wie.size && this.houdingVan(), B.wie.size && s.vormVan(B.soldaten()), g ? g.bouw >= 1 : '', g?.rij.length].join();
@@ -4192,60 +4171,74 @@ class Paneel {
   // Knoppen voor soldaten: vier opdrachten en, voor een groep, vier formaties.
   legerknoppen(stop) {
     const B = this.bed, s = B.spel, L = B.soldaten(), wie = L.map((e) => e.id), h = this.houdingVan(), H = Object.keys(BALANS.houdingen), D = BALANS.houdingen[h], daarna = H[(H.indexOf(h) + 1) % H.length], vorm = s.vormVan(L);
-    const k = [this.knop({ svg: TEKEN.opruk, naam: 'Oprukken', kort: 'Opruk', klas: B.modus === 'opruk' ? 'aan' : '', uitleg: 'Tik hierna op de kaart. Je soldaten lopen erheen en vallen onderweg alles aan wat ze tegenkomen.', doe: () => B.zetModus('opruk', 'Oprukken: tik op de kaart') }),
-      this.knop({ svg: TEKEN.patrouille, naam: 'Patrouille', kort: 'Ronde', klas: B.modus === 'patrouille' ? 'aan' : '', uitleg: 'Tik hierna op de kaart. Je soldaten lopen heen en weer tussen hier en daar en vallen vijanden onderweg aan.', doe: () => B.zetModus('patrouille', 'Patrouille: tik op het verste punt') }),
-      this.knop({ svg: TEKEN[h], naam: 'Houding: ' + D.naam.toLowerCase(), kort: { aanval: 'Achterna', verdedig: 'Dichtbij', stand: 'Blijf' }[h], uitleg: `${D.naam}: ${D.uitleg.charAt(0).toLowerCase() + D.uitleg.slice(1)} Tik voor ${BALANS.houdingen[daarna].naam.toLowerCase()}.`, doe: () => { s.opdracht({ doe: 'houding', wie, houding: daarna }); B.versie++; B.zeg(BALANS.houdingen[daarna].naam); } }), stop];
-    if (L.length > 1) for (const [id, F] of Object.entries(BALANS.formaties)) k.push(this.knop({ svg: TEKEN[id], naam: F.naam, kort: { linie: 'Linie', blok: 'Blok', verspreid: 'Wijd', los: 'Los' }[id], klas: vorm === id ? 'aan' : '', uitleg: F.uitleg, doe: () => { s.opdracht({ doe: 'formatie', wie, vorm: id }); B.versie++; } }));
+    const k = [this.knop({ svg: TEKEN.opruk, naam: 'Oprukken', klas: B.modus === 'opruk' ? 'aan' : '', uitleg: 'Tik hierna op de kaart. Je soldaten lopen erheen en vallen onderweg alles aan wat ze tegenkomen.', doe: () => B.zetModus('opruk', 'Oprukken: tik op de kaart') }),
+      this.knop({ svg: TEKEN.patrouille, naam: 'Patrouille', klas: B.modus === 'patrouille' ? 'aan' : '', uitleg: 'Tik hierna op de kaart. Je soldaten lopen heen en weer tussen hier en daar en vallen vijanden onderweg aan.', doe: () => B.zetModus('patrouille', 'Patrouille: tik op het verste punt') }),
+      this.knop({ svg: TEKEN[h], naam: 'Houding: ' + D.naam.toLowerCase(), uitleg: `${D.naam}: ${D.uitleg.charAt(0).toLowerCase() + D.uitleg.slice(1)} Tik voor ${BALANS.houdingen[daarna].naam.toLowerCase()}.`, doe: () => { s.opdracht({ doe: 'houding', wie, houding: daarna }); B.versie++; B.zeg(BALANS.houdingen[daarna].naam); } }), stop];
+    if (L.length > 1) for (const [id, F] of Object.entries(BALANS.formaties)) k.push(this.knop({ svg: TEKEN[id], naam: F.naam, klas: vorm === id ? 'aan' : '', uitleg: F.uitleg, doe: () => { s.opdracht({ doe: 'formatie', wie, vorm: id }); B.versie++; B.zeg('Formatie: ' + F.naam.toLowerCase()); } }));
     return k;
   }
+  // Zet knoppen links en gegevens in het midden. Lege plekken blijven als vakje zichtbaar, zodat de balk altijd even groot is.
+  zet(knoppen, midden, klas = '') { this.midden.className = klas; this.midden.replaceChildren(...midden); const l = [...knoppen]; for (let n = l.length; n < 9; n++) l.push(el('span', 'leeg')); this.vak.className = ''; this.vak.replaceChildren(...l); }
   bouw(g) {
-    const B = this.bed, s = B.spel, uit = []; const rooster = (...k) => { const r = el('div', 'rooster'); r.append(...k); return r; }; this.balkje = null;
+    const B = this.bed, s = B.spel, T = s.spelers[0].tijdperk; this.balkje = this.lv = this.cf = this.regel = null; const regel = () => (this.regel = el('p', 'regel'));
     if (B.plaats) {
-      const D = BALANS.gebouwen[B.plaats.soort]; uit.push(this.kop(B.plaats.soort, D.naam), el('div', 'rij')); const r = uit[1]; this.prijs = el('span', 'prijs'); this.prijsN = -1; r.append(this.prijs);
-      const ja = el('button', 'hoofd', 'Bouw hier'); ja.type = 'button'; ja.id = 'bouwJa'; ja.onclick = () => B.bevestig(); r.append(ja); this.ja = ja;
-    } else if (B.wie.size) {
-      const w = B.eenheden(), burgers = B.dorpelingen().length, mix = new Set(w.map((e) => e.soort)).size > 1, D0 = w[0] && BALANS.eenheden[w[0].soort];
-      uit.push(mix ? this.soorten(w) : this.kop(w[0] && this.icoonVan(w[0]), !w[0] ? '' : w.length === 1 ? D0.naam : `${w.length} ${D0.meer.toLowerCase()}`));
-      const stop = this.knop({ svg: TEKEN.stop, naam: 'Stoppen', kort: 'Stop', uitleg: 'Laat alles vallen en blijf staan. Soldaten letten zelf op vijanden in de buurt.', doe: () => s.opdracht({ doe: 'stop', wie: [...B.wie] }) });
-      if (burgers < w.length) uit.push(rooster(...this.legerknoppen(stop)));
-      else {
-        const L = BALANS.bouwlijsten, T = s.spelers[0].tijdperk, nu = L[B.tab % L.length], daarna = L[(B.tab + 1) % L.length];
-        uit.push(rooster(...nu.lijst.map((q) => { const D = BALANS.gebouwen[q], op = (D.tijdperk || 0) > T ? D.tijdperk : 0; return this.knop({ icoon: q, naam: D.naam, kosten: D.kosten, dicht: op, uitleg: `${D.uitleg} Bouwtijd ${D.tijd} seconden voor één bouwer${D.muur && !D.poort ? ' per stuk' : ''}.`, doe: () => { const te = s.tekort(0, D.kosten); if (te.length) this.meld('Niet genoeg ' + te.map((t) => NAAM[t]).join(' en ')); else B.beginPlaats(q); } }); }),
-          this.knop({ icoon: daarna.icoon, svg: '<path d="M9 5l7 7-7 7"/>', naam: daarna.naam, klas: 'wissel', uitleg: 'Bladert verder naar andere gebouwen: dorp, leger, en muren en torens.', doe: () => { B.tab = (B.tab + 1) % L.length; B.versie++; } }), stop));
+      const D = BALANS.gebouwen[B.plaats.soort]; this.prijs = el('span', 'prijs'); this.prijsN = -1; const ja = el('button', 'hoofd'), nee = el('button'); ja.type = nee.type = 'button'; ja.id = 'bouwJa'; ja.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 13l5.5 6L20 6"/></svg>'.replace('500', '5'); ja.append('Bouw hier'); ja.onclick = () => B.bevestig(); nee.id = 'bouwNee'; nee.append('Annuleer'); nee.onclick = () => { B.plaats = null; B.versie++; }; this.ja = ja;
+      this.midden.className = ''; this.midden.replaceChildren(this.naamvak(B.plaats.soort, D.naam), this.prijs, regel()); this.vak.className = 'plaatsen'; this.vak.replaceChildren(ja, nee); return;
+    }
+    if (B.wie.size) {
+      const w = B.eenheden(); if (!w.length) return this.zet([], []); const burgers = B.dorpelingen().length, soorten = new Map(), D0 = BALANS.eenheden[w[0].soort]; for (const e of w) soorten.set(e.soort, [...(soorten.get(e.soort) || []), e]);
+      const stop = this.knop({ svg: TEKEN.stop, naam: 'Stoppen', uitleg: 'Laat alles vallen en blijf staan. Soldaten letten zelf op vijanden in de buurt.', doe: () => s.opdracht({ doe: 'stop', wie: [...B.wie] }) }), al = B.gelijkeGroep(), vrij = B.vrijeGroep();
+      const groep = w.length > 1 && !al && vrij ? [this.knop({ svg: TEKEN.groep, naam: 'Vaste groep maken', uitleg: `Onthoudt deze ${w.length} als groep ${vrij}. De groep staat daarna als knop boven de balk.`, doe: () => B.maakGroep(vrij) })] : [];
+      let k; if (burgers < w.length) k = [...this.legerknoppen(stop), ...groep]; else {
+        const L = BALANS.bouwlijsten, nu = L[B.tab % L.length], daarna = L[(B.tab + 1) % L.length]; const lijst = nu.lijst.map((q) => { const D = BALANS.gebouwen[q], op = (D.tijdperk || 0) > T ? D.tijdperk : 0; return this.knop({ icoon: q, naam: D.naam, kosten: D.kosten, dicht: op, uitleg: `${D.uitleg} Bouwtijd ${D.tijd} seconden voor één bouwer${D.muur && !D.poort ? ' per stuk' : ''}.`, doe: () => { if (!this.tekort(D.kosten, D.naam)) B.beginPlaats(q); } }); });
+        while (lijst.length < 6) lijst.push(el('span', 'leeg')); k = [...lijst, this.knop({ icoon: daarna.icoon, svg: '<path d="M9 5l7 7-7 7"/>', naam: daarna.naam, klas: 'wissel', uitleg: 'Bladert verder naar andere gebouwen: dorp, leger, en muren en torens.', doe: () => { B.tab = (B.tab + 1) % L.length; B.versie++; B.zeg(L[B.tab].naam); } }), stop, ...groep];
       }
-    } else if (g) {
-      const D = BALANS.gebouwen[g.soort]; const samen = B.gebouwen.map((id) => s.gebouwen.get(id)).filter((q) => q && q.speler === 0 && q.bouw >= 1), kortste = () => samen.reduce((a, q) => (q.rij.length < a.rij.length ? q : a), samen[0]); uit.push(this.kop(g.soort, samen.length > 1 ? `${samen.length} × ${D.naam}` : D.naam)); const sloop = () => this.knop({ svg: '<path d="M5 20h14M8 20l1-9M16 20l-2-7M7 9l4-5 3 4 4-2"/>', naam: 'Slopen', kort: 'Sloop', klas: B.sloopZeker ? 'aan' : '', uitleg: 'Breekt het gebouw af. Je krijgt niets terug. Tik twee keer.', doe: () => { if (!B.sloopZeker) { B.sloopZeker = true; B.versie++; this.meld('Tik nog eens om te slopen'); return; } s.opdracht({ doe: 'sloop', gebouw: g.id }); B.wis(); } });
-      if (g.speler !== 0) uit.push(el('p', 'tekst', 'Van je tegenstander. Kies soldaten en tik hierop om aan te vallen.'));
-      else if (g.bouw < 1) uit.push(this.balk(), rooster(this.knop({ svg: '<path d="M6 6l12 12M18 6L6 18"/>', naam: 'Afbreken', klas: 'breed', uitleg: 'Stopt de bouw. Je krijgt de kosten terug.', doe: () => { s.opdracht({ doe: 'sloop', gebouw: g.id }); B.wis(); } })));
-      else {
-        const T = s.spelers[0].tijdperk, k = (D.traint || []).map((q0) => { const q = s.vorm(0, q0), E = BALANS.eenheden[q], V = s.eigS[0][q]; return this.knop({ icoon: q === 'dorpeling' ? 'man' : q, naam: E.naam, kosten: E.kosten, dicht: (E.tijdperk || 0) > T ? E.tijdperk : 0, uitleg: `${E.uitleg}${E.leger ? ` Leven ${V.leven}, schade ${V.val.schade}, pantser ${V.pantser.slag} tegen slagen en ${V.pantser.pijl} tegen pijlen.` : ''} Kost ${E.tijd} seconden en ${E.plaats === 1 ? '1 plaats' : E.plaats + ' plaatsen'} in een huis.`, doe: () => { const r = s.opdracht({ doe: 'train', gebouw: kortste().id, soort: q }); if (r.fout) this.meld(r.fout); } }); });
-        const begin = (id) => () => { const r = s.opdracht({ doe: 'onderzoek', gebouw: g.id, id }); if (r.fout) this.meld(r.fout); };
-        const V = g.soort === 'hof' && !s.bezigMet(0, 'tijdperk') && s.volgendTijdperk(0); if (V) k.push(this.knop({ icoon: 'hof@' + V.nr, naam: V.naam, klas: 'onderzoek tijd' + (V.mist ? ' mist' : ''), kosten: V.kosten, uitleg: `Ga naar het volgende tijdperk. ${V.tekst} Al je gebouwen worden mooier en sterker.${V.mist ? ` Bouw eerst nog ${V.mist === 1 ? 'één' : 'twee'}: ${s.ontbreekt(0, V)}.` : ''}`, doe: begin('tijdperk') }));
-        for (const O of s.onderzoekVan(g)) k.push(this.knop({ icoon: O.icoon, naam: O.naam, klas: 'onderzoek', kosten: O.kosten, dicht: O.tijdperk > T ? O.tijdperk : 0, uitleg: `${O.uitleg} Kost ${O.tijd} seconden.`, doe: begin(O.id) }));
-        if (D.traint) k.push(this.knop({ svg: TEKEN.punt, naam: 'Verzamelpunt', kort: 'Vlag', klas: B.modus === 'punt' ? 'aan' : '', uitleg: 'Tik hierna op de kaart. Wie hier getraind wordt, loopt erheen. Dorpelingen gaan er meteen aan het werk.', doe: () => B.zetModus('punt', 'Verzamelpunt: tik op de kaart') }));
-        const rijen = samen.flatMap((q) => q.rij.map((r, plek) => ({ q, r, plek }))); if (k.length || rijen.length) {
-          if (g.soort !== 'hof' && samen.length < 2) k.push(sloop()); uit.push(rooster(...k)); if (rijen.length) {
-            // Wachtrij: gelijke soorten op één knop met het aantal. Tikken haalt de laatste eruit en geeft de kosten terug.
-            uit.push(this.balk()); const w = el('div', 'wachtrij'), soort = new Map(); for (const o of rijen) { const sl = o.r.onderzoek || o.r.soort; soort.set(sl, [...(soort.get(sl) || []), o]); }
-            for (const l of soort.values()) { l.sort((a, b) => a.plek - b.plek || a.q.rij.length - b.q.rij.length); const { q: gb, r: q, plek } = l[l.length - 1], b = el('button', 'wacht'); b.type = 'button'; b.setAttribute('aria-label', 'Annuleer ' + s.rijDing(0, q).naam); b.append(this.beeld(q.onderzoek === 'tijdperk' ? 'hof@' + q.nr : q.onderzoek ? BALANS.onderzoek[q.onderzoek].icoon : q.soort === 'dorpeling' ? 'man' : q.soort)); if (l.length > 1) b.append(el('b', '', l.length)); b.append(el('i', '', '×')); b.onclick = () => { s.opdracht({ doe: 'annuleer', gebouw: gb.id, plek }); }; w.append(b); } uit.push(w); }
-        } else { const r = el('div', 'rij'); r.append(el('p', 'tekst', D.uitleg), sloop()); uit.push(r); }
+      if (soorten.size > 1) { // gemengde groep: per soort een knop met het aantal; een tik houdt alleen die soort over
+        const r = el('div', 'soorten'); for (const [q, l] of soorten) { const b = el('button', 'soort'), D = BALANS.eenheden[q]; b.type = 'button'; b.setAttribute('aria-label', `Alleen ${D.meer.toLowerCase()} kiezen`); b.append(this.beeld(this.icoonVan(l[0])), el('b', '', l.length)); b.onclick = () => B.kies({ wie: l.map((e) => e.id) }); r.append(b); }
+        return this.zet(k, [r, el('p', 'regel totaal', `${w.length} samen`)], 'gemengd');
       }
-    } else if (B.bron != null) { const b = s.bron(B.bron), i = { boom: 'hout', schaap: 'schaap', hert: 'hert', bes: 'bes', steen: 'steen', goud: 'goud' }[b?.soort]; uit.push(this.kop(i, s.bronNaam(B.bron)), el('p', 'tekst', 'Kies eerst een dorpeling en tik daarna hierop om te verzamelen.')); }
-    else uit.push(this.kop('hof', BALANS.tijdperken[s.spelers[0].tijdperk].naam, false), el('p', 'tekst', 'Tik op iemand of op een gebouw. Dubbeltik kiest alles van die soort. Houd vast en sleep voor een groep.'));
-    this.vak.replaceChildren(...uit);
-  }
-  balk() { const b = el('div', 'balk'), i = el('i'); b.append(i); this.balkje = i; return b; }
-  cijfers(g) {
-    const B = this.bed, s = B.spel, v = s.spelers[0].voorraad; for (const q of this.vak.querySelectorAll('[data-stof]')) q.className = v[q.dataset.stof] < +q.dataset.nodig ? 'arm' : '';
-    if (B.plaats) { const P = B.plaats, D = BALANS.gebouwen[P.soort], n = P.lijn ? P.aantal || 0 : 1; if (this.prijsN !== n) { this.prijsN = n; this.prijs.replaceChildren(this.kosten(Object.fromEntries(Object.entries(D.kosten).map(([k, v]) => [k, v * Math.max(1, n)])))); } this.regel.textContent = !P.ok ? P.reden : P.lijn ? (n === 1 ? 'Sleep met één vinger een lijn.' : `${n} vakken lang`) : D.poort ? 'Tik op een ander stuk muur.' : 'Sleep het gebouw of tik ergens.'; this.regel.className = B.plaats.ok ? '' : 'arm'; this.ja.disabled = !B.plaats.ok; return; }
-    if (B.wie.size) { const w = B.eenheden(), e = w[0]; if (!e) return; if (BALANS.eenheden[e.soort].leger || w.some((q) => q.soort !== 'dorpeling')) { const E = s.eig(e); this.regel.textContent = w.length === 1 ? `Leven ${Math.ceil(e.leven)} van ${E.leven}, schade ${E.val.schade}` : new Set(w.map((q) => q.soort)).size > 1 ? this.volk(w) : `Gemiddeld ${Math.round(w.reduce((a, q) => a + q.leven, 0) / w.length)} van ${E.leven} leven`; } else if (w.length === 1) this.regel.textContent = this.doet(e) + (e.lading && e.lading.aantal >= 1 ? `, draagt ${Math.floor(e.lading.aantal)} ${NAAM[e.lading.soort]}` : ''); else { const n = w.filter((q) => !q.taak).length; this.regel.textContent = n ? `${n} zonder werk` : 'Allemaal aan het werk'; } return; }
+      const v = this.naamvak(this.icoonVan(w[0]), w.length === 1 ? D0.naam : `${w.length} ${D0.meer.toLowerCase()}`), V = s.eig(w[0]); v.append(this.levenbalk()); const c = [['schade', TEKEN.zwaard, 'Schade'], ['slag', TEKEN.schild, 'Pantser tegen slagen'], ['pijl', TEKEN.pijl, 'Pantser tegen pijlen']]; if (V.val.bereik > 2) c.push(['bereik', TEKEN.boog, 'Bereik']);
+      if (burgers) v.append(regel()); else v.append(this.cijferrij(c)); return this.zet(k, [v]);
+    }
     if (g) {
-      if (g.speler !== 0) this.regel.textContent = `Leven ${Math.ceil(g.leven)} van ${s.eig(g).leven}`;
-      else if (g.bouw < 1) { this.regel.textContent = `In aanbouw, ${Math.floor(g.bouw * 100)}%`; this.balkje.style.width = g.bouw * 100 + '%'; }
-      else if (g.soort === 'akker') this.regel.textContent = `${Math.ceil(g.rest)} voedsel over${s.boerVan(g) ? '' : ', geen boer'}`;
-      else if (g.rij.length) { const q = g.rij[0], D = s.rijDing(0, q), t = D.tijd; this.regel.textContent = g.wacht ? 'Wacht op woonruimte' : `${q.onderzoek ? D.naam : 'Traint'}, nog ${Math.max(0, Math.ceil(q.rest / (D.leger ? s.eigW[0].training : 1)))} s`; this.balkje.style.width = (1 - Math.max(0, q.rest) / t) * 100 + '%'; }
-      else { this.regel.textContent = `Leven ${Math.ceil(g.leven)} van ${s.eig(g).leven}`; if (g.sinds !== undefined) this.regel.textContent = 'Houd hem overeind om te winnen'; if (this.balkje) this.balkje.style.width = 0; }
-    } else if (B.bron != null) { const b = s.bron(B.bron); if (b) this.regel.textContent = `${Math.ceil(b.rest)} ${NAAM[BALANS.bronnen[b.soort].stof]} over`; }
+      const D = BALANS.gebouwen[g.soort], samen = B.gebouwen.map((id) => s.gebouwen.get(id)).filter((q) => q && q.speler === 0 && q.bouw >= 1), kortste = () => samen.reduce((a, q) => (q.rij.length < a.rij.length ? q : a), samen[0]), titel = samen.length > 1 ? `${samen.length} × ${D.naam}` : D.naam;
+      const sloop = () => this.knop({ svg: TEKEN.sloop, naam: 'Slopen', klas: B.sloopZeker ? 'aan' : '', uitleg: 'Breekt het gebouw af. Je krijgt niets terug. Tik twee keer.', doe: () => { if (!B.sloopZeker) { B.sloopZeker = true; B.versie++; this.meld('Tik nog eens om te slopen'); return; } s.opdracht({ doe: 'sloop', gebouw: g.id }); B.wis(); } });
+      if (g.speler !== 0) { const v = this.naamvak(g.soort, D.naam); v.append(this.levenbalk(), regel()); return this.zet([], [v]); }
+      if (g.bouw < 1) { const v = this.naamvak(g.soort, D.naam); v.append(this.levenbalk(), regel()); return this.zet([this.knop({ svg: TEKEN.kruis, naam: 'Afbreken', uitleg: 'Stopt de bouw. Je krijgt de kosten terug.', doe: () => { s.opdracht({ doe: 'sloop', gebouw: g.id }); B.wis(); } })], [v]); }
+      const k = (D.traint || []).map((q0) => { const q = s.vorm(0, q0), E = BALANS.eenheden[q], V = s.eigS[0][q]; return this.knop({ icoon: q === 'dorpeling' ? 'man' : q, naam: E.naam, kosten: E.kosten, dicht: (E.tijdperk || 0) > T ? E.tijdperk : 0, uitleg: `${E.uitleg}${E.leger ? ` Leven ${V.leven}, schade ${V.val.schade}, pantser ${V.pantser.slag} tegen slagen en ${V.pantser.pijl} tegen pijlen.` : ''} Kost ${E.tijd} seconden en ${E.plaats === 1 ? '1 plaats' : E.plaats + ' plaatsen'} in een huis.`, doe: () => { if (this.tekort(E.kosten, E.naam)) return; const r = s.opdracht({ doe: 'train', gebouw: kortste().id, soort: q }); if (r.fout) this.meld(r.fout); } }); });
+      const begin = (id, O) => () => { if (!O.mist && this.tekort(O.kosten, O.naam)) return; const r = s.opdracht({ doe: 'onderzoek', gebouw: g.id, id }); if (r.fout) this.meld(r.fout); };
+      const V = g.soort === 'hof' && !s.bezigMet(0, 'tijdperk') && s.volgendTijdperk(0); if (V) k.push(this.knop({ icoon: 'hof@' + V.nr, naam: V.naam, klas: 'onderzoek tijd' + (V.mist ? ' mist' : ''), kosten: V.kosten, uitleg: `Ga naar het volgende tijdperk. ${V.tekst} Al je gebouwen worden mooier en sterker.${V.mist ? ` Bouw eerst nog ${V.mist === 1 ? 'één' : 'twee'}: ${s.ontbreekt(0, V)}.` : ''}`, doe: begin('tijdperk', V) }));
+      for (const O of s.onderzoekVan(g)) k.push(this.knop({ icoon: O.icoon, naam: O.naam, klas: 'onderzoek', kosten: O.kosten, dicht: O.tijdperk > T ? O.tijdperk : 0, uitleg: `${O.uitleg} Kost ${O.tijd} seconden.`, doe: begin(O.id, O) }));
+      if (D.traint) k.push(this.knop({ svg: TEKEN.punt, naam: 'Verzamelpunt', klas: B.modus === 'punt' ? 'aan' : '', uitleg: 'Tik hierna op de kaart. Wie hier getraind wordt, loopt erheen. Dorpelingen gaan er meteen aan het werk.', doe: () => B.zetModus('punt', 'Verzamelpunt: tik op de kaart') }));
+      if (g.soort !== 'hof' && samen.length < 2) k.push(sloop());
+      const rijen = samen.flatMap((q) => q.rij.map((r, plek) => ({ q, r, plek })));
+      if (rijen.length) { // wachtrij: gelijke soorten op één knop met het aantal; tikken haalt de laatste eruit en geeft de kosten terug
+        const w = el('div', 'wachtrij'), soort = new Map(); for (const o of rijen) { const sl = o.r.onderzoek || o.r.soort; soort.set(sl, [...(soort.get(sl) || []), o]); }
+        for (const l of soort.values()) { l.sort((a, b) => a.plek - b.plek || a.q.rij.length - b.q.rij.length); const { q: gb, r: q, plek } = l[l.length - 1], b = el('button', 'wacht'); b.type = 'button'; b.setAttribute('aria-label', 'Annuleer ' + s.rijDing(0, q).naam); b.append(this.beeld(q.onderzoek === 'tijdperk' ? 'hof@' + q.nr : q.onderzoek ? BALANS.onderzoek[q.onderzoek].icoon : q.soort === 'dorpeling' ? 'man' : q.soort)); if (l.length > 1) b.append(el('b', '', l.length)); b.append(el('i', '', '×')); b.onclick = () => { s.opdracht({ doe: 'annuleer', gebouw: gb.id, plek }); }; w.append(b); }
+        return this.zet(k, [this.naamvak(null, titel, 'smal'), regel(), this.balk(), w], 'bezig');
+      }
+      const v = this.naamvak(g.soort, titel); v.append(this.levenbalk()); const E = s.eig(g), c = []; if (E.val) c.push(['schade', TEKEN.zwaard, 'Schade'], ['bereik', TEKEN.boog, 'Bereik']); if (D.plaatsen) c.push(['plaatsen', TEKEN.huis, 'Woonruimte']);
+      if (c.length && g.sinds === undefined) v.append(this.cijferrij(c)); else v.append(regel()); return this.zet(k, [v]);
+    }
+    if (B.bron != null) { const b = s.bron(B.bron), i = { boom: 'hout', schaap: 'schaap', hert: 'hert', bes: 'bes', steen: 'steen', goud: 'goud' }[b?.soort], v = this.naamvak(i, s.bronNaam(B.bron)); v.append(regel()); return this.zet([], [v]); }
+    const v = this.naamvak('hof', BALANS.tijdperken[T].naam); v.append(regel()); this.zet([], [v]);
+  }
+  leven(nu, max) { if (!this.lv) return; const d = Math.max(0, Math.min(1, nu / max)); this.lv.b.style.width = d * 100 + '%'; this.lv.b.style.background = d > 0.6 ? '#4ea83c' : d > 0.3 ? '#d99a24' : '#c23b22'; this.lv.t.textContent = `${Math.ceil(nu)}/${Math.round(max)}`; }
+  cijfers(g) {
+    const B = this.bed, s = B.spel, v = s.spelers[0].voorraad, n = (q) => (Math.round(q * 10) / 10).toLocaleString('nl-NL'); for (const q of document.querySelectorAll('#keuze [data-stof],#uitleg [data-stof]')) q.className = v[q.dataset.stof] < +q.dataset.nodig ? 'arm' : ''; for (const q of this.vak.children) if (q.kosten) q.classList.toggle('duur', Object.entries(q.kosten).some(([a, b]) => v[a] < b));
+    if (B.plaats) { const P = B.plaats, D = BALANS.gebouwen[P.soort], m = P.lijn ? P.aantal || 0 : 1; if (this.prijsN !== m) { this.prijsN = m; this.prijs.replaceChildren(this.kosten(Object.fromEntries(Object.entries(D.kosten).map(([k, q]) => [k, q * Math.max(1, m)])))); } this.regel.textContent = !P.ok ? P.reden : P.lijn ? (m === 1 ? 'Sleep een lijn' : `${m} vakken`) : D.poort ? 'Kies een stuk muur' : 'Sleep of tik'; this.regel.className = 'regel' + (P.ok ? '' : ' arm'); this.ja.disabled = !P.ok; return; }
+    const cf = (E) => { if (!this.cf) return; const w = { schade: E.val?.schade, slag: E.pantser?.slag, pijl: E.pantser?.pijl, bereik: E.val?.bereik }; for (const k of Object.keys(w)) if (this.cf[k]) this.cf[k].textContent = n(w[k]); };
+    if (B.wie.size) { const w = B.eenheden(), e = w[0]; if (!e) return; const E = s.eig(e); this.leven(w.reduce((a, q) => a + q.leven, 0) / w.length, E.leven); cf(E); if (this.regel && this.lv) { const vrij = w.filter((q) => !q.taak).length; this.regel.textContent = w.length === 1 ? this.doet(e) + (e.lading && e.lading.aantal >= 1 ? `, ${Math.floor(e.lading.aantal)} ${NAAM[e.lading.soort]}` : '') : vrij ? `${vrij} zonder werk` : 'Aan het werk'; } return; }
+    if (g) {
+      this.leven(g.leven, s.eig(g).leven); cf(s.eig(g)); if (this.cf?.plaatsen) this.cf.plaatsen.textContent = BALANS.gebouwen[g.soort].plaatsen; if (!this.regel) return;
+      if (g.speler !== 0) this.regel.textContent = 'Vijandelijk';
+      else if (g.bouw < 1) this.regel.textContent = `In aanbouw, ${Math.floor(g.bouw * 100)}%`;
+      else if (g.soort === 'akker') this.regel.textContent = `${Math.ceil(g.rest)} voedsel${s.boerVan(g) ? '' : ', geen boer'}`;
+      else if (g.sinds !== undefined) this.regel.textContent = 'Houd hem overeind';
+      else if (this.balkje) { const h = B.gebouwen.map((id) => s.gebouwen.get(id)).find((q) => q?.rij.length); if (!h) return; const q = h.rij[0], D = s.rijDing(0, q); this.regel.textContent = h.wacht ? 'Bouw een huis' : `${q.onderzoek ? D.naam : 'Traint'}, ${Math.max(0, Math.ceil(q.rest / (D.leger ? s.eigW[0].training : 1)))} s`; this.balkje.style.width = (1 - Math.max(0, q.rest) / D.tijd) * 100 + '%'; }
+      else this.regel.textContent = '';
+    } else if (B.bron != null) { const b = s.bron(B.bron); if (b) this.regel.textContent = `${Math.ceil(b.rest)} ${NAAM[BALANS.bronnen[b.soort].stof]}`; }
+    else if (this.regel) { const t = Math.floor(s.tik / BALANS.tikkenPerSeconde); this.regel.textContent = `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; }
   }
   doet(e) { const k = e.taak; if (!k) return 'Heeft geen werk'; if (k.soort === 'loop') return 'Loopt'; if (k.soort === 'val') return 'Vecht'; if (k.soort === 'bouw') return 'Bouwt'; if (k.soort === 'lever' || k.fase === 'terug') return 'Brengt weg'; return WERK[k.bij]; }
 }
@@ -4261,6 +4254,17 @@ const { VERF } = m15;
 
 const KLEUR = { [GROND.GRAS]: [112, 134, 58], [GROND.BOS]: [48, 74, 34], [GROND.OEVER]: [176, 156, 108], [GROND.ONDIEP]: [96, 146, 140], [GROND.DIEP]: [38, 84, 108], [GROND.ROTS]: [128, 122, 110], [GROND.WEG]: [164, 128, 84] };
 
+// Het land van bovenaf, een beeldpunt per tegel. Zonder spel komen de grondstoffen uit de kaart zelf.
+function kaartBeeld(k, spel) {
+  const N = k.N, b = document.createElement('canvas'); b.width = b.height = N; const x = b.getContext('2d'), d = x.createImageData(N, N), bron = new Map(); if (!spel) for (const q of k.bronnen) bron.set(Math.floor(q.z) * N + Math.floor(q.x), q.soort);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const t = j * N + i, g0 = k.grond[t], g = g0 === GROND.BOS && k.boomOp[t] < 0 ? GROND.GRAS : g0 !== GROND.BOS && k.boomOp[t] >= 0 ? GROND.BOS : g0; let c = KLEUR[g];
+    const f = g === GROND.DIEP || g === GROND.ONDIEP ? 1 : 0.9 + (hoogteOpKaart(k, i, j + 1) - hoogteOpKaart(k, i + 1, j)) * 0.9 + hoogteOpKaart(k, i, j) * 0.06, s = { goud: [250, 200, 70], steen: [196, 188, 172], bes: [206, 62, 70] }[spel ? spel.op[t] > 0 && spel.bronnen.get(spel.op[t])?.soort : bron.get(t)]; if (s) c = s;
+    for (let q = 0; q < 3; q++) d.data[t * 4 + q] = c[q] * (s ? 1 : f); d.data[t * 4 + 3] = 255;
+  }
+  x.putImageData(d, 0, 0); return b;
+}
+
 class Minikaart {
   constructor(canvas, naar) {
     this.c = canvas; this.x = canvas.getContext('2d'); this.beeld = null;
@@ -4274,14 +4278,7 @@ class Minikaart {
   kl(s) { return (VERF[this.spel.spelers[s].kleur] || VERF[s]).css; }
   naarKaart(x, z) { const N = this.k.N, X = x / N - 0.5, Z = z / N - 0.5; return [(X - Z) * 0.5 + 0.5, (X + Z) * 0.5 + 0.5]; }
   laad(spel) {
-    this.spel = spel; const k = this.k = spel.kaart, N = k.N, b = document.createElement('canvas'); b.width = b.height = N; const x = b.getContext('2d'), d = x.createImageData(N, N);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const t = j * N + i, g0 = k.grond[t], g = g0 === GROND.BOS && k.boomOp[t] < 0 ? GROND.GRAS : g0 !== GROND.BOS && k.boomOp[t] >= 0 ? GROND.BOS : g0; let c = KLEUR[g];
-      const f = g === GROND.DIEP || g === GROND.ONDIEP ? 1 : 0.9 + (hoogteOpKaart(k, i, j + 1) - hoogteOpKaart(k, i + 1, j)) * 0.9 + hoogteOpKaart(k, i, j) * 0.06, s = spel.op[t] > 0 && spel.bronnen.get(spel.op[t])?.soort;
-      if (s) c = { goud: [250, 200, 70], steen: [196, 188, 172], bes: [206, 62, 70] }[s];
-      for (let q = 0; q < 3; q++) d.data[t * 4 + q] = c[q] * (s ? 1 : f); d.data[t * 4 + 3] = 255;
-    }
-    x.putImageData(d, 0, 0); this.gebN = 0; for (const g of spel.gebouwen.values()) { if (g.speler && !spel.zietDing(0, g)) continue; if (g.maat > 1) { x.fillStyle = this.kl(g.speler)[2]; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); } x.fillStyle = g.speler ? this.kl(1)[0] : g.maat === 1 ? this.kl(0)[1] : g.soort === 'akker' ? '#d9b45a' : this.kl(0)[0]; x.fillRect(g.i, g.j, g.maat, g.maat); }
+    this.spel = spel; const k = this.k = spel.kaart, b = kaartBeeld(k, spel), x = b.getContext('2d'); this.gebN = 0; for (const g of spel.gebouwen.values()) { if (g.speler && !spel.zietDing(0, g)) continue; if (g.maat > 1) { x.fillStyle = this.kl(g.speler)[2]; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); } x.fillStyle = g.speler ? this.kl(1)[0] : g.maat === 1 ? this.kl(0)[1] : g.soort === 'akker' ? '#d9b45a' : this.kl(0)[0]; x.fillRect(g.i, g.j, g.maat, g.maat); }
     this.beeld = b; this.oud = false; this.t = 0;
   }
   nevel(x, N) {
@@ -4303,7 +4300,7 @@ class Minikaart {
   }
 }
 
-return { Minikaart };
+return { kaartBeeld, Minikaart };
 })();
 
 // ===== src/geluid/golf.js =====
@@ -4718,7 +4715,7 @@ return { tekenEmbleem };
 // ===== src/pwa.js =====
 const m31 = (() => {
 // App-deel: installeren, offline en updates.
-const VERSIE = '0.6.0';
+const VERSIE = '0.7.0';
 const inApp = () => location.protocol.startsWith('http') && 'serviceWorker' in navigator && !!document.querySelector('link[rel=manifest]');
 
 const app = { status: 'Speelt in de browser', bijStatus() {}, bijUpdate() {}, bijInstalleer() {}, vraag: null };
@@ -4774,34 +4771,122 @@ function zetPlek(plek, tekst, b) { const oud = bewaard(plek, null); if (!bewaar(
 function wisPlek(plek) { bewaar(plek, null); bewaar(plek + '-blad', null); }
 // Het lopende spel maakt plaats voor een ander en blijft als 'vorig' te openen.
 function schuifDoor() { const t = bewaard('opslag', null); if (!t) return; const b = gegevens('opslag'); if (b && zetPlek('vorig', t, b)) wisPlek('opslag'); }
-function omschrijving(b) { const s = Math.floor(b.tik / BALANS.tikkenPerSeconde), k = BALANS.kaartgroottes.find((q) => q.tegels === b.tegels); return { kop: `${BALANS.tijdperken[b.tijdperk].naam}, ${b.volk} inwoners`, spel: `${BALANS.niveaus[b.niveau]?.naam || 'Zonder tegenstander'}, kaart ${k ? k.naam.toLowerCase() : 'onbekend'}`, tijd: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} gespeeld`, wanneer: b.wanneer ? new Date(b.wanneer).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '' }; }
+function omschrijving(b) { const s = Math.floor(b.tik / BALANS.tikkenPerSeconde), k = BALANS.kaartgroottes.find((q) => q.tegels === b.tegels); return { tijdperk: BALANS.tijdperken[b.tijdperk].naam, kop: `${BALANS.tijdperken[b.tijdperk].naam}, ${b.volk} inwoners`, spel: `${BALANS.niveaus[b.niveau]?.naam || 'Zonder tegenstander'}, kaart ${k ? k.naam.toLowerCase() : 'onbekend'}`, tijd: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} gespeeld`, wanneer: b.wanneer ? new Date(b.wanneer).toLocaleString('nl-NL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '' }; }
 
 return { bewaard, bewaar, EIGEN, VANZELF, bladVan, gegevens, zetPlek, wisPlek, schuifDoor, omschrijving };
 })();
 
 // ===== src/ui/plekken.js =====
 const m33 = (() => {
-// Het scherm met opslagplekken: opslaan, laden en wissen.
+// Opslaan en laden: links de lijst met spellen, daarnaast het gekozen spel, eronder wat je ermee kunt doen.
 const { EIGEN, VANZELF, gegevens, omschrijving, wisPlek } = m32;
-const el = (t, k, tekst) => { const e = document.createElement(t); if (k) e.className = k; if (tekst != null) e.textContent = tekst; return e; };
-const NAAM = { opslag: 'Automatisch', vorig: 'Vorig spel' };
+const el = (t, k, tekst) => { const e = document.createElement(t); if (k) e.className = k; if (tekst != null) e.textContent = tekst; return e; }, $ = (id) => document.getElementById(id);
+const naamVan = (p) => ({ opslag: 'Automatisch', vorig: 'Vorig spel' }[p] || 'Plek ' + p.slice(4));
 
-function toonPlekken(vak, opslaan, kies) { // kies(plek) bij opslaan of laden
-  let zeker = null; const teken = () => {
-    const uit = []; for (const p of opslaan ? EIGEN : [...VANZELF, ...EIGEN]) {
-      const b = gegevens(p), naam = NAAM[p] || 'Plek ' + p.slice(4); if (!b && !opslaan) continue; const o = b && omschrijving(b), rij = el('div', 'plek'), k = el('button', 'plekknop'), t = el('span', 'plektekst'); k.type = 'button'; k.dataset.plek = p;
-      if (b?.beeld) { const i = el('img'); i.src = b.beeld; i.alt = ''; k.append(i); } else k.append(el('span', 'geenbeeld'));
-      const vraag = zeker === 'zet' + p; t.append(el('b', '', vraag ? 'Overschrijven?' : naam), el('span', '', vraag ? 'Tik nog eens om dit spel te vervangen' : o ? o.kop : 'Leeg')); if (o && !vraag) t.append(el('span', 'klein', o.spel), el('span', 'klein', [o.tijd, o.wanneer].filter(Boolean).join(', '))); k.append(t); if (vraag) k.classList.add('aan');
-      k.onclick = () => { if (opslaan && b && !vraag) { zeker = 'zet' + p; teken(); return; } zeker = null; if (kies(p) !== false) teken(); }; rij.append(k);
-      if (b && !opslaan) { const w = el('button', 'wis' + (zeker === 'wis' + p ? ' aan' : '')); w.type = 'button'; w.setAttribute('aria-label', (zeker === 'wis' + p ? 'Zeker wissen: ' : 'Wis ') + naam); w.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/></svg>'; w.onclick = () => { if (zeker !== 'wis' + p) { zeker = 'wis' + p; teken(); return; } zeker = null; wisPlek(p); teken(); }; rij.append(w); if (zeker === 'wis' + p) t.firstChild.textContent = 'Wissen? Tik nog eens op de bak'; }
-      uit.push(rij);
-    }
-    if (!uit.length) uit.push(el('p', 'hulp', 'Er is nog geen spel bewaard. Tijdens het spelen kun je opslaan via het menu.')); vak.replaceChildren(...uit);
-  }; teken();
+function toonPlekken(opslaan, doe) { // doe(plek): opslaan of laden; geeft true als de lijst opnieuw moet
+  const lijst = opslaan ? EIGEN : [...VANZELF, ...EIGEN].filter((p) => gegevens(p)); let nu = opslaan ? EIGEN.find((p) => !gegevens(p)) || EIGEN[0] : lijst[0], zeker = false;
+  const teken = () => {
+    const l = opslaan ? EIGEN : [...VANZELF, ...EIGEN].filter((p) => gegevens(p)); if (!l.includes(nu)) nu = l[0];
+    $('plekken').replaceChildren(...l.map((p) => { const b = gegevens(p), o = b && omschrijving(b), k = el('button', 'plekrij'); k.type = 'button'; k.dataset.plek = p; k.setAttribute('aria-pressed', p === nu); k.append(el('b', '', naamVan(p)), el('span', '', o ? o.tijdperk : 'Leeg'), el('small', '', o ? o.wanneer : '')); k.onclick = () => { nu = p; zeker = false; teken(); }; return k; }));
+    if (!l.length) $('plekken').append(el('p', 'hulp', 'Er is nog geen spel bewaard. Opslaan doe je tijdens het spelen via het menu.'));
+    const b = nu && gegevens(nu), o = b && omschrijving(b), d = $('plekdetail'), beeld = b?.beeld ? Object.assign(el('img'), { src: b.beeld, alt: '' }) : el('span', 'geenbeeld'), t = el('div'); t.append(el('b', '', nu ? naamVan(nu) : ''), el('span', '', o ? o.kop : ''), el('span', '', o ? o.spel : nu ? 'Nog niets bewaard op deze plek' : ''), el('span', '', o ? o.tijd : '')); d.replaceChildren(beeld, t);
+    $('doePlek').textContent = opslaan ? (b ? 'Vervangen' : 'Opslaan') : 'Laden'; $('doePlek').disabled = !nu; $('wisPlek').hidden = !b; $('wisPlek').textContent = zeker ? 'Zeker?' : 'Wissen'; $('wisPlek').classList.toggle('gevaar', zeker);
+  };
+  $('doePlek').onclick = () => { zeker = false; if (nu && doe(nu)) teken(); }; $('wisPlek').onclick = () => { if (!zeker) { zeker = true; teken(); return; } wisPlek(nu); zeker = false; teken(); }; teken();
 }
 const ietsBewaard = () => [...VANZELF, ...EIGEN].some((p) => gegevens(p));
 
 return { toonPlekken, ietsBewaard };
+})();
+
+// ===== src/ui/materiaal.js =====
+const m34 = (() => {
+// Het materiaal van balken, panelen en knoppen. Elk tijdperk heeft zijn eigen bouwstof, net als de gebouwen.
+// Elke tegel sluit naadloos aan en wordt op het toestel zelf berekend.
+const N = 256, hs = (x, y, k) => { const v = Math.sin(x * 127.1 + y * 311.7 + k * 74.7) * 43758.5453; return v - Math.floor(v); };
+function ruis(x, y, px, py, k) { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hs(((a % px) + px) % px, ((b % py) + py) % py, k); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; }
+const fb = (x, y, px, py, k) => ruis(x, y, px, py, k) * 0.5 + ruis(x * 2, y * 2, px * 2, py * 2, k + 1) * 0.28 + ruis(x * 4, y * 4, px * 4, py * 4, k + 2) * 0.22;
+const klem = (v) => (v < 0 ? 0 : v > 1 ? 1 : v), meng = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+function nerf(x, y, plank, basis, licht) { // hout: lange vezels langs de plank, met hier en daar een kwast
+  const w = fb(x / 64, y / 9, 4, 28, plank * 7) * 1.6, v = fb(x / 32, y / 2.6, 8, 98, plank * 3 + 5), r = 0.5 + 0.5 * Math.sin((y / 5.5 + w * 5.5) * 2); return meng(basis, licht, klem(v * 0.75 + r * 0.32 - 0.12));
+}
+const STOF = {
+  hoeve(x, y) { const h = 64, p = Math.floor(y / h), q = y % h, rand = Math.min(q, h - q); let c = nerf(x, y, p, [38, 25, 15], [84, 58, 35]), f = 0.86 + hs(p, 1, 3) * 0.28; if (rand < 2.2) f *= 0.3; else if (q < 5) f *= 1.22; else if (h - q < 7) f *= 0.72; for (const nx of [18, 238]) { const d = Math.hypot(x - nx, q - 32); if (d < 4.4) { c = [58, 54, 50]; f = 1.25 - d * 0.16; } else if (d < 6.4) f *= 0.5; } return c.map((v) => v * f); },
+  burcht(x, y) { const h = 256 / 3, p = Math.floor(y / h), q = y % h, rand = Math.min(q, h - q); const c = nerf(x, y * 1.0, p + 9, [30, 19, 12], [66, 42, 25]); let f = 0.9 + hs(p, 4, 3) * 0.2; if (rand < 1.6) f *= 0.35; else if (q < 4) f *= 1.25; else if (h - q < 5) f *= 0.7; return c.map((v) => v * f); },
+  steden(x, y) { const h = 256 / 9, r = Math.floor(y / h), q = y - r * h, b = 256 / 4, s = (x + (r % 2) * b / 2) % 256, k = Math.floor(s / b), u = s - k * b, v = hs(k, r, 11), n = fb(x / 12, y / 12, 22, 22, 4); const m = Math.min(u, b - u, q, h - q) + (n - 0.5) * 2.4; if (m < 1.7) { const g = 46 + n * 22; return [g, g * 0.88, g * 0.76]; } let c = meng([84, 36, 25], [122, 58, 38], v * 0.7 + n * 0.5); if (v > 0.86) c = [72, 38, 34]; const f = (0.72 + n * 0.5) * (q < 5 ? 1.13 : h - q < 6 ? 0.78 : 1) * 0.74; return c.map((w) => w * f); },
+  hertogen(x, y) { const h = 64, r = Math.floor(y / h), q = y - r * h, b = 128, s = (x + (r % 2) * 57 + (r > 1 ? 20 : 0)) % 256, k = Math.floor(s / b), u = s - k * b, v = hs(k, r, 21), n = fb(x / 20, y / 20, 13, 13, 8), kor = hs(x, y, 2), m = Math.min(u, b - u, q, h - q); let f = (0.72 + n * 0.55 + (kor - 0.5) * 0.09) * (0.88 + v * 0.24); if (m < 1.6) f *= 0.36; else if (q < 6 || u < 5) f *= 1.2; else if (h - q < 7 || b - u < 6) f *= 0.66; return meng([62, 62, 68], [84, 78, 70], v * 0.8).map((w) => w * f); },
+};
+const GLAD = { // plaat zonder voegen, voor knoppen
+  hoeve: (x, y) => nerf(x, y, 21, [62, 42, 25], [112, 79, 48]), burcht: (x, y) => nerf(x, y, 33, [50, 33, 21], [92, 61, 37]),
+  steden: (x, y) => { const n = fb(x / 26, y / 14, 10, 19, 31), k = hs(x, y, 5); return meng([88, 70, 50], [132, 108, 78], n).map((v) => v * (0.8 + (k - 0.5) * 0.09)); },
+  hertogen: (x, y) => { const n = fb(x / 24, y / 24, 11, 11, 41), k = hs(x, y, 7); return meng([68, 68, 75], [112, 106, 98], n).map((v) => v * (0.86 + (k - 0.5) * 0.1)); },
+};
+const NAMEN = ['hoeve', 'burcht', 'steden', 'hertogen'], klaar = {};
+function tegel(f) { const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), d = x.createImageData(N, N); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const k = f(i, j), o = (j * N + i) * 4; d.data[o] = k[0]; d.data[o + 1] = k[1]; d.data[o + 2] = k[2]; d.data[o + 3] = 255; } x.putImageData(d, 0, 0); return `url(${c.toDataURL('image/jpeg', 0.86)})`; }
+function zetMateriaal(t) {
+  const n = NAMEN[t] || NAMEN[0], w = document.documentElement; if (w.dataset.tijd === n) return; klaar[n] ??= [tegel(STOF[n]), tegel(GLAD[n])];
+  w.dataset.tijd = n; w.style.setProperty('--stof', klaar[n][0]); w.style.setProperty('--plaat', klaar[n][1]);
+}
+
+return { zetMateriaal };
+})();
+
+// ===== src/ui/keuzelijst.js =====
+const m36 = (() => {
+// Een uitklaplijst in de stijl van het spel: de knop toont de keuze, tikken opent de lijst.
+const el = (t, k, tekst) => { const e = document.createElement(t); if (k) e.className = k; if (tekst != null) e.textContent = tekst; return e; };
+let open = null;
+function sluitLijst() { if (open) { open.remove(); open = null; } }
+// opties: [{ id, naam, uitleg?, kleur? }]
+function maakKeuze(knop, opties, huidig, kies) {
+  knop.classList.add('keuzeknop'); let nu = huidig; const toon = () => { const o = opties.find((q) => q.id === nu) || opties[0]; knop.replaceChildren(); if (o.kleur) { const v = el('i', 'verf'); v.style.background = o.kleur; knop.append(v); knop.dataset.waarde = o.naam; } else knop.append(el('span', '', o.naam)); knop.classList.toggle('alleenverf', !!o.kleur); }; toon();
+  knop.onclick = (e) => {
+    e.stopPropagation(); if (open) { sluitLijst(); return; } const v = open = el('div', 'keuzevlak'), l = el('div', 'paneel keuzelijst'); v.append(l); v.onclick = () => sluitLijst();
+    for (const o of opties) { const b = el('button', o.id === nu ? 'nu' : ''); b.type = 'button'; b.dataset.id = o.id; if (o.kleur) { const q = el('i', 'verf'); q.style.background = o.kleur; b.append(q); } const t = el('span'); t.append(el('b', '', o.naam)); if (o.uitleg) t.append(el('small', '', o.uitleg)); b.append(t); b.onclick = (f) => { f.stopPropagation(); nu = o.id; toon(); sluitLijst(); kies(o.id); }; l.append(b); }
+    document.body.append(v); const r = knop.getBoundingClientRect(), h = l.offsetHeight, w = Math.max(l.offsetWidth, r.width), onder = innerHeight - r.bottom - 10; l.style.minWidth = r.width + 'px'; l.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px'; l.style.top = Math.max(8, Math.min(innerHeight - h - 8, onder > h ? r.bottom + 4 : r.top - h - 4)) + 'px';
+  };
+  return (id) => { nu = id; toon(); };
+}
+
+return { sluitLijst, maakKeuze };
+})();
+
+// ===== src/ui/nieuwspel.js =====
+const m35 = (() => {
+// Het scherm voor een nieuw spel: spelers onder elkaar, de spelregels ernaast en een voorbeeld van de echte kaart.
+const { BALANS } = m1;
+const { VERF } = m15;
+const { maakKaart } = m3;
+const { kaartBeeld } = m24;
+const { maakKeuze } = m36;
+const el = (t, k, tekst) => { const e = document.createElement(t); if (k) e.className = k; if (tekst != null) e.textContent = tekst; return e; }, $ = (id) => document.getElementById(id);
+const nieuweKiem = () => (Math.random() * 1e9) | 0;
+
+class NieuwSpel {
+  constructor(inst, bewaar) { this.inst = inst; this.bewaar = bewaar; this.kiem = nieuweKiem(); $('andereKaart').onclick = () => { this.kiem = nieuweKiem(); this.voorbeeld(); }; }
+  zet(k, v) { this.inst[k] = v; this.bewaar(); }
+  open() { this.kiem = nieuweKiem(); this.teken(); this.voorbeeld(); }
+  teken() {
+    const I = this.inst, kleuren = VERF.map((v, id) => ({ id, naam: v.naam, kleur: v.css[0] })), rij = (naam, ...k) => { const r = el('div', 'speler'); r.append(...k.slice(0, 1), el('b', '', naam), ...k.slice(1)); return r; };
+    const kl = el('button'), kv = el('button'), nv = el('button'); for (const b of [kl, kv, nv]) b.type = 'button'; kl.setAttribute('aria-label', 'Jouw kleur'); kv.setAttribute('aria-label', 'Kleur van de computer'); nv.setAttribute('aria-label', 'Niveau van de computer');
+    if (I.kleur2 === I.kleur || I.kleur2 === undefined) I.kleur2 = I.kleur === 1 ? 0 : 1;
+    maakKeuze(kl, kleuren, I.kleur, (id) => { if (id === I.kleur2) I.kleur2 = I.kleur; this.zet('kleur', id); this.teken(); this.voorbeeld(true); }); maakKeuze(kv, kleuren, I.kleur2, (id) => { if (id === I.kleur) I.kleur = I.kleur2; this.zet('kleur2', id); this.teken(); this.voorbeeld(true); });
+    maakKeuze(nv, [{ id: 'geen', naam: 'Geen', uitleg: 'Alleen bouwen, zonder vijand' }, ...Object.entries(BALANS.niveaus).map(([id, n]) => ({ id, naam: n.naam, uitleg: n.uitleg }))], I.tegen, (id) => { this.zet('tegen', id); this.teken(); this.voorbeeld(true); });
+    $('spelerslijst').replaceChildren(rij('Jij', kl), rij('Computer', kv, nv)); kv.hidden = I.tegen === 'geen';
+    const opties = [['Grootte', 'grootte', BALANS.kaartgroottes], ['Begin in', 'tijdperk', BALANS.tijdperken.map((t, id) => ({ id, naam: t.naam }))], ['Voorraad', 'voorraad', BALANS.voorraden], ['Kaart', 'verkend', [{ id: 'nee', naam: 'Onbekend' }, { id: 'ja', naam: 'Verkend' }]]];
+    $('spelopties').replaceChildren(...opties.map(([naam, k, l]) => { const r = el('div', 'optie'), b = el('button'); b.type = 'button'; b.id = 'optie-' + k; b.setAttribute('aria-label', naam); r.append(el('span', '', naam), b); maakKeuze(b, l, I[k], (id) => { this.zet(k, id); if (k === 'grootte') this.voorbeeld(); }); return r; }));
+  }
+  voorbeeld(zelfde = false) { // tekent de kaart waarop je echt gaat spelen
+    clearTimeout(this.t); const c = $('voorbeeld'); if (!zelfde) c.style.opacity = 0.35; this.t = setTimeout(() => {
+      const g = BALANS.kaartgroottes.find((q) => q.id === this.inst.grootte) || BALANS.kaartgroottes[0]; if (!zelfde || !this.kaart) { this.kaart = maakKaart({ kiem: this.kiem, tegels: g.tegels }); this.beeld = kaartBeeld(this.kaart); } const N = this.kaart.N, S = c.width = c.height = 300, x = c.getContext('2d');
+      x.save(); x.setTransform(S / 2 / N, S / 2 / N, -S / 2 / N, S / 2 / N, S / 2, 0); x.imageSmoothingEnabled = true; x.drawImage(this.beeld, 0, 0); x.restore();
+      this.kaart.starts.forEach((s, i) => { if (i && this.inst.tegen === 'geen') return; const px = (s.x - s.z) / N * S / 2 + S / 2, py = (s.x + s.z) / N * S / 2; x.beginPath(); x.arc(px, py, 13, 0, 7); x.fillStyle = VERF[i ? this.inst.kleur2 : this.inst.kleur].css[0]; x.fill(); x.lineWidth = 3.5; x.strokeStyle = '#1a120b'; x.stroke(); x.fillStyle = '#fff'; x.font = '700 17px Georgia,serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 3; x.strokeText(i + 1, px, py + 1); x.fillText(i + 1, px, py + 1); }); c.style.opacity = 1;
+    }, 30);
+  }
+}
+
+return { NieuwSpel };
 })();
 
 // ===== src/main.js =====
@@ -4823,22 +4908,22 @@ const { app, startApp, kijkNaarUpdate, VERSIE } = m31;
 const { bewaard, bewaar, zetPlek, wisPlek, bladVan, gegevens, omschrijving, schuifDoor } = m32;
 const { toonPlekken, ietsBewaard } = m33;
 const { VERF, zetKleuren } = m15;
+const { zetMateriaal } = m34;
+const { NieuwSpel } = m35;
+const { maakKeuze, sluitLijst } = m36;
 
 const $ = (id) => document.getElementById(id);
 const KWALITEIT = [{ id: 'auto', naam: 'Automatisch' }, { id: 'mooi', naam: 'Mooi' }, { id: 'zuinig', naam: 'Zuinig' }];
-const TEGEN = [{ id: 'geen', naam: 'Geen' }, ...Object.entries(BALANS.niveaus).map(([id, n]) => ({ id, naam: n.naam }))];
-const TEGENTEKST = { geen: 'Alleen bouwen, zonder vijand.', makkelijk: 'Bouwt rustig op en valt na tien minuten aan.', gewoon: 'Komt na acht minuten met een echt leger.' };
 const inst = { voorraad: 'gewoon', tijdperk: 0, verkend: 'nee', kleur: 0, tempo: 'gewoon', grootte: 'klein', tegen: 'makkelijk', kwaliteit: 'auto', muziek: 0.55, effect: 0.75, ...bewaard('instellingen', {}) };
 const geluid = new Geluid({ muziek: inst.muziek, effect: inst.effect });
 const vonken = maakVonken($('vonken')), cam = new Camera(), canvas = $('wereld');
 // Knopiconen komen uit het spel zelf en worden gemaakt als ze voor het eerst nodig zijn; gebouwen in de stijl van je tijdperk.
 const ICOON = { voedsel: 'last-voedsel', hout: 'stapel', volk: 'man', puin: 'puin4' }, icoonDoos = {};
 const iconen = new Proxy({}, { get: (_, k) => { let n = ICOON[k] || k; if (BALANS.gebouwen[n]) n += '@' + Math.max(BALANS.gebouwen[n].tijdperk || 0, spel?.spelers[0].tijdperk || 0); return icoonDoos[n] ??= wereld.levend.icoon(n); } });
-let gl, wereld, spel, invoer, bed, paneel, mini, toestand = 'laden', tijd = 0, schaal = 1, duur = 16, vorige = 0, telling = 0, pauze = false, rest = 0, paneelT = 0, bewaarT = 0, menuOpen = false;
+let nieuwScherm, gl, wereld, spel, invoer, bed, paneel, mini, toestand = 'laden', tijd = 0, schaal = 1, duur = 16, vorige = 0, telling = 0, pauze = false, rest = 0, paneelT = 0, bewaarT = 0, menuOpen = false;
 
 const rust = () => new Promise((r) => setTimeout(r, 20));
 const voortgang = async (t, d) => { $('laadtekst').textContent = t; $('laadbalk').style.width = d * 100 + '%'; await rust(); };
-const kiem = () => (Math.random() * 1e9) | 0;
 let meldT = 0;
 function meld(t, groot = false) { if (!groot && $('melding').classList.contains('feest') && !$('melding').hidden) return; $('melding').textContent = t; $('melding').classList.toggle('feest', groot); $('melding').hidden = false; clearTimeout(meldT); meldT = setTimeout(() => { $('melding').hidden = true; }, groot ? 5200 : 2600); }
 
@@ -4863,7 +4948,7 @@ function voorbeeldDorp(k) {
   const s = new Spel({ kiem: k, tegels: 96 }), w = [...s.eenheden.values()]; ['boom', 'bes', 'boom', 'schaap'].forEach((soort, n) => { const r = s.dichtsteBron(w[n], [soort], w[n].x, w[n].z, 30); if (r != null) s.opdracht({ doe: 'verzamel', wie: [w[n].id], doel: r }); });
   for (let i = 0; i < 160; i++) s.stap(); s.gebeurtenissen.length = 0; gebruik(s);
 }
-function nieuwDorp() { schuifDoor(); beeldje = null; const g = BALANS.kaartgroottes.find((q) => q.id === inst.grootte) || BALANS.kaartgroottes[0]; gebruik(new Spel({ kiem: kiem(), tegels: g.tegels, tegenstander: inst.tegen === 'geen' ? null : inst.tegen, mist: true, voorraad: inst.voorraad, tijdperk: inst.tijdperk, verkend: inst.verkend === 'ja', kleur: inst.kleur })); toon('spel'); stap(0.02); beeldje = maakBeeldje(); slaOp(); }
+function nieuwDorp() { schuifDoor(); beeldje = null; const g = BALANS.kaartgroottes.find((q) => q.id === inst.grootte) || BALANS.kaartgroottes[0]; gebruik(new Spel({ kiem: nieuwScherm.kiem, tegels: g.tegels, tegenstander: inst.tegen === 'geen' ? null : inst.tegen, mist: true, voorraad: inst.voorraad, tijdperk: inst.tijdperk, verkend: inst.verkend === 'ja', kleur: inst.kleur, kleur2: inst.kleur2 })); toon('spel'); stap(0.02); beeldje = maakBeeldje(); slaOp(); }
 // Klein plaatje van het spel voor de lijst met opgeslagen spellen.
 let beeldje = null;
 function maakBeeldje() { try { wereld.teken(cam, tijd, canvas.width, canvas.height, 1, 0); const c = document.createElement('canvas'); c.width = 144; c.height = 96; const v = c.width / c.height, b = Math.min(canvas.width, canvas.height * v) * 0.9, h = b / v; c.getContext('2d').drawImage(canvas, (canvas.width - b) / 2, Math.max(0, (canvas.height - h) * 0.42), b, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.72); } catch { return null; } }
@@ -4884,21 +4969,17 @@ function toonEinde() {
 }
 
 function toon(s) {
-  toestand = s; $('start').hidden = s === 'spel'; $('start').dataset.stap = s === 'titel' ? 'titel' : 'menu'; $('spel').hidden = s !== 'spel'; document.documentElement.dataset.toestand = s;
-  if (s !== 'spel') { sluitAlles(); const b = gegevens('opslag'); $('waar').textContent = b ? (({ kop, tijd }) => `${kop}, ${tijd}`)(omschrijving(b)) : ''; $('doorgaan').hidden = !b; $('naarLaden').hidden = !ietsBewaard(); $('nieuw').classList.toggle('hoofd', !b); $('einde').hidden = true; $('status').textContent = app.status; }
+  zetMateriaal(s === 'spel' ? spel.spelers[0].tijdperk : 3); toestand = s; $('start').hidden = s === 'spel'; $('start').dataset.stap = s === 'titel' ? 'titel' : 'menu'; $('spel').hidden = s !== 'spel'; document.documentElement.dataset.toestand = s;
+  if (s !== 'spel') { sluitAlles(); const b = gegevens('opslag'); $('waar').textContent = b ? (({ kop, tijd }) => `${kop}, ${tijd}`)(omschrijving(b)) : ''; $('doorgaan').hidden = !b; $('naarLaden').hidden = !ietsBewaard();  $('einde').hidden = true; $('status').textContent = app.status; }
 }
 // Vensters liggen op elkaar: sluiten brengt je terug bij het vorige.
 const stapel = [];
 function open(id) { $(stapel.at(-1))?.setAttribute('hidden', ''); stapel.push(id); $(id).hidden = false; menuOpen = true; }
 function sluit() { const id = stapel.pop(); if (id) $(id).hidden = true; $(stapel.at(-1))?.removeAttribute('hidden'); menuOpen = stapel.length > 0; }
-function sluitAlles() { while (stapel.length) $(stapel.pop()).hidden = true; menuOpen = false; }
-function openMenu() { if (!spel.uitslag) { beeldje = maakBeeldje(); slaOp(); } $('geefOp').hidden = !spel.spelers[1].actief || !!spel.uitslag; $('menuOpslaan').hidden = !!spel.uitslag; $('geefOp').textContent = 'Geef je over'; $('geefOp').classList.remove('hoofd'); $('meting').textContent = `${Math.round(1000 / duur)} beelden per seconde`; open('menu'); }
+function sluitAlles() { sluitLijst(); while (stapel.length) $(stapel.pop()).hidden = true; menuOpen = false; }
+function openMenu() { if (!spel.uitslag) { beeldje = maakBeeldje(); slaOp(); } $('geefOp').hidden = !spel.spelers[1].actief || !!spel.uitslag; $('menuOpslaan').hidden = !!spel.uitslag; $('geefOp').firstChild.textContent = 'Geef je over'; $('geefOp').classList.remove('gevaar'); $('meting').textContent = `${Math.round(1000 / duur)} beelden per seconde`; open('menu'); }
 function openInstellingen() { $('zoekUpdate').textContent = 'Zoek update'; open('instellingen'); }
-function openOpslag(opslaan) { $('opslagTitel').textContent = opslaan ? 'Opslaan' : 'Laden'; toonPlekken($('plekken'), opslaan, (p) => { if (!opslaan) return laadPlek(p); if (slaOp(p)) { $('opslagTitel').textContent = 'Opgeslagen'; geluid.speel('klaar'); } }); open('opslagscherm'); }
-function keuzes(vak, lijst, huidig, kies) {
-  vak.replaceChildren(...lijst.map((o) => { const b = document.createElement('button'); b.type = 'button'; if (o.kleur) { b.setAttribute('aria-label', o.naam); b.style.setProperty('--kl', o.kleur[0]); b.style.setProperty('--kd', o.kleur[2]); } else b.textContent = o.naam; b.setAttribute('aria-pressed', o.id === huidig); b.onclick = () => { for (const q of vak.children) q.setAttribute('aria-pressed', q === b); kies(o.id); }; return b; }));
-}
-
+function openOpslag(opslaan) { $('opslagTitel').textContent = opslaan ? 'Opslaan' : 'Laden'; toonPlekken(opslaan, (p) => { if (!opslaan) { laadPlek(p); return false; } if (!slaOp(p)) return false; $('opslagTitel').textContent = 'Opgeslagen'; geluid.speel('klaar'); return true; }); open('opslagscherm'); }
 // ---------- Balk bovenin en knoppen opzij ----------
 const teller = {};
 function maakVoorraad() {
@@ -4908,8 +4989,8 @@ let werklozeNr = 0;
 const werklozen = () => [...spel.eenheden.values()].filter((e) => e.speler === 0 && e.soort === 'dorpeling' && !e.taak && e.stil > 0.6);
 const soldaten = () => [...spel.eenheden.values()].filter((e) => e.speler === 0 && BALANS.eenheden[e.soort].leger);
 function werkBalkBij() {
-  const s = spel.spelers[0]; for (const g of BALANS.grondstoffen) teller[g.id].textContent = Math.floor(s.voorraad[g.id]); $('voorraad').classList.toggle('vol', BALANS.grondstoffen.some((g) => s.voorraad[g.id] >= 1000)); teller.volk.textContent = `${s.bevolking}/${s.ruimte}`; teller.volk.className = s.bevolking >= s.ruimte ? 'arm' : '';
-  const n = werklozen().length; $('werkloos').hidden = !n; $('werkloos').lastElementChild.textContent = n; $('kaderknop').setAttribute('aria-pressed', bed.kaderModus); $('erna').hidden = !bed.wie.size; $('erna').setAttribute('aria-pressed', bed.erna); werkGroepenBij();
+  const s = spel.spelers[0]; zetMateriaal(s.tijdperk); $('tijdnaam').textContent = BALANS.tijdperken[s.tijdperk].naam; for (const g of BALANS.grondstoffen) teller[g.id].textContent = Math.floor(s.voorraad[g.id]); $('voorraad').classList.toggle('vol', BALANS.grondstoffen.some((g) => s.voorraad[g.id] >= 1000)); teller.volk.textContent = `${s.bevolking}/${s.ruimte}`; teller.volk.className = s.bevolking >= s.ruimte ? 'arm' : '';
+  const n = werklozen().length; $('werkloos').hidden = !n; $('werkloos').lastElementChild.textContent = n; $('kaderknop').setAttribute('aria-pressed', bed.kaderModus); const iets = !!(bed.wie.size || bed.gebouw || bed.bron != null); $('losknop').hidden = !iets; $('kaderknop').hidden = iets; $('erna').hidden = !bed.wie.size; $('erna').setAttribute('aria-pressed', bed.erna); werkGroepenBij();
   const kr = spel.uitslag ? null : spel.kathedraalRest(); $('klok').hidden = !kr; if (kr) { $('klok').className = kr.speler ? 'paneel vijand' : 'paneel'; const r = Math.ceil(kr.rest); $('klok').lastElementChild.textContent = `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; }
   const L = soldaten().length; $('legerknop').hidden = !L; $('legerknop').lastElementChild.textContent = L;
 }
@@ -4917,13 +4998,12 @@ function werkBalkBij() {
 // Vaste groepen links in beeld: tik kiest, nog een tik gaat erheen, vasthouden vervangt.
 let groepNu = 0;
 function maakGroepen() {
-  for (let n = 1; n <= BALANS.vasteGroepen + 1; n++) { const plus = n > BALANS.vasteGroepen, b = document.createElement('button'); b.type = 'button'; b.className = 'rond groep'; b.hidden = true; $('groepen').append(b); if (plus) { b.id = 'nieuweGroep'; b.setAttribute('aria-label', 'Maak een vaste groep van je keuze'); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'; b.onclick = () => { const v = bed.vrijeGroep(); if (v) { bed.maakGroep(v); groepNu = v; werkBalkBij(); } }; continue; }
+  for (let n = 1; n <= BALANS.vasteGroepen; n++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'groep'; b.hidden = true; $('groepen').append(b);
     b.append(document.createElement('img'), document.createElement('i'), document.createElement('b')); b.children[1].textContent = n; let w = 0, lang = false; b.addEventListener('pointerdown', () => { lang = false; w = setTimeout(() => { lang = true; bed.maakGroep(n); werkBalkBij(); }, 550); }); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => clearTimeout(w));
     b.onclick = () => { if (lang) { lang = false; return; } const l = bed.vasteGroep(n); if (!l.length) return; const al = groepNu === n && l.length === bed.wie.size && l.every((e) => bed.wie.has(e.id)); if (al) { invoer.stop(); cam.x = l.reduce((a, e) => a + e.x, 0) / l.length + 1; cam.z = l.reduce((a, e) => a + e.z, 0) / l.length + 1; } else bed.kies({ wie: l.map((e) => e.id) }); groepNu = n; }; }
 }
 function werkGroepenBij() {
-  const k = $('groepen').children; let vrij = 0, zelfde = false; for (let n = 1; n <= BALANS.vasteGroepen; n++) { const l = bed.vasteGroep(n), b = k[n - 1]; b.hidden = !l.length; if (!l.length) { vrij ||= n; continue; } const vol = l.length === bed.wie.size && l.every((e) => bed.wie.has(e.id)); zelfde ||= vol; b.setAttribute('aria-pressed', vol); b.setAttribute('aria-label', `Groep ${n}, ${l.length} eenheden`); b.lastChild.textContent = l.length; const ic = iconen[paneel.icoonVan(l.find((e) => e.soort !== 'dorpeling') || l[0])]; if (b.firstChild.src !== ic) b.firstChild.src = ic; }
-  $('nieuweGroep').hidden = !vrij || zelfde || bed.wie.size < 2;
+  const k = $('groepen').children; for (let n = 1; n <= BALANS.vasteGroepen; n++) { const l = bed.vasteGroep(n), b = k[n - 1]; b.hidden = !l.length; if (!l.length) continue; const vol = l.length === bed.wie.size && l.every((e) => bed.wie.has(e.id)); b.setAttribute('aria-pressed', vol); b.setAttribute('aria-label', `Groep ${n}, ${l.length} eenheden`); b.lastChild.textContent = l.length; const ic = iconen[paneel.icoonVan(l.find((e) => e.soort !== 'dorpeling') || l[0])]; if (b.firstChild.src !== ic) b.firstChild.src = ic; }
 }
 const tempo = () => BALANS.tempos.find((t) => t.id === inst.tempo)?.maal || 1;
 
@@ -4955,7 +5035,7 @@ async function begin() {
   bed = new Bediening(cam, wereld, $('kader'), meldFout, meld); bed.geluid = geluid;
   await voortgang('Rivier graven', 0.65); pasMaat(); voorbeeldDorp(3); wereld.teken(cam, 0, 64, 64, 1, 0); await voortgang('Dorpelingen wekken', 0.85);
   for (const k of ['man', 'voedsel', 'hout', 'steen', 'goud', 'hof', 'huis', 'houtloods', 'molen', 'mijnhut', 'akker', 'knuppelaar']) void iconen[k];
-  paneel = new Paneel($('keuze'), $('uitleg'), bed, iconen, meldFout); maakVoorraad(); vasteIconen(); maakGroepen(); new ResizeObserver(() => document.documentElement.style.setProperty('--paneel', $('onder').offsetHeight + 'px')).observe($('onder'));
+  paneel = new Paneel($('opdrachten'), $('keuze'), $('uitleg'), bed, iconen, meldFout); maakVoorraad(); vasteIconen(); for (const b of document.querySelectorAll('[data-icoon]')) { const i = document.createElement('img'); i.alt = ''; i.src = iconen[b.dataset.icoon]; b.prepend(i); } maakGroepen(); $('losknop').onclick = () => { bed.plaats = null; bed.wis(); }; new ResizeObserver(() => document.documentElement.style.setProperty('--paneel', $('onder').offsetHeight + 'px')).observe($('onder'));
   invoer = maakInvoer(canvas, cam, { tik: (p) => { if (toestand === 'spel') { bed.info = false; bed.tik(p); bed.versie++; } }, dubbel: (p) => toestand === 'spel' && bed.dubbel(p), grijp: (p) => (toestand === 'spel' ? bed.grijp(p) : null), lang: (p) => (toestand === 'spel' ? bed.lang(p) : null) });
   addEventListener('resize', pasMaat);
   // Raakt de telefoon het beeldgeheugen kwijt, dan bouwen we alles opnieuw op.
@@ -4966,13 +5046,11 @@ async function begin() {
   for (const t of ['pointerup', 'click', 'keydown']) document.addEventListener(t, () => geluid.begin(), true); document.addEventListener('click', (e) => { if (e.target.closest?.('button')) geluid.speel('knop'); }, true);
   for (const [id, k] of [['muziek', 'muziek'], ['effect', 'effect']]) { const el = $(id); el.value = Math.round(inst[k] * 100); const vul = () => el.style.setProperty('--vol', el.value + '%'); vul(); el.oninput = () => { inst[k] = el.value / 100; vul(); geluid.zetSterkte({ muziek: inst.muziek, effect: inst.effect }); }; el.onchange = () => { bewaar('instellingen', inst); if (k === 'effect') geluid.speel('klaar'); }; } addEventListener('pagehide', () => slaOp());
 
-  keuzes($('groottes'), BALANS.kaartgroottes, inst.grootte, (id) => { inst.grootte = id; bewaar('instellingen', inst); });
-  keuzes($('kwaliteiten'), KWALITEIT, inst.kwaliteit, (id) => { inst.kwaliteit = id; schaal = 1; telling = 0; duur = 16; bewaar('instellingen', inst); pasMaat(); });
-  for (const [vak, lijst, k] of [['tempos', BALANS.tempos, 'tempo'], ['voorraden', BALANS.voorraden, 'voorraad'], ['tijdperken', BALANS.tijdperken.map((t, id) => ({ id, naam: t.naam.replace('tijd', '') })), 'tijdperk'], ['verkend', [{ id: 'nee', naam: 'Onbekend' }, { id: 'ja', naam: 'Verkend' }], 'verkend'], ['kleuren', VERF.map((v, id) => ({ id, naam: v.naam, kleur: v.css })), 'kleur']]) keuzes($(vak), lijst, inst[k], (id) => { inst[k] = id; bewaar('instellingen', inst); });
+  const bewaarInst = () => bewaar('instellingen', inst); nieuwScherm = new NieuwSpel(inst, bewaarInst);
+  maakKeuze($('tempo'), BALANS.tempos, inst.tempo, (id) => { inst.tempo = id; bewaarInst(); }); maakKeuze($('kwaliteit'), KWALITEIT, inst.kwaliteit, (id) => { inst.kwaliteit = id; schaal = 1; telling = 0; duur = 16; bewaarInst(); pasMaat(); });
   $('doorgaan').onclick = () => { if (laadPlek('opslag') === false && toestand !== 'spel') { schuifDoor(); toon('start'); } };
-  keuzes($('niveaus'), TEGEN, inst.tegen, (id) => { inst.tegen = id; bewaar('instellingen', inst); $('niveauTekst').textContent = TEGENTEKST[id]; }); $('niveauTekst').textContent = TEGENTEKST[inst.tegen];
-  $('nieuw').onclick = () => open('nieuwSpel'); $('terug').onclick = sluit; $('begin').onclick = () => { sluitAlles(); nieuwDorp(); }; $('naarLaden').onclick = $('menuLaden').onclick = () => openOpslag(false); $('menuOpslaan').onclick = () => openOpslag(true); $('sluitOpslag').onclick = () => { sluit(); if (toestand !== 'spel') toon('start'); };
-  $('geefOp').onclick = () => { if (!$('geefOp').classList.contains('hoofd')) { $('geefOp').classList.add('hoofd'); $('geefOp').textContent = 'Zeker weten?'; return; } sluitAlles(); spel.opdracht({ doe: 'geefOp' }); };
+  $('nieuw').onclick = () => { open('nieuwSpel'); nieuwScherm.open(); }; $('terug').onclick = sluit; $('begin').onclick = () => { sluitAlles(); nieuwDorp(); }; $('naarLaden').onclick = $('menuLaden').onclick = () => openOpslag(false); $('menuOpslaan').onclick = () => openOpslag(true); $('sluitOpslag').onclick = () => { sluit(); if (toestand !== 'spel') toon('start'); };
+  $('geefOp').onclick = () => { if (!$('geefOp').classList.contains('gevaar')) { $('geefOp').classList.add('gevaar'); $('geefOp').firstChild.textContent = 'Zeker weten?'; return; } sluitAlles(); spel.opdracht({ doe: 'geefOp' }); };
   $('kijkRond').onclick = () => { $('einde').hidden = true; }; $('eindStart').onclick = () => { toon('start'); };
   $('klok').onclick = () => { const k = spel.kathedraalRest(); if (k) { invoer.stop(); cam.x = k.g.x; cam.z = k.g.z; } };
   $('legerknop').onclick = () => { const w = soldaten(); if (!w.length) return; bed.kies({ wie: w.map((e) => e.id) }); invoer.stop(); cam.x = w.reduce((a, e) => a + e.x, 0) / w.length + 1; cam.z = w.reduce((a, e) => a + e.z, 0) / w.length + 1; };

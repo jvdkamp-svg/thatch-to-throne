@@ -4,6 +4,17 @@ import { VERF } from '../gl/levend.js';
 
 const KLEUR = { [GROND.GRAS]: [112, 134, 58], [GROND.BOS]: [48, 74, 34], [GROND.OEVER]: [176, 156, 108], [GROND.ONDIEP]: [96, 146, 140], [GROND.DIEP]: [38, 84, 108], [GROND.ROTS]: [128, 122, 110], [GROND.WEG]: [164, 128, 84] };
 
+// Het land van bovenaf, een beeldpunt per tegel. Zonder spel komen de grondstoffen uit de kaart zelf.
+export function kaartBeeld(k, spel) {
+  const N = k.N, b = document.createElement('canvas'); b.width = b.height = N; const x = b.getContext('2d'), d = x.createImageData(N, N), bron = new Map(); if (!spel) for (const q of k.bronnen) bron.set(Math.floor(q.z) * N + Math.floor(q.x), q.soort);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const t = j * N + i, g0 = k.grond[t], g = g0 === GROND.BOS && k.boomOp[t] < 0 ? GROND.GRAS : g0 !== GROND.BOS && k.boomOp[t] >= 0 ? GROND.BOS : g0; let c = KLEUR[g];
+    const f = g === GROND.DIEP || g === GROND.ONDIEP ? 1 : 0.9 + (hoogteOpKaart(k, i, j + 1) - hoogteOpKaart(k, i + 1, j)) * 0.9 + hoogteOpKaart(k, i, j) * 0.06, s = { goud: [250, 200, 70], steen: [196, 188, 172], bes: [206, 62, 70] }[spel ? spel.op[t] > 0 && spel.bronnen.get(spel.op[t])?.soort : bron.get(t)]; if (s) c = s;
+    for (let q = 0; q < 3; q++) d.data[t * 4 + q] = c[q] * (s ? 1 : f); d.data[t * 4 + 3] = 255;
+  }
+  x.putImageData(d, 0, 0); return b;
+}
+
 export class Minikaart {
   constructor(canvas, naar) {
     this.c = canvas; this.x = canvas.getContext('2d'); this.beeld = null;
@@ -17,14 +28,7 @@ export class Minikaart {
   kl(s) { return (VERF[this.spel.spelers[s].kleur] || VERF[s]).css; }
   naarKaart(x, z) { const N = this.k.N, X = x / N - 0.5, Z = z / N - 0.5; return [(X - Z) * 0.5 + 0.5, (X + Z) * 0.5 + 0.5]; }
   laad(spel) {
-    this.spel = spel; const k = this.k = spel.kaart, N = k.N, b = document.createElement('canvas'); b.width = b.height = N; const x = b.getContext('2d'), d = x.createImageData(N, N);
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-      const t = j * N + i, g0 = k.grond[t], g = g0 === GROND.BOS && k.boomOp[t] < 0 ? GROND.GRAS : g0 !== GROND.BOS && k.boomOp[t] >= 0 ? GROND.BOS : g0; let c = KLEUR[g];
-      const f = g === GROND.DIEP || g === GROND.ONDIEP ? 1 : 0.9 + (hoogteOpKaart(k, i, j + 1) - hoogteOpKaart(k, i + 1, j)) * 0.9 + hoogteOpKaart(k, i, j) * 0.06, s = spel.op[t] > 0 && spel.bronnen.get(spel.op[t])?.soort;
-      if (s) c = { goud: [250, 200, 70], steen: [196, 188, 172], bes: [206, 62, 70] }[s];
-      for (let q = 0; q < 3; q++) d.data[t * 4 + q] = c[q] * (s ? 1 : f); d.data[t * 4 + 3] = 255;
-    }
-    x.putImageData(d, 0, 0); this.gebN = 0; for (const g of spel.gebouwen.values()) { if (g.speler && !spel.zietDing(0, g)) continue; if (g.maat > 1) { x.fillStyle = this.kl(g.speler)[2]; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); } x.fillStyle = g.speler ? this.kl(1)[0] : g.maat === 1 ? this.kl(0)[1] : g.soort === 'akker' ? '#d9b45a' : this.kl(0)[0]; x.fillRect(g.i, g.j, g.maat, g.maat); }
+    this.spel = spel; const k = this.k = spel.kaart, b = kaartBeeld(k, spel), x = b.getContext('2d'); this.gebN = 0; for (const g of spel.gebouwen.values()) { if (g.speler && !spel.zietDing(0, g)) continue; if (g.maat > 1) { x.fillStyle = this.kl(g.speler)[2]; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); } x.fillStyle = g.speler ? this.kl(1)[0] : g.maat === 1 ? this.kl(0)[1] : g.soort === 'akker' ? '#d9b45a' : this.kl(0)[0]; x.fillRect(g.i, g.j, g.maat, g.maat); }
     this.beeld = b; this.oud = false; this.t = 0;
   }
   nevel(x, N) {

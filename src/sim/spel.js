@@ -14,14 +14,14 @@ const TWEEPI = Math.PI * 2, STUURT = new Set(['loop', 'verzamel', 'val', 'opruk'
 const maakTelling = () => ({ getraind: 0, gevallen: 0, verslagen: 0, gebouwd: 0, verwoest: 0, kwijt: 0, top: 0 });
 
 export class Spel {
-  constructor({ kiem = 1, tegels = 96, leeg = false, tegenstander = null, mist = false, voorraad = 'gewoon', tijdperk = 0, verkend = false, kleur = 0 } = {}) {
+  constructor({ kiem = 1, tegels = 96, leeg = false, tegenstander = null, mist = false, voorraad = 'gewoon', tijdperk = 0, verkend = false, kleur = 0, kleur2 } = {}) {
     this.kiem = kiem; this.kaart = maakKaart({ kiem, tegels }); this.N = tegels; this.tik = 0; this.volgId = 1; this.zaad = kiem >>> 0;
     this.pv = new Padvinder(tegels); this.meldingen = []; this.bouwNr = 0; this.pijlen = []; this.uitslag = null; this.mist = mist; this.gebeurtenissen = [];
     this.eenheden = new Map(); this.gebouwen = new Map(); this.bronnen = new Map();
     this.op = new Int32Array(tegels * tegels);       // gebouw of bron op een tegel
     this.boomHout = new Float32Array(this.kaart.bomen.length).fill(BALANS.bronnen.boom.aantal);
     this.werkplek = new Map();                        // tegel -> eenheid die daar staat te werken
-    this.spelers = this.kaart.starts.map((s, i) => ({ nr: i, voorraad: Object.fromEntries(SOORTEN.map((k) => [k, BALANS.begin[k] + (BALANS.voorraden.find((v) => v.id === voorraad)?.extra[k] || 0)])), verzameld: Object.fromEntries(SOORTEN.map((k) => [k, 0])), bevolking: 0, ruimte: 0, actief: i === 0 || !!tegenstander, telling: maakTelling(), zicht: new Uint8Array(tegels * tegels).fill(verkend ? 1 : 0), tijdperk, kennis: [], kleur: i ? (kleur === 1 ? 0 : 1) : kleur, formatie: i ? 'los' : 'linie' }));
+    this.spelers = this.kaart.starts.map((s, i) => ({ nr: i, voorraad: Object.fromEntries(SOORTEN.map((k) => [k, BALANS.begin[k] + (BALANS.voorraden.find((v) => v.id === voorraad)?.extra[k] || 0)])), verzameld: Object.fromEntries(SOORTEN.map((k) => [k, 0])), bevolking: 0, ruimte: 0, actief: i === 0 || !!tegenstander, telling: maakTelling(), zicht: new Uint8Array(tegels * tegels).fill(verkend ? 1 : 0), tijdperk, kennis: [], kleur: i ? kleur2 ?? (kleur === 1 ? 0 : 1) : kleur, formatie: i ? 'los' : 'linie' }));
     this.poort = new Uint8Array(tegels * tegels);     // tegel met een poort: nummer van de eigenaar + 1
     this.wiens = 0; this.maakEig();                   // voor wie er nu gerekend wordt; poorten zijn alleen vrij voor hun eigenaar
     this.niveau = tegenstander; this.ai = tegenstander ? new Tegenstander(this, 1, tegenstander) : null;

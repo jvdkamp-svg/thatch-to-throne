@@ -15,22 +15,22 @@ import { app, startApp, kijkNaarUpdate, VERSIE } from './pwa.js';
 import { bewaard, bewaar, zetPlek, wisPlek, bladVan, gegevens, omschrijving, schuifDoor } from './opslag.js';
 import { toonPlekken, ietsBewaard } from './ui/plekken.js';
 import { VERF, zetKleuren } from './gl/levend.js';
+import { zetMateriaal } from './ui/materiaal.js';
+import { NieuwSpel } from './ui/nieuwspel.js';
+import { maakKeuze, sluitLijst } from './ui/keuzelijst.js';
 
 const $ = (id) => document.getElementById(id);
 const KWALITEIT = [{ id: 'auto', naam: 'Automatisch' }, { id: 'mooi', naam: 'Mooi' }, { id: 'zuinig', naam: 'Zuinig' }];
-const TEGEN = [{ id: 'geen', naam: 'Geen' }, ...Object.entries(BALANS.niveaus).map(([id, n]) => ({ id, naam: n.naam }))];
-const TEGENTEKST = { geen: 'Alleen bouwen, zonder vijand.', makkelijk: 'Bouwt rustig op en valt na tien minuten aan.', gewoon: 'Komt na acht minuten met een echt leger.' };
 const inst = { voorraad: 'gewoon', tijdperk: 0, verkend: 'nee', kleur: 0, tempo: 'gewoon', grootte: 'klein', tegen: 'makkelijk', kwaliteit: 'auto', muziek: 0.55, effect: 0.75, ...bewaard('instellingen', {}) };
 const geluid = new Geluid({ muziek: inst.muziek, effect: inst.effect });
 const vonken = maakVonken($('vonken')), cam = new Camera(), canvas = $('wereld');
 // Knopiconen komen uit het spel zelf en worden gemaakt als ze voor het eerst nodig zijn; gebouwen in de stijl van je tijdperk.
 const ICOON = { voedsel: 'last-voedsel', hout: 'stapel', volk: 'man', puin: 'puin4' }, icoonDoos = {};
 const iconen = new Proxy({}, { get: (_, k) => { let n = ICOON[k] || k; if (BALANS.gebouwen[n]) n += '@' + Math.max(BALANS.gebouwen[n].tijdperk || 0, spel?.spelers[0].tijdperk || 0); return icoonDoos[n] ??= wereld.levend.icoon(n); } });
-let gl, wereld, spel, invoer, bed, paneel, mini, toestand = 'laden', tijd = 0, schaal = 1, duur = 16, vorige = 0, telling = 0, pauze = false, rest = 0, paneelT = 0, bewaarT = 0, menuOpen = false;
+let nieuwScherm, gl, wereld, spel, invoer, bed, paneel, mini, toestand = 'laden', tijd = 0, schaal = 1, duur = 16, vorige = 0, telling = 0, pauze = false, rest = 0, paneelT = 0, bewaarT = 0, menuOpen = false;
 
 const rust = () => new Promise((r) => setTimeout(r, 20));
 const voortgang = async (t, d) => { $('laadtekst').textContent = t; $('laadbalk').style.width = d * 100 + '%'; await rust(); };
-const kiem = () => (Math.random() * 1e9) | 0;
 let meldT = 0;
 function meld(t, groot = false) { if (!groot && $('melding').classList.contains('feest') && !$('melding').hidden) return; $('melding').textContent = t; $('melding').classList.toggle('feest', groot); $('melding').hidden = false; clearTimeout(meldT); meldT = setTimeout(() => { $('melding').hidden = true; }, groot ? 5200 : 2600); }
 
@@ -55,7 +55,7 @@ function voorbeeldDorp(k) {
   const s = new Spel({ kiem: k, tegels: 96 }), w = [...s.eenheden.values()]; ['boom', 'bes', 'boom', 'schaap'].forEach((soort, n) => { const r = s.dichtsteBron(w[n], [soort], w[n].x, w[n].z, 30); if (r != null) s.opdracht({ doe: 'verzamel', wie: [w[n].id], doel: r }); });
   for (let i = 0; i < 160; i++) s.stap(); s.gebeurtenissen.length = 0; gebruik(s);
 }
-function nieuwDorp() { schuifDoor(); beeldje = null; const g = BALANS.kaartgroottes.find((q) => q.id === inst.grootte) || BALANS.kaartgroottes[0]; gebruik(new Spel({ kiem: kiem(), tegels: g.tegels, tegenstander: inst.tegen === 'geen' ? null : inst.tegen, mist: true, voorraad: inst.voorraad, tijdperk: inst.tijdperk, verkend: inst.verkend === 'ja', kleur: inst.kleur })); toon('spel'); stap(0.02); beeldje = maakBeeldje(); slaOp(); }
+function nieuwDorp() { schuifDoor(); beeldje = null; const g = BALANS.kaartgroottes.find((q) => q.id === inst.grootte) || BALANS.kaartgroottes[0]; gebruik(new Spel({ kiem: nieuwScherm.kiem, tegels: g.tegels, tegenstander: inst.tegen === 'geen' ? null : inst.tegen, mist: true, voorraad: inst.voorraad, tijdperk: inst.tijdperk, verkend: inst.verkend === 'ja', kleur: inst.kleur, kleur2: inst.kleur2 })); toon('spel'); stap(0.02); beeldje = maakBeeldje(); slaOp(); }
 // Klein plaatje van het spel voor de lijst met opgeslagen spellen.
 let beeldje = null;
 function maakBeeldje() { try { wereld.teken(cam, tijd, canvas.width, canvas.height, 1, 0); const c = document.createElement('canvas'); c.width = 144; c.height = 96; const v = c.width / c.height, b = Math.min(canvas.width, canvas.height * v) * 0.9, h = b / v; c.getContext('2d').drawImage(canvas, (canvas.width - b) / 2, Math.max(0, (canvas.height - h) * 0.42), b, h, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', 0.72); } catch { return null; } }
@@ -76,21 +76,17 @@ function toonEinde() {
 }
 
 function toon(s) {
-  toestand = s; $('start').hidden = s === 'spel'; $('start').dataset.stap = s === 'titel' ? 'titel' : 'menu'; $('spel').hidden = s !== 'spel'; document.documentElement.dataset.toestand = s;
-  if (s !== 'spel') { sluitAlles(); const b = gegevens('opslag'); $('waar').textContent = b ? (({ kop, tijd }) => `${kop}, ${tijd}`)(omschrijving(b)) : ''; $('doorgaan').hidden = !b; $('naarLaden').hidden = !ietsBewaard(); $('nieuw').classList.toggle('hoofd', !b); $('einde').hidden = true; $('status').textContent = app.status; }
+  zetMateriaal(s === 'spel' ? spel.spelers[0].tijdperk : 3); toestand = s; $('start').hidden = s === 'spel'; $('start').dataset.stap = s === 'titel' ? 'titel' : 'menu'; $('spel').hidden = s !== 'spel'; document.documentElement.dataset.toestand = s;
+  if (s !== 'spel') { sluitAlles(); const b = gegevens('opslag'); $('waar').textContent = b ? (({ kop, tijd }) => `${kop}, ${tijd}`)(omschrijving(b)) : ''; $('doorgaan').hidden = !b; $('naarLaden').hidden = !ietsBewaard();  $('einde').hidden = true; $('status').textContent = app.status; }
 }
 // Vensters liggen op elkaar: sluiten brengt je terug bij het vorige.
 const stapel = [];
 function open(id) { $(stapel.at(-1))?.setAttribute('hidden', ''); stapel.push(id); $(id).hidden = false; menuOpen = true; }
 function sluit() { const id = stapel.pop(); if (id) $(id).hidden = true; $(stapel.at(-1))?.removeAttribute('hidden'); menuOpen = stapel.length > 0; }
-function sluitAlles() { while (stapel.length) $(stapel.pop()).hidden = true; menuOpen = false; }
-function openMenu() { if (!spel.uitslag) { beeldje = maakBeeldje(); slaOp(); } $('geefOp').hidden = !spel.spelers[1].actief || !!spel.uitslag; $('menuOpslaan').hidden = !!spel.uitslag; $('geefOp').textContent = 'Geef je over'; $('geefOp').classList.remove('hoofd'); $('meting').textContent = `${Math.round(1000 / duur)} beelden per seconde`; open('menu'); }
+function sluitAlles() { sluitLijst(); while (stapel.length) $(stapel.pop()).hidden = true; menuOpen = false; }
+function openMenu() { if (!spel.uitslag) { beeldje = maakBeeldje(); slaOp(); } $('geefOp').hidden = !spel.spelers[1].actief || !!spel.uitslag; $('menuOpslaan').hidden = !!spel.uitslag; $('geefOp').firstChild.textContent = 'Geef je over'; $('geefOp').classList.remove('gevaar'); $('meting').textContent = `${Math.round(1000 / duur)} beelden per seconde`; open('menu'); }
 function openInstellingen() { $('zoekUpdate').textContent = 'Zoek update'; open('instellingen'); }
-function openOpslag(opslaan) { $('opslagTitel').textContent = opslaan ? 'Opslaan' : 'Laden'; toonPlekken($('plekken'), opslaan, (p) => { if (!opslaan) return laadPlek(p); if (slaOp(p)) { $('opslagTitel').textContent = 'Opgeslagen'; geluid.speel('klaar'); } }); open('opslagscherm'); }
-function keuzes(vak, lijst, huidig, kies) {
-  vak.replaceChildren(...lijst.map((o) => { const b = document.createElement('button'); b.type = 'button'; if (o.kleur) { b.setAttribute('aria-label', o.naam); b.style.setProperty('--kl', o.kleur[0]); b.style.setProperty('--kd', o.kleur[2]); } else b.textContent = o.naam; b.setAttribute('aria-pressed', o.id === huidig); b.onclick = () => { for (const q of vak.children) q.setAttribute('aria-pressed', q === b); kies(o.id); }; return b; }));
-}
-
+function openOpslag(opslaan) { $('opslagTitel').textContent = opslaan ? 'Opslaan' : 'Laden'; toonPlekken(opslaan, (p) => { if (!opslaan) { laadPlek(p); return false; } if (!slaOp(p)) return false; $('opslagTitel').textContent = 'Opgeslagen'; geluid.speel('klaar'); return true; }); open('opslagscherm'); }
 // ---------- Balk bovenin en knoppen opzij ----------
 const teller = {};
 function maakVoorraad() {
@@ -100,8 +96,8 @@ let werklozeNr = 0;
 const werklozen = () => [...spel.eenheden.values()].filter((e) => e.speler === 0 && e.soort === 'dorpeling' && !e.taak && e.stil > 0.6);
 const soldaten = () => [...spel.eenheden.values()].filter((e) => e.speler === 0 && BALANS.eenheden[e.soort].leger);
 function werkBalkBij() {
-  const s = spel.spelers[0]; for (const g of BALANS.grondstoffen) teller[g.id].textContent = Math.floor(s.voorraad[g.id]); $('voorraad').classList.toggle('vol', BALANS.grondstoffen.some((g) => s.voorraad[g.id] >= 1000)); teller.volk.textContent = `${s.bevolking}/${s.ruimte}`; teller.volk.className = s.bevolking >= s.ruimte ? 'arm' : '';
-  const n = werklozen().length; $('werkloos').hidden = !n; $('werkloos').lastElementChild.textContent = n; $('kaderknop').setAttribute('aria-pressed', bed.kaderModus); $('erna').hidden = !bed.wie.size; $('erna').setAttribute('aria-pressed', bed.erna); werkGroepenBij();
+  const s = spel.spelers[0]; zetMateriaal(s.tijdperk); $('tijdnaam').textContent = BALANS.tijdperken[s.tijdperk].naam; for (const g of BALANS.grondstoffen) teller[g.id].textContent = Math.floor(s.voorraad[g.id]); $('voorraad').classList.toggle('vol', BALANS.grondstoffen.some((g) => s.voorraad[g.id] >= 1000)); teller.volk.textContent = `${s.bevolking}/${s.ruimte}`; teller.volk.className = s.bevolking >= s.ruimte ? 'arm' : '';
+  const n = werklozen().length; $('werkloos').hidden = !n; $('werkloos').lastElementChild.textContent = n; $('kaderknop').setAttribute('aria-pressed', bed.kaderModus); const iets = !!(bed.wie.size || bed.gebouw || bed.bron != null); $('losknop').hidden = !iets; $('kaderknop').hidden = iets; $('erna').hidden = !bed.wie.size; $('erna').setAttribute('aria-pressed', bed.erna); werkGroepenBij();
   const kr = spel.uitslag ? null : spel.kathedraalRest(); $('klok').hidden = !kr; if (kr) { $('klok').className = kr.speler ? 'paneel vijand' : 'paneel'; const r = Math.ceil(kr.rest); $('klok').lastElementChild.textContent = `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`; }
   const L = soldaten().length; $('legerknop').hidden = !L; $('legerknop').lastElementChild.textContent = L;
 }
@@ -109,13 +105,12 @@ function werkBalkBij() {
 // Vaste groepen links in beeld: tik kiest, nog een tik gaat erheen, vasthouden vervangt.
 let groepNu = 0;
 function maakGroepen() {
-  for (let n = 1; n <= BALANS.vasteGroepen + 1; n++) { const plus = n > BALANS.vasteGroepen, b = document.createElement('button'); b.type = 'button'; b.className = 'rond groep'; b.hidden = true; $('groepen').append(b); if (plus) { b.id = 'nieuweGroep'; b.setAttribute('aria-label', 'Maak een vaste groep van je keuze'); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'; b.onclick = () => { const v = bed.vrijeGroep(); if (v) { bed.maakGroep(v); groepNu = v; werkBalkBij(); } }; continue; }
+  for (let n = 1; n <= BALANS.vasteGroepen; n++) { const b = document.createElement('button'); b.type = 'button'; b.className = 'groep'; b.hidden = true; $('groepen').append(b);
     b.append(document.createElement('img'), document.createElement('i'), document.createElement('b')); b.children[1].textContent = n; let w = 0, lang = false; b.addEventListener('pointerdown', () => { lang = false; w = setTimeout(() => { lang = true; bed.maakGroep(n); werkBalkBij(); }, 550); }); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => clearTimeout(w));
     b.onclick = () => { if (lang) { lang = false; return; } const l = bed.vasteGroep(n); if (!l.length) return; const al = groepNu === n && l.length === bed.wie.size && l.every((e) => bed.wie.has(e.id)); if (al) { invoer.stop(); cam.x = l.reduce((a, e) => a + e.x, 0) / l.length + 1; cam.z = l.reduce((a, e) => a + e.z, 0) / l.length + 1; } else bed.kies({ wie: l.map((e) => e.id) }); groepNu = n; }; }
 }
 function werkGroepenBij() {
-  const k = $('groepen').children; let vrij = 0, zelfde = false; for (let n = 1; n <= BALANS.vasteGroepen; n++) { const l = bed.vasteGroep(n), b = k[n - 1]; b.hidden = !l.length; if (!l.length) { vrij ||= n; continue; } const vol = l.length === bed.wie.size && l.every((e) => bed.wie.has(e.id)); zelfde ||= vol; b.setAttribute('aria-pressed', vol); b.setAttribute('aria-label', `Groep ${n}, ${l.length} eenheden`); b.lastChild.textContent = l.length; const ic = iconen[paneel.icoonVan(l.find((e) => e.soort !== 'dorpeling') || l[0])]; if (b.firstChild.src !== ic) b.firstChild.src = ic; }
-  $('nieuweGroep').hidden = !vrij || zelfde || bed.wie.size < 2;
+  const k = $('groepen').children; for (let n = 1; n <= BALANS.vasteGroepen; n++) { const l = bed.vasteGroep(n), b = k[n - 1]; b.hidden = !l.length; if (!l.length) continue; const vol = l.length === bed.wie.size && l.every((e) => bed.wie.has(e.id)); b.setAttribute('aria-pressed', vol); b.setAttribute('aria-label', `Groep ${n}, ${l.length} eenheden`); b.lastChild.textContent = l.length; const ic = iconen[paneel.icoonVan(l.find((e) => e.soort !== 'dorpeling') || l[0])]; if (b.firstChild.src !== ic) b.firstChild.src = ic; }
 }
 const tempo = () => BALANS.tempos.find((t) => t.id === inst.tempo)?.maal || 1;
 
@@ -147,7 +142,7 @@ async function begin() {
   bed = new Bediening(cam, wereld, $('kader'), meldFout, meld); bed.geluid = geluid;
   await voortgang('Rivier graven', 0.65); pasMaat(); voorbeeldDorp(3); wereld.teken(cam, 0, 64, 64, 1, 0); await voortgang('Dorpelingen wekken', 0.85);
   for (const k of ['man', 'voedsel', 'hout', 'steen', 'goud', 'hof', 'huis', 'houtloods', 'molen', 'mijnhut', 'akker', 'knuppelaar']) void iconen[k];
-  paneel = new Paneel($('keuze'), $('uitleg'), bed, iconen, meldFout); maakVoorraad(); vasteIconen(); maakGroepen(); new ResizeObserver(() => document.documentElement.style.setProperty('--paneel', $('onder').offsetHeight + 'px')).observe($('onder'));
+  paneel = new Paneel($('opdrachten'), $('keuze'), $('uitleg'), bed, iconen, meldFout); maakVoorraad(); vasteIconen(); for (const b of document.querySelectorAll('[data-icoon]')) { const i = document.createElement('img'); i.alt = ''; i.src = iconen[b.dataset.icoon]; b.prepend(i); } maakGroepen(); $('losknop').onclick = () => { bed.plaats = null; bed.wis(); }; new ResizeObserver(() => document.documentElement.style.setProperty('--paneel', $('onder').offsetHeight + 'px')).observe($('onder'));
   invoer = maakInvoer(canvas, cam, { tik: (p) => { if (toestand === 'spel') { bed.info = false; bed.tik(p); bed.versie++; } }, dubbel: (p) => toestand === 'spel' && bed.dubbel(p), grijp: (p) => (toestand === 'spel' ? bed.grijp(p) : null), lang: (p) => (toestand === 'spel' ? bed.lang(p) : null) });
   addEventListener('resize', pasMaat);
   // Raakt de telefoon het beeldgeheugen kwijt, dan bouwen we alles opnieuw op.
@@ -158,13 +153,11 @@ async function begin() {
   for (const t of ['pointerup', 'click', 'keydown']) document.addEventListener(t, () => geluid.begin(), true); document.addEventListener('click', (e) => { if (e.target.closest?.('button')) geluid.speel('knop'); }, true);
   for (const [id, k] of [['muziek', 'muziek'], ['effect', 'effect']]) { const el = $(id); el.value = Math.round(inst[k] * 100); const vul = () => el.style.setProperty('--vol', el.value + '%'); vul(); el.oninput = () => { inst[k] = el.value / 100; vul(); geluid.zetSterkte({ muziek: inst.muziek, effect: inst.effect }); }; el.onchange = () => { bewaar('instellingen', inst); if (k === 'effect') geluid.speel('klaar'); }; } addEventListener('pagehide', () => slaOp());
 
-  keuzes($('groottes'), BALANS.kaartgroottes, inst.grootte, (id) => { inst.grootte = id; bewaar('instellingen', inst); });
-  keuzes($('kwaliteiten'), KWALITEIT, inst.kwaliteit, (id) => { inst.kwaliteit = id; schaal = 1; telling = 0; duur = 16; bewaar('instellingen', inst); pasMaat(); });
-  for (const [vak, lijst, k] of [['tempos', BALANS.tempos, 'tempo'], ['voorraden', BALANS.voorraden, 'voorraad'], ['tijdperken', BALANS.tijdperken.map((t, id) => ({ id, naam: t.naam.replace('tijd', '') })), 'tijdperk'], ['verkend', [{ id: 'nee', naam: 'Onbekend' }, { id: 'ja', naam: 'Verkend' }], 'verkend'], ['kleuren', VERF.map((v, id) => ({ id, naam: v.naam, kleur: v.css })), 'kleur']]) keuzes($(vak), lijst, inst[k], (id) => { inst[k] = id; bewaar('instellingen', inst); });
+  const bewaarInst = () => bewaar('instellingen', inst); nieuwScherm = new NieuwSpel(inst, bewaarInst);
+  maakKeuze($('tempo'), BALANS.tempos, inst.tempo, (id) => { inst.tempo = id; bewaarInst(); }); maakKeuze($('kwaliteit'), KWALITEIT, inst.kwaliteit, (id) => { inst.kwaliteit = id; schaal = 1; telling = 0; duur = 16; bewaarInst(); pasMaat(); });
   $('doorgaan').onclick = () => { if (laadPlek('opslag') === false && toestand !== 'spel') { schuifDoor(); toon('start'); } };
-  keuzes($('niveaus'), TEGEN, inst.tegen, (id) => { inst.tegen = id; bewaar('instellingen', inst); $('niveauTekst').textContent = TEGENTEKST[id]; }); $('niveauTekst').textContent = TEGENTEKST[inst.tegen];
-  $('nieuw').onclick = () => open('nieuwSpel'); $('terug').onclick = sluit; $('begin').onclick = () => { sluitAlles(); nieuwDorp(); }; $('naarLaden').onclick = $('menuLaden').onclick = () => openOpslag(false); $('menuOpslaan').onclick = () => openOpslag(true); $('sluitOpslag').onclick = () => { sluit(); if (toestand !== 'spel') toon('start'); };
-  $('geefOp').onclick = () => { if (!$('geefOp').classList.contains('hoofd')) { $('geefOp').classList.add('hoofd'); $('geefOp').textContent = 'Zeker weten?'; return; } sluitAlles(); spel.opdracht({ doe: 'geefOp' }); };
+  $('nieuw').onclick = () => { open('nieuwSpel'); nieuwScherm.open(); }; $('terug').onclick = sluit; $('begin').onclick = () => { sluitAlles(); nieuwDorp(); }; $('naarLaden').onclick = $('menuLaden').onclick = () => openOpslag(false); $('menuOpslaan').onclick = () => openOpslag(true); $('sluitOpslag').onclick = () => { sluit(); if (toestand !== 'spel') toon('start'); };
+  $('geefOp').onclick = () => { if (!$('geefOp').classList.contains('gevaar')) { $('geefOp').classList.add('gevaar'); $('geefOp').firstChild.textContent = 'Zeker weten?'; return; } sluitAlles(); spel.opdracht({ doe: 'geefOp' }); };
   $('kijkRond').onclick = () => { $('einde').hidden = true; }; $('eindStart').onclick = () => { toon('start'); };
   $('klok').onclick = () => { const k = spel.kathedraalRest(); if (k) { invoer.stop(); cam.x = k.g.x; cam.z = k.g.z; } };
   $('legerknop').onclick = () => { const w = soldaten(); if (!w.length) return; bed.kies({ wie: w.map((e) => e.id) }); invoer.stop(); cam.x = w.reduce((a, e) => a + e.x, 0) / w.length + 1; cam.z = w.reduce((a, e) => a + e.z, 0) / w.length + 1; };
