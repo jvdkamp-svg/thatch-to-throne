@@ -15,7 +15,7 @@ Een nieuw tijdperk onderzoek je in het Hof. Het kost voedsel en goud en vraagt t
 
 ## Onderzoek
 
-Er zijn 27 onderzoeken, verdeeld over Hof, houtloods, molen, mijnhut, smederij, kazerne, schietbaan, stal, toren, burcht en werkplaats. Per reeks zie je alleen de eerstvolgende stap. Drie ervan zijn promoties: knuppelaar wordt zwaardvechter en daarna keurling, speerdrager wordt piekenier.
+Er zijn 30 onderzoeken, verdeeld over Hof, haven, houtloods, molen, mijnhut, smederij, kazerne, schietbaan, stal, toren, burcht en werkplaats. Per reeks zie je alleen de eerstvolgende stap. Drie ervan zijn promoties: knuppelaar wordt zwaardvechter en daarna keurling, speerdrager wordt piekenier.
 
 ## Muren
 
@@ -43,11 +43,25 @@ Inleveren kan bij het Hof (je hoofdgebouw) en bij kleine inleverpunten zoals hou
 
 ## Volken
 
-Zes volken met elk een eigen voordeel, een eigen eenheid en eigen gebouwaccenten: Vlaanderen, Brabant, Hanze, Normandië, Castilië en Bohemen. Tot fase 6 speelt iedereen hetzelfde basisvolk.
+Zes volken: Friezen, Vlamingen, Bourgondiërs, Engelsen, Noormannen en Rijnlanders. Elk heeft drie eigen voordelen; ze staan in `volken` in het balansbestand en werken met dezelfde middelen als onderzoek. Een eigen eenheid en eigen gebouwen per volk zijn er niet: iedereen heeft dezelfde bouwstijl per tijdperk, met zijn eigen kleur.
+
+## Kaarten
+
+Vijf kaarttypes: Beekdal, Oerwoud, Heide, Binnenzee en Eilanden, voor twee of vier startplaatsen. Elke kaart is draaisymmetrisch, dus iedereen krijgt precies hetzelfde land en dezelfde bronnen. Behalve op Eilanden is er altijd een route over land. `src/sim/kaartsoorten.js`, controle in `test/zee.mjs`.
+
+## Water
+
+De haven staat in het water tegen de kant en bouwt vissersboot, veerschip, oorlogskogge, brander en kanonkogge. Schepen blijven in diep water. Een veerschip neemt twaalf mensen mee: tik met een groep op het schip en daarna met het schip op land.
+
+## Andere rijken
+
+Tot drie computers, elk met een eigen niveau, volk, kleur en team. Je bent vijand, hebt vrede of bent bondgenoot. Bondgenoten delen hun zicht en hun poorten en winnen samen. Oorlog verklaren gaat direct, voor vrede en een bond moet de ander instemmen. De computer weegt geschenken, wie sterker is en hoeveel vijanden er zijn. Met vaste teams ligt alles vast. `src/sim/diplomatie.js`.
+
+De vier niveaus spelen met dezelfde regels en grondstoffen. Ze verschillen in tempo, aantal dorpelingen, grootte van het leger en moment van de eerste aanval.
 
 ## Winnen
 
-Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathedraal te bouwen en die tien minuten te houden.
+Je wint door elke vijand zijn Hof en leger te ontnemen, of door een kathedraal te bouwen en die tien minuten te houden.
 
 ## Bediening
 
@@ -70,11 +84,11 @@ Je wint door elke tegenstander zijn Hof en leger te ontnemen, of door een kathed
 - Echte 3D met schaduwen in een eigen WebGL2-motor, zonder externe bibliotheken.
 - Vaste kijkrichting, zodat je gebouwen altijd van dezelfde kant ziet en herkent. Schuiven en zoomen kan vrij.
 - Elke textuur wordt op de telefoon zelf geschilderd bij het starten. Er zitten geen foto's of gedownloade bestanden in, ook geen lettertype; de titel en het tafereel op het beginscherm zijn vooraf geschilderd door eigen code (`gereedschap/schilder.js`).
-- Kaarten worden om het middelpunt gespiegeld. Beide spelers krijgen dus precies hetzelfde land.
+- Kaarten worden om het middelpunt gespiegeld. Alle spelers krijgen dus precies hetzelfde land.
 - De spelregels staan los van het beeld, zodat ze automatisch te testen zijn. Alle getallen staan in `src/balans.js`.
 
 ## Stand van zaken
 
-Versie 0.7.0 (fase 5, bijgewerkt): dunne balk bovenin, balk onderin met opdrachten links, gegevens in het midden en de minikaart rechts, bouwstof per tijdperk, compacte menu's. Visserij, schepen en volken volgen in fase 6.
+Versie 0.8.0 (fase 6): vijf kaarttypes met water, schepen en overzetten, zes volken, tot drie computers op vier niveaus, vrede en bondgenoten. Fase 7 is de afronding: balans na lange potjes, prestaties op de grootste kaart en een korte uitleg in het spel.
 
 Dit zijn startkeuzes. Namen, getallen en aantallen kunnen per fase nog schuiven.

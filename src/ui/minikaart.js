@@ -28,7 +28,7 @@ export class Minikaart {
   kl(s) { return (VERF[this.spel.spelers[s].kleur] || VERF[s]).css; }
   naarKaart(x, z) { const N = this.k.N, X = x / N - 0.5, Z = z / N - 0.5; return [(X - Z) * 0.5 + 0.5, (X + Z) * 0.5 + 0.5]; }
   laad(spel) {
-    this.spel = spel; const k = this.k = spel.kaart, b = kaartBeeld(k, spel), x = b.getContext('2d'); this.gebN = 0; for (const g of spel.gebouwen.values()) { if (g.speler && !spel.zietDing(0, g)) continue; if (g.maat > 1) { x.fillStyle = this.kl(g.speler)[2]; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); } x.fillStyle = g.speler ? this.kl(1)[0] : g.maat === 1 ? this.kl(0)[1] : g.soort === 'akker' ? '#d9b45a' : this.kl(0)[0]; x.fillRect(g.i, g.j, g.maat, g.maat); }
+    this.spel = spel; const k = this.k = spel.kaart, b = kaartBeeld(k, spel), x = b.getContext('2d'); this.gebN = 0; for (const g of spel.gebouwen.values()) { if (g.speler && !spel.zietDing(0, g)) continue; if (g.maat > 1) { x.fillStyle = this.kl(g.speler)[2]; x.fillRect(g.i - 0.5, g.j - 0.5, g.maat + 1, g.maat + 1); } x.fillStyle = g.speler ? this.kl(g.speler)[0] : g.maat === 1 ? this.kl(0)[1] : g.soort === 'akker' ? '#d9b45a' : this.kl(0)[0]; x.fillRect(g.i, g.j, g.maat, g.maat); }
     this.beeld = b; this.oud = false; this.t = 0;
   }
   nevel(x, N) {
@@ -43,7 +43,7 @@ export class Minikaart {
     const x = this.x, N = this.k.N; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, S, S);
     x.save(); x.setTransform(S / 2 / N, S / 2 / N, -S / 2 / N, S / 2 / N, S / 2, 0); x.drawImage(this.beeld, 0, 0);
     x.beginPath(); x.rect(0, 0, N, N); x.clip(); if (this.spel.mist && !this.spel.uitslag) this.nevel(x, N);
-    for (const e of this.spel.eenheden.values()) { if (e.speler && this.spel.ziet(0, e.x, e.z) !== 2) continue; x.fillStyle = e.speler ? this.kl(1)[0] : this.kl(0)[1]; x.fillRect(e.x - 0.8, e.z - 0.8, 1.6, 1.6); }
+    for (const e of this.spel.eenheden.values()) { if (e.speler && this.spel.ziet(0, e.x, e.z) !== 2) continue; x.fillStyle = e.speler ? this.kl(e.speler)[0] : this.kl(0)[1]; x.fillRect(e.x - 0.8, e.z - 0.8, 1.6, 1.6); }
     if (this.alarm) { const t = (performance.now() - this.alarm.t) / 1000; if (t > 7) this.alarm = null; else { const r = ((t * 1.4) % 1) * N * 0.12 + 1; x.strokeStyle = '#ff4a30'; x.lineWidth = N * 0.02; x.beginPath(); x.arc(this.alarm.x, this.alarm.z, r, 0, 7); x.stroke(); } }
     x.strokeStyle = '#fff6da'; x.lineWidth = N / S * 2.6 * dpr; x.beginPath();
     cam.hoeken().forEach((p, i) => (i ? x.lineTo(p.x, p.z) : x.moveTo(p.x, p.z))); x.closePath(); x.stroke(); x.restore();

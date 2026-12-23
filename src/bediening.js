@@ -17,8 +17,11 @@ export class Bediening {
 
   // ---------- Wat ligt er onder de vinger? ----------
   soldaten() { return this.eenheden().filter((e) => BALANS.eenheden[e.soort].leger); }
+  vissers() { return this.eenheden().filter((e) => e.soort === 'vissersboot'); }
+  landvolk() { return this.eenheden().filter((e) => !this.spel.vaart(e)); }
+  beladen() { return this.eenheden().filter((e) => e.aanBoord?.length); }
   dorpelingen() { return this.eenheden().filter((e) => e.soort === 'dorpeling'); }
-  eenheidBij(p, r, vijand = false) { let b = null, bd = r; for (const e of this.spel.eenheden.values()) { if (vijand ? e.speler === 0 || !this.spel.zietDing(0, e) : e.speler !== 0) continue; const s = this.cam.naarScherm(e.x, this.y(e.x, e.z) + 0.5, e.z), d = Math.hypot(s.x - p.x, (s.y - p.y) * 0.8); if (d < bd) { bd = d; b = e; } } return b; }
+  eenheidBij(p, r, vijand = false) { let b = null, bd = r; for (const e of this.spel.eenheden.values()) { if (vijand ? !this.spel.vijand(0, e.speler) || !this.spel.zietDing(0, e) : e.speler !== 0) continue; const ruim = this.spel.vaart(e) ? 1.8 : 1; const s = this.cam.naarScherm(e.x, this.y(e.x, e.z) + 0.5, e.z), d = Math.hypot(s.x - p.x, (s.y - p.y) * 0.8) / ruim; if (d < bd) { bd = d; b = e; } } return b; }
   gebouwBij(p) {
     const o = this.cam.oog, r = this.cam.straal(p.x, p.y); let best = null, bt = 1e9;
     for (const g of this.spel.gebouwen.values()) {
@@ -45,25 +48,32 @@ export class Bediening {
       for (const id of this.gebouwen) s.opdracht({ doe: 'punt', gebouw: id, x: b ? b.x : grond.x, z: b ? b.z : grond.z, doel: b ? ref : null }); mark(b ? b.x : grond.x, b ? b.z : grond.z, GROEN); return;
     }
     if (this.modus === 'patrouille') { this.modus = null; this.versie++; const w = this.soldaten().map((e) => e.id); if (grond && w.length) { s.opdracht({ doe: 'patrouille', wie: w, x: grond.x, z: grond.z }); mark(grond.x, grond.z, GOUD); } return; }
+    if (this.modus === 'los') { this.modus = null; this.versie++; if (grond) this.los(grond, mark); return; }
     const erbij = this.erna; if (this.modus === 'opruk') { if (!erbij) this.modus = null; this.versie++; const w = this.soldaten().map((e) => e.id); if (grond && w.length) { const v = this.eenheidBij(p, 26, true); s.opdracht(v ? { doe: 'val', wie: w, doel: v.id, erbij } : { doe: 'opruk', wie: w, x: grond.x, z: grond.z, erbij }); mark(grond.x, grond.z, ROOD); } return; }
     const vijand = this.wie.size ? this.eenheidBij(p, 30, true) : null; if (vijand) { s.opdracht({ doe: 'val', wie: [...this.wie], doel: vijand.id, erbij }); return mark(vijand.x, vijand.z, ROOD); }
-    const mijn = !(erbij && this.wie.size) && this.eenheidBij(p, this.wie.size ? 21 : 32); /* bij opdrachten achter elkaar wijst elke tik een plek aan */ if (mijn) return this.kies({ wie: [mijn.id] });
+    const mijn = !(erbij && this.wie.size) && this.eenheidBij(p, this.wie.size ? 21 : 32); /* bij opdrachten achter elkaar wijst elke tik een plek aan */ if (mijn) { // met een groep op je eigen veerschip tikken: aan boord
+      const L = BALANS.eenheden[mijn.soort].laadruim && !this.wie.has(mijn.id) ? this.landvolk() : []; if (!L.length) return this.kies({ wie: [mijn.id] });
+      const r = s.opdracht({ doe: 'instap', wie: L.map((e) => e.id), doel: mijn.id, erbij }); if (r.fout) this.meld(r.fout); if (r.fout && !L.some((e) => e.taak?.soort === 'instap')) return; return mark(mijn.x, mijn.z, GROEN);
+    }
     const g = this.gebouwBij(p), ref = this.bronBij(p, grond), wie = [...this.wie];
     if (wie.length) {
+      if (g && g.speler !== 0 && !s.vijand(0, g.speler)) return this.kies({ gebouw: g.id });
       if (g && g.speler !== 0) { s.opdracht({ doe: 'val', wie, doel: g.id, erbij }); return mark(g.x, g.z, ROOD); }
-      const burgers = this.dorpelingen().length;
-      if (g && !burgers) { if (BALANS.gebouwen[g.soort].plat && grond) { s.opdracht({ doe: 'loop', wie, x: grond.x, z: grond.z, erbij }); return mark(grond.x, grond.z, GOUD); } return this.kies({ gebouw: g.id }); }
+      const burgers = this.dorpelingen().length, vissers = this.vissers().length;
+      if (g && !burgers && !(vissers && BALANS.gebouwen[g.soort].inlever?.includes('voedsel'))) { if (BALANS.gebouwen[g.soort].plat && grond) { s.opdracht({ doe: 'loop', wie, x: grond.x, z: grond.z, erbij }); return mark(grond.x, grond.z, GOUD); } return this.kies({ gebouw: g.id }); }
       if (g) {
-        if (g.bouw < 1 || g.leven < s.eig(g).leven - 1) { s.opdracht({ doe: 'bouw', wie, doel: g.id, erbij }); return mark(g.x, g.z, GROEN); }
+        if (burgers && (g.bouw < 1 || g.leven < s.eig(g).leven - 1)) { s.opdracht({ doe: 'bouw', wie, doel: g.id, erbij }); return mark(g.x, g.z, GROEN); }
         if (g.soort === 'akker') { if (!s.boerVan(g) || wie.includes(s.boerVan(g).id)) { s.opdracht({ doe: 'verzamel', wie: wie.slice(0, 1), doel: 'a' + g.id, erbij }); mark(g.x, g.z, GROEN); const rest = wie.slice(1); if (rest.length) this.meld('Op een akker werkt één boer'); return; } this.meld('Hier werkt al een boer'); return; }
         const in_ = BALANS.gebouwen[g.soort].inlever, brengers = this.eenheden().filter((e) => e.lading && in_?.includes(e.lading.soort)); if (brengers.length) { s.opdracht({ doe: 'lever', wie: brengers.map((e) => e.id), doel: g.id, erbij }); return mark(g.x, g.z, GROEN); }
         return this.kies({ gebouw: g.id });
       }
-      if (ref != null && burgers) { const b = s.bron(ref); s.opdracht({ doe: 'verzamel', wie, doel: ref, erbij }); return mark(b.x, b.z, GROEN); }
+      if (ref != null && (s.bron(ref)?.soort === 'vis' ? vissers : burgers)) { const b = s.bron(ref); s.opdracht({ doe: 'verzamel', wie, doel: ref, erbij }); return mark(b.x, b.z, GROEN); }
+      if (grond && this.beladen().length && s.kaart.vrij[tegelVan(s.kaart, grond.x, grond.z)]) return this.los(grond, mark, erbij);
       if (grond && tegelVan(s.kaart, grond.x, grond.z) >= 0) { s.opdracht({ doe: 'loop', wie, x: grond.x, z: grond.z, erbij }); mark(grond.x, grond.z, GOUD); } return;
     }
     if (g) return this.kies({ gebouw: g.id }); if (ref != null) return this.kies({ bron: ref }); this.wis();
   }
+  los(q, mark, erbij = false) { const l = this.beladen(); if (!l.length) return; this.spel.opdracht({ doe: 'los', wie: l.map((e) => e.id), x: q.x, z: q.z, erbij }); mark(q.x, q.z, GROEN); }
   dubbel(p) { // dubbeltik kiest alles van dezelfde soort in beeld, ook gebouwen
     const e = !this.plaats && !this.modus && this.eenheidBij(p, 34), g = !e && !this.plaats && !this.modus && !this.erna && this.gebouwBij(p);
     if (g && g.speler === 0 && g.bouw >= 1 && (!this.wie.size || !this.dorpelingen().length)) { const l = [...this.spel.gebouwen.values()].filter((q) => { if (q.speler || q.soort !== g.soort || q.bouw < 1) return false; const s = this.cam.naarScherm(q.x, this.y(q.x, q.z), q.z); return s.x > 0 && s.y > 0 && s.x < this.cam.b && s.y < this.cam.h; }).map((q) => q.id); return this.kies({ gebouwen: [g.id, ...l.filter((id) => id !== g.id)] }); }
@@ -100,7 +110,7 @@ export class Bediening {
     const P = this.plaats, m = BALANS.gebouwen[P.soort].maat, N = this.spel.N; let i = klem(Math.round(x - m / 2), 0, N - m), j = klem(Math.round(z - m / 2), 0, N - m);
     if (zoek) { // dichtstbijzijnde goede plek, liefst voor de andere gebouwen in plaats van erachter
       let bd = 1e9, bi = i, bj = j; const G = [...this.spel.gebouwen.values()].filter((g) => !BALANS.gebouwen[g.soort].plat);
-      for (let b = -9; b <= 9; b++) for (let a = -9; a <= 9; a++) { let d = Math.hypot(a, b); if (d >= bd || !this.spel.toets(P.soort, i + a, j + b).ok) continue; const x = i + a + m / 2, z = j + b + m / 2; for (const g of G) { const v = g.x + g.z - x - z, w = Math.abs(g.x - g.z - x + z); if (v > 0 && v < g.maat * 1.5 + 3 && w < g.maat + m) d += 6; } if (d < bd) { bd = d; bi = i + a; bj = j + b; } }
+      const ver = BALANS.gebouwen[P.soort].water ? 18 : 9; for (let b = -ver; b <= ver; b++) for (let a = -ver; a <= ver; a++) { let d = Math.hypot(a, b); if (d >= bd || !this.spel.toets(P.soort, i + a, j + b).ok) continue; const x = i + a + m / 2, z = j + b + m / 2; for (const g of G) { const v = g.x + g.z - x - z, w = Math.abs(g.x - g.z - x + z); if (v > 0 && v < g.maat * 1.5 + 3 && w < g.maat + m) d += 6; } if (d < bd) { bd = d; bi = i + a; bj = j + b; } }
       i = bi; j = bj;
     }
     P.i = i; P.j = j; this.toetsSpook();
@@ -121,7 +131,7 @@ export class Bediening {
   // ---------- Per beeld: ringen en voorbeeld ----------
   werkBij(alfa) {
     const s = this.spel, R = [], vlag = []; if (!s) return;
-    for (const id of this.wie) { const e = s.eenheden.get(id); if (!e) { this.wie.delete(id); this.versie++; continue; } R.push({ x: e.px + (e.x - e.px) * alfa, z: e.pz + (e.z - e.pz) * alfa, r: { ruiter: 0.62, beleg: 0.95 }[BALANS.eenheden[e.soort].groep] || 0.4, vorm: 1, kl: GOUD }); }
+    for (const id of this.wie) { const e = s.eenheden.get(id); if (!e) { this.wie.delete(id); this.versie++; continue; } R.push({ x: e.px + (e.x - e.px) * alfa, z: e.pz + (e.z - e.pz) * alfa, r: { ruiter: 0.62, beleg: 0.95, schip: BALANS.eenheden[e.soort].dik * 0.8 }[BALANS.eenheden[e.soort].groep] || 0.4, vorm: 1, kl: GOUD }); }
     if (this.gebouw) { const g = s.gebouwen.get(this.gebouw); if (!g) this.wis(); else for (const id of this.gebouwen) { const q = s.gebouwen.get(id); if (!q) { this.gebouwen = this.gebouwen.filter((v) => v !== id); this.versie++; continue; } R.push({ x: q.x, z: q.z, r: q.maat / 2 + 0.22, vorm: 2, kl: GOUD }); if (q.punt) { R.push({ x: q.punt.x, z: q.punt.z, r: 0.42, vorm: 1, kl: GROEN }); vlag.push(q.punt); } } }
     // De route van wie opdrachten achter elkaar heeft: een spoor van stippen naar elk punt.
     // Wie dezelfde kant op gaat, deelt één spoor door het midden van de groep.

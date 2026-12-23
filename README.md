@@ -9,7 +9,7 @@ Middeleeuws realtime strategiespel voor de telefoon. Installeerbare webapp, voll
 | Opdracht | Wat het doet |
 |---|---|
 | `npm run bouw` | bouwt de app |
-| `npm test` | spelregels, aanraking, offline en updates |
+| `npm test` | spelregels (`regels.mjs` en `zee.mjs`), aanraking, offline en updates |
 | `npm run beelden` | schermafbeeldingen op telefoon- en tabletformaat |
 | `npm run galerij` | alle modellen per tijdperk: af, in aanbouw en beschadigd |
 | `npm run iconen` | tekent de app-iconen opnieuw |

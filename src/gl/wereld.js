@@ -126,6 +126,7 @@ export class Wereld {
   }
   // Rond een gebouw slijt het gras weg tot aangestampte aarde.
   maakErf(g) {
+    if (g.soort === 'haven') return;
     const plat = g.soort === 'akker', r = g.maat / 2, m = plat || g.maat === 1 ? 0.1 : 0.35; this.wisPlanten(g.i - m, g.j - m, g.i + g.maat + m, g.j + g.maat + m); if (plat || g.maat === 1) return;
     const { splat, breed: b, RAND, R } = this.kaart, van = (v) => Math.max(0, Math.floor((v + RAND) * R)), i0 = van(g.i - 1.5), i1 = van(g.i + g.maat + 1.5), j0 = van(g.j - 1.5), j1 = van(g.j + g.maat + 1.5);
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = i / R - RAND - g.x, z = j / R - RAND - g.z, d = Math.max(Math.abs(x), Math.abs(z)) - r + Math.sin(i * 1.7 + j * 2.3) * 0.16, p = (j * b + i) * 4; splat[p] = Math.max(splat[p], 235 * (1 - glad(0, 1.1, d))); splat[p + 3] = Math.min(splat[p + 3], 255 * glad(0, 1, d)); }

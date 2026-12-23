@@ -2,7 +2,7 @@
 import { BALANS } from '../balans.js';
 import { tegelVan } from './kaart.js';
 
-const ROL = { zwaard: 0, speer: 0, ruiter: 1, schutter: 2, beleg: 3, burger: 4 };
+const ROL = { zwaard: 0, speer: 0, ruiter: 1, schutter: 2, beleg: 3, burger: 4, schip: 0 };
 const groep = (e) => BALANS.eenheden[e.soort].groep, maat = (e) => BALANS.tussenruimte[groep(e)] || BALANS.tussenruimte.anders;
 const midden = (l, x, z) => [l.reduce((a, e) => a + x(e), 0) / l.length, l.reduce((a, e) => a + z(e), 0) / l.length];
 

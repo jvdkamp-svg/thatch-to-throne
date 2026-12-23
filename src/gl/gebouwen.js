@@ -384,7 +384,7 @@ export const BEDRIJF = {
   burcht: (t) => { const h = [0, 1.25, 1.35, 1.45][Math.max(1, t)]; return [WACHT(1.42, 0.35, h, 1.5), WACHT(-0.95, 1.42, h, 0.1), WACHT(1.42, -0.8, h, 1.7, 'speerdrager')]; },
   werkplaats: () => [{ wie: 'man', x: -0.55, z: 0.0, y: 0.06, kijk: 3.1, doe: 'bouw' }],
 };
-const MAKERS = { hof, huis, houtloods, molen, mijnhut, akker, kazerne, schietbaan, toren, stal, smederij, werkplaats, burcht, kathedraal };
+export const MAKERS = { hof, huis, houtloods, molen, mijnhut, akker, kazerne, schietbaan, toren, stal, smederij, werkplaats, burcht, kathedraal };
 // Elk gebouw wordt pas gemaakt als het nodig is, per tijdperk één keer. deel: stuk van een muur of poort.
 export function gebouwModel(soort, t = 0, deel = 'knoop') {
   const m = deel === 'deur' ? poortdeur(soort) : soort === 'poort' || soort === 'stadspoort' ? poort(soort, t) : soort === 'palissade' || soort === 'stadsmuur' ? muurstuk(soort, deel, t) : MAKERS[soort](t);

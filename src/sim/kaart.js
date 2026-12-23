@@ -8,7 +8,8 @@ export const BOOM = { EIK: 0, BEUK: 1, SPAR: 2, BERK: 3, WILG: 4 };
 export const BOOMNAAM = ['Eik', 'Beuk', 'Spar', 'Berk', 'Wilg'];
 export const RAND = 14; // extra terrein buiten de kaart, alleen voor het beeld
 
-export function maakKaart({ kiem = 1, tegels = 96 } = {}) {
+// Beekdal voor twee spelers. Andere kaarttypes en meer spelers: zie kaartsoorten.js.
+export function maakBeekdal({ kiem = 1, tegels = 96 } = {}) {
   const B = BALANS.beekdal, N = tegels, H = N / 2, rng = maakRng(kiem);
   // Alles wordt over het middelpunt gespiegeld: beide startplaatsen zijn dus precies gelijk.
   const hoekR = Math.PI / 4 + (rng() - 0.5) * 0.5;
@@ -69,7 +70,7 @@ export function maakKaart({ kiem = 1, tegels = 96 } = {}) {
   }
 
   const kaart = {
-    kiem, N, R, RAND, breed, hoogte, starts,
+    kiem, soort: 'beekdal', N, R, RAND, breed, hoogte, starts,
     grond: new Uint8Array(N * N), vrij: new Uint8Array(N * N),
     boomOp: new Int32Array(N * N).fill(-1),
     bomen: [], rotsen: [], riet: [], bloemen: [], bronnen: [],

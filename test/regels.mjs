@@ -1,7 +1,8 @@
 // Automatische tests van de spelregels. Draait zonder browser; elke fase voegt hier tests toe.
 import assert from 'node:assert/strict';
 import { BALANS } from '../src/balans.js';
-import { maakKaart, tegelVan, bereikbaar, hoogteOpKaart, GROND } from '../src/sim/kaart.js';
+import { maakKaart } from '../src/sim/wereldkaart.js';
+import { tegelVan, bereikbaar, hoogteOpKaart, GROND } from '../src/sim/kaart.js';
 import fs from 'node:fs';
 import { Spel } from '../src/sim/spel.js';
 let n = 0; const test = (naam, f) => { try { f(); n++; } catch (e) { console.error('FOUT  ' + naam + '\n  ' + e.message); process.exitCode = 1; } };
@@ -147,7 +148,7 @@ test('elk tijdperk is bereikbaar: vereisten, kosten, tijd en grens op gebouwen',
 test('tijdperk annuleren geeft alles terug', () => { const s = new Spel({ kiem: 5 }), h = eerste(s, 'hof'); rijk(s); zet(s, 'molen'); zet(s, 'kazerne'); s.opdracht({ doe: 'onderzoek', gebouw: h.id, id: 'tijdperk' }); assert.equal(s.spelers[0].voorraad.voedsel, 8600); s.opdracht({ doe: 'annuleer', gebouw: h.id, plek: 0 }); assert.equal(s.spelers[0].voorraad.voedsel, 9000); });
 test('elk onderzoek is te doen en verandert echt iets', () => {
   for (const [id, O] of Object.entries(BALANS.onderzoek)) {
-    const s = new Spel({ kiem: 5 }); s.bronnen.clear(); rijk(s); naarT(s, 3); const reeks = []; for (let q = O.na; q; q = BALANS.onderzoek[q].na) reeks.unshift(q); for (const q of reeks) leer(s, q);
+    const zee = O.gebouw === 'haven', s = new Spel({ kiem: 5, soort: zee ? 'eilanden' : 'beekdal' }); if (!zee) s.bronnen.clear(); rijk(s); naarT(s, 3); const reeks = []; for (let q = O.na; q; q = BALANS.onderzoek[q].na) reeks.unshift(q); for (const q of reeks) leer(s, q);
     const g = O.gebouw === 'hof' ? eerste(s, 'hof') : zet(s, O.gebouw), foto = () => JSON.stringify([s.eigS[0], s.eigG[0], s.eigW[0], Object.keys(BALANS.eenheden).map((k) => s.vorm(0, k))]), voor = foto(), ander = JSON.stringify(s.eigS[1]);
     assert.ok(s.onderzoekVan(g).some((o) => o.id === id), id + ' niet aangeboden'); assert.ok(!s.opdracht({ doe: 'onderzoek', gebouw: g.id, id }).fout, id); assert.ok(s.opdracht({ doe: 'onderzoek', gebouw: g.id, id }).fout, id + ' dubbel'); loop(s, O.tijd + 1); assert.ok(s.heeft(0, id), id); assert.notEqual(foto(), voor, id + ' heeft geen effect'); assert.equal(JSON.stringify(s.eigS[1]), ander);
   }
